@@ -1,53 +1,53 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 
 export default function App() {
+  const [session, setSession] = useState(null);
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [step, setStep] = useState('email');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
-  async function sendOTP(e) {
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => setSession(session)
+    );
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  async function handleAuth(e) {
     e.preventDefault();
     setLoading(true);
     setMessage('');
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: mode === 'signup'
-      }
-    });
+    let result;
 
-    setLoading(false);
-
-    if (error) {
-      setMessage(error.message);
+    if (mode === 'signup') {
+      result = await supabase.auth.signUp({
+        email,
+        password
+      });
     } else {
-      setStep('otp');
-      setMessage('আপনার ইমেইলে ৬ সংখ্যার OTP পাঠানো হয়েছে।');
+      result = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
     }
-  }
-
-  async function verifyOTP(e) {
-    e.preventDefault();
-    setLoading(true);
-    setMessage('');
-
-    const { error } = await supabase.auth.verifyOtp({
-      email,
-      token: otp,
-      type: 'email'
-    });
 
     setLoading(false);
 
-    if (error) {
-      setMessage(error.message);
+    if (result.error) {
+      setMessage(result.error.message);
+    } else if (mode === 'signup' && !result.data.session) {
+      setMessage('আপনার ইমেইল চেক করুন এবং verification সম্পন্ন করুন।');
     } else {
-      setMessage('Login সফল হয়েছে!');
+      setMessage('সফল হয়েছে!');
     }
   }
 
@@ -62,97 +62,123 @@ export default function App() {
     if (error) setMessage(error.message);
   }
 
+  async function forgotPassword() {
+    if (!email) {
+      setMessage('আগে আপনার Email লিখুন।');
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    setMessage(error
+      ? error.message
+      : 'Password reset link আপনার ইমেইলে পাঠানো হয়েছে।'
+    );
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+  }
+
+  if (session) {
+    return (
+      <div className="dashboard">
+        <div className="dashboard-card">
+          <h1>🪙 SottoEarn</h1>
+          <h2>স্বাগতম!</h2>
+          <p>{session.user.email}</p>
+          <h3>আপনার ব্যালেন্স</h3>
+          <h1>৳ 0.00</h1>
+          <p>0 Coins</p>
+          <button onClick={logout}>Logout</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="login-page">
       <div className="login-card">
         <div className="login-logo">🪙</div>
         <h1>SottoEarn</h1>
         <p className="login-subtitle">
-          কাজ করুন, কয়েন আয় করুন, টাকা তুলুন!
+          Earn Coins. Get Rewards.
         </p>
 
-        {step === 'email' ? (
-          <>
-            <div className="login-tabs">
-              <button
-                className={mode === 'login' ? 'active' : ''}
-                onClick={() => {
-                  setMode('login');
-                  setMessage('');
-                }}
-              >
-                Login
-              </button>
-              <button
-                className={mode === 'signup' ? 'active' : ''}
-                onClick={() => {
-                  setMode('signup');
-                  setMessage('');
-                }}
-              >
-                Sign Up
-              </button>
-            </div>
+        <div className="login-tabs">
+          <button
+            className={mode === 'login' ? 'active' : ''}
+            onClick={() => {
+              setMode('login');
+              setMessage('');
+            }}
+          >
+            Login
+          </button>
+          <button
+            className={mode === 'signup' ? 'active' : ''}
+            onClick={() => {
+              setMode('signup');
+              setMessage('');
+            }}
+          >
+            Sign Up
+          </button>
+        </div>
 
-            <form onSubmit={sendOTP}>
-              <label>Email Address</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-              />
+        <form onSubmit={handleAuth}>
+          <label>Email Address</label>
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+          />
 
-              <button className="primary-btn" disabled={loading}>
-                {loading ? 'Please wait...' : 'Send OTP'}
-              </button>
-            </form>
+          <label>Password</label>
+          <input
+            type="password"
+            placeholder="Enter password (minimum 6 characters)"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            minLength={6}
+            required
+          />
 
-            <div className="or-divider">OR</div>
-
-            <button className="google-btn" onClick={googleLogin}>
-              <span>G</span> Continue with Google
-            </button>
-          </>
-        ) : (
-          <form onSubmit={verifyOTP}>
-            <h2>Email Verification</h2>
-            <p>আপনার ইমেইলে পাঠানো OTP লিখুন।</p>
-
-            <input
-              type="text"
-              placeholder="6-digit OTP"
-              value={otp}
-              onChange={e =>
-                setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
-              }
-              maxLength={6}
-              required
-            />
-
-            <button className="primary-btn" disabled={loading}>
-              {loading ? 'Verifying...' : 'Verify & Login'}
-            </button>
-
+          {mode === 'login' && (
             <button
               type="button"
-              className="back-btn"
-              onClick={() => {
-                setStep('email');
-                setOtp('');
-                setMessage('');
-              }}
+              className="forgot-btn"
+              onClick={forgotPassword}
             >
-              Change Email
+              Forgot Password?
             </button>
-          </form>
+          )}
+
+          <button className="primary-btn" disabled={loading}>
+            {loading
+              ? 'Please wait...'
+              : mode === 'login'
+                ? 'Login'
+                : 'Create Account'}
+          </button>
+        </form>
+
+        <div className="or-divider">OR</div>
+
+        <button className="google-btn" onClick={googleLogin}>
+          <b>G</b> Continue with Google
+        </button>
+
+        {message && (
+          <div className="login-message">{message}</div>
         )}
 
-        {message && <div className="login-message">{message}</div>}
-
         <p className="login-footer">
-          By continuing, you agree to our Terms & Privacy Policy.
+          Secure Login • SottoEarn
         </p>
       </div>
     </div>
