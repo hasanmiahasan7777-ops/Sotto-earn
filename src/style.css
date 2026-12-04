@@ -1,56 +1,59 @@
-.login-page {
+.login-page,
+.dashboard {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 20px;
-  background: linear-gradient(135deg, #101827, #155e45);
+  background: linear-gradient(135deg, #071b16, #124d37, #06120f);
 }
 
-.login-card {
+.login-card,
+.dashboard-card {
   width: 100%;
-  max-width: 400px;
-  padding: 30px 24px;
-  background: white;
-  border-radius: 22px;
+  max-width: 410px;
+  padding: 32px 25px;
+  border-radius: 24px;
+  background: #ffffff;
   text-align: center;
-  box-shadow: 0 15px 50px #0003;
+  box-shadow: 0 20px 60px #0005;
 }
 
 .login-logo {
   font-size: 48px;
+  margin-bottom: 8px;
 }
 
-.login-card h1 {
-  color: #155e45;
+.login-card h1,
+.dashboard-card h1 {
+  color: #087b50;
   font-size: 30px;
-  margin: 8px 0;
 }
 
 .login-subtitle {
   color: #64748b;
-  margin-bottom: 25px;
+  margin: 8px 0 25px;
 }
 
 .login-tabs {
   display: flex;
-  background: #f1f5f9;
   padding: 5px;
+  background: #edf3f0;
   border-radius: 12px;
   margin-bottom: 22px;
 }
 
 .login-tabs button {
   flex: 1;
-  padding: 12px;
   border: 0;
-  background: transparent;
+  padding: 12px;
   border-radius: 9px;
+  background: transparent;
   font-weight: bold;
 }
 
 .login-tabs button.active {
-  background: #155e45;
+  background: #087b50;
   color: white;
 }
 
@@ -60,56 +63,59 @@
 
 .login-card label {
   display: block;
-  margin-bottom: 8px;
   font-weight: bold;
+  margin: 12px 0 7px;
 }
 
 .login-card input {
   width: 100%;
   padding: 15px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  margin-bottom: 18px;
-  font-size: 16px;
+  border: 1px solid #d6e1dc;
+  border-radius: 11px;
+  font-size: 15px;
 }
 
 .primary-btn,
 .google-btn,
-.back-btn {
+.dashboard-card button {
   width: 100%;
-  padding: 14px;
-  border-radius: 10px;
+  padding: 15px;
+  margin-top: 16px;
+  border-radius: 11px;
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
 }
 
-.primary-btn {
-  background: #15945f;
-  color: white;
+.primary-btn,
+.dashboard-card button {
   border: 0;
+  color: white;
+  background: linear-gradient(135deg, #087b50, #16a36b);
 }
 
 .google-btn {
+  border: 1px solid #d6e1dc;
   background: white;
-  border: 1px solid #cbd5e1;
 }
 
-.google-btn span {
+.google-btn b {
   color: #4285f4;
-  font-weight: bold;
   margin-right: 10px;
 }
 
-.or-divider {
-  margin: 20px 0;
-  color: #94a3b8;
+.forgot-btn {
+  display: block;
+  margin: 12px 0;
+  border: 0;
+  background: none;
+  color: #087b50;
+  cursor: pointer;
 }
 
-.back-btn {
-  margin-top: 10px;
-  background: #f1f5f9;
-  border: 0;
+.or-divider {
+  margin: 20px 0 0;
+  color: #94a3b8;
 }
 
 .login-message {
@@ -117,13 +123,20 @@
   padding: 12px;
   background: #e8f5ee;
   border-radius: 10px;
-  color: #155e45;
+  color: #087b50;
   overflow-wrap: anywhere;
 }
 
 .login-footer {
-  font-size: 11px;
+  margin-top: 24px;
+  font-size: 12px;
   color: #94a3b8;
-  margin-top: 25px;
 }
- 
+
+.dashboard-card h2 {
+  margin: 20px 0;
+}
+
+.dashboard-card h3 {
+  margin-top: 30px;
+}
