@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172033;
+}
+
+.app {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: auto;
+  background: #f8fafc;
+  padding-bottom: 85px;
+}
+
+.header {
+  background: #101827;
+  color: white;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.avatar {
+  font-size: 25px;
+}
+
+.content {
+  padding: 20px;
+}
+
+.content h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.content > p {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.balance {
+  background: linear-gradient(135deg, #155e45, #16a36b);
+  color: white;
+  padding: 25px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+
+.balance h1 {
+  font-size: 35px;
+  margin: 12px 0;
+}
+
+.balance small {
+  display: block;
+  margin-top: 10px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.stat {
+  background: white;
+  padding: 18px 12px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #00000008;
+}
+
+.stat span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.stat h2 {
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+.content h3 {
+  margin: 22px 0 14px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.actions button {
+  border: 0;
+  background: white;
+  border-radius: 14px;
+  padding: 20px 10px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #172033;
+  box-shadow: 0 2px 8px #00000008;
+}
+
+.actions button span {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.notice {
+  background: #e8f5ee;
+  padding: 18px;
+  border-radius: 14px;
+  margin-top: 25px;
+}
+
+.notice h3 {
+  margin: 0 0 10px;
+}
+
+.notice p {
+  font-size: 14px;
+  margin-top: 7px;
+}
+
+.empty {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 4px;
+  box-shadow: 0 -3px 12px #00000010;
+}
+
+.bottom-nav button {
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #475569;
+  font-size: 20px;
+}
+
+.bottom-nav small {
+  font-size: 10px;
+}
