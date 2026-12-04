@@ -170,3 +170,26 @@ body {
 .bottom-nav small {
   font-size: 10px;
 }
+.earn-header {
+  background: linear-gradient(135deg, #0a3d2c, #0a7d3b) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+}
+
+.wallet-card {
+  background: linear-gradient(135deg, #065f46, #10b981) !important;
+  box-shadow: 0 8px 24px rgba(6, 95, 70, .35);
+  border-radius: 24px !important;
+}
+
+.earning-stats div, .explore-grid button {
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+}
+
+.wallet-card button {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+}
+
+.bottom-nav {
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, .08);
+}
