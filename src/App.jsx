@@ -183,7 +183,50 @@ export default function App() {
               {page === 'Profile' && session.user.email}
             </p>
 
-            <div className="coming-soon">
+            <div className="<div className="page-card">
+  <h2>Earn Money - Tasks</h2>
+  <p>Complete tasks and earn coins!</p>
+
+  <div className="task-list">
+
+    <div className="task-item">
+      <div>
+        <h3>📺 Watch Video Ads</h3>
+        <p>Watch an advertisement and earn rewards.</p>
+        <strong>+10 Coins</strong>
+      </div>
+      <button disabled>Coming Soon</button>
+    </div>
+
+    <div className="task-item">
+      <div>
+        <h3>📱 App Install</h3>
+        <p>Install apps and complete required tasks.</p>
+        <strong>+50 Coins</strong>
+      </div>
+      <button disabled>Coming Soon</button>
+    </div>
+
+    <div className="task-item">
+      <div>
+        <h3>📝 Complete Survey</h3>
+        <p>Answer surveys to earn coins.</p>
+        <strong>+30 Coins</strong>
+      </div>
+      <button disabled>Coming Soon</button>
+    </div>
+
+    <div className="task-item">
+      <div>
+        <h3>🎯 Daily Challenge</h3>
+        <p>Complete daily challenges.</p>
+        <strong>+20 Coins</strong>
+      </div>
+      <button disabled>Coming Soon</button>
+    </div>
+
+  </div>
+</div>">
               <span>🚀</span>
               <strong>Coming Soon</strong>
               <small>This feature is being prepared.</small>
