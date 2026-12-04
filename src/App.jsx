@@ -1,77 +1,160 @@
-import React from 'react';
-
-const menuItems = [
-  ['🏠', 'হোম', 'Home'],
-  ['📋', 'টাস্ক', 'Tasks'],
-  ['🎁', 'দৈনিক বোনাস', 'Daily Bonus'],
-  ['🎮', 'গেম', 'Games'],
-  ['👥', 'রেফার', 'Referral'],
-  ['💳', 'ওয়ালেট', 'Wallet'],
-  ['📜', 'ইতিহাস', 'History'],
-  ['👤', 'প্রোফাইল', 'Profile']
-];
+import React, { useState } from 'react';
+import { supabase } from './supabase.js';
 
 export default function App() {
-  const [page, setPage] = React.useState('Home');
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
+  const [step, setStep] = useState('email');
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+
+  async function sendOTP(e) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: mode === 'signup'
+      }
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setStep('otp');
+      setMessage('আপনার ইমেইলে ৬ সংখ্যার OTP পাঠানো হয়েছে।');
+    }
+  }
+
+  async function verifyOTP(e) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token: otp,
+      type: 'email'
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setMessage('Login সফল হয়েছে!');
+    }
+  }
+
+  async function googleLogin() {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin
+      }
+    });
+
+    if (error) setMessage(error.message);
+  }
 
   return (
-    <div className="app">
-      <header className="header">
-        <div className="logo">🪙 SottoEarn</div>
-        <div className="avatar">👤</div>
-      </header>
+    <div className="login-page">
+      <div className="login-card">
+        <div className="login-logo">🪙</div>
+        <h1>SottoEarn</h1>
+        <p className="login-subtitle">
+          কাজ করুন, কয়েন আয় করুন, টাকা তুলুন!
+        </p>
 
-      <main className="content">
-        <h2>স্বাগতম SottoEarn-এ! 👋</h2>
-        <p>আজই আয় শুরু করুন</p>
+        {step === 'email' ? (
+          <>
+            <div className="login-tabs">
+              <button
+                className={mode === 'login' ? 'active' : ''}
+                onClick={() => {
+                  setMode('login');
+                  setMessage('');
+                }}
+              >
+                Login
+              </button>
+              <button
+                className={mode === 'signup' ? 'active' : ''}
+                onClick={() => {
+                  setMode('signup');
+                  setMessage('');
+                }}
+              >
+                Sign Up
+              </button>
+            </div>
 
-        <section className="balance">
-          <span>আপনার মোট ব্যালেন্স</span>
-          <h1>0.00 ৳</h1>
-          <p>0 Coins</p>
-          <small>10 Coins = 1 Taka</small>
-        </section>
+            <form onSubmit={sendOTP}>
+              <label>Email Address</label>
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
 
-        <div className="stats">
-          <div className="stat">
-            <span>আজকের আয়</span>
-            <h2>0 Coins</h2>
-          </div>
-          <div className="stat">
-            <span>মোট আয়</span>
-            <h2>0 Coins</h2>
-          </div>
-        </div>
+              <button className="primary-btn" disabled={loading}>
+                {loading ? 'Please wait...' : 'Send OTP'}
+              </button>
+            </form>
 
-        <h3>আয়ের সুযোগ</h3>
+            <div className="or-divider">OR</div>
 
-        <div className="actions">
-          {menuItems.slice(1, 5).map(item => (
-            <button key={item[2]} onClick={() => setPage(item[2])}>
-              <span>{item[0]}</span>
-              {item[1]}
+            <button className="google-btn" onClick={googleLogin}>
+              <span>G</span> Continue with Google
             </button>
-          ))}
-        </div>
+          </>
+        ) : (
+          <form onSubmit={verifyOTP}>
+            <h2>Email Verification</h2>
+            <p>আপনার ইমেইলে পাঠানো OTP লিখুন।</p>
 
-        <section className="notice">
-          <h3>📢 নোটিশ</h3>
-          <p>SottoEarn-এ আপনাকে স্বাগতম!</p>
-          <p>নিয়ম মেনে কাজ করে কয়েন আয় করুন।</p>
-        </section>
+            <input
+              type="text"
+              placeholder="6-digit OTP"
+              value={otp}
+              onChange={e =>
+                setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
+              }
+              maxLength={6}
+              required
+            />
 
-        <h3>{page === 'Home' ? 'সাম্প্রতিক কার্যক্রম' : page}</h3>
-        <p className="empty">এখনো কোনো কার্যক্রম নেই।</p>
-      </main>
+            <button className="primary-btn" disabled={loading}>
+              {loading ? 'Verifying...' : 'Verify & Login'}
+            </button>
 
-      <nav className="bottom-nav">
-        {menuItems.slice(0, 5).map(item => (
-          <button key={item[2]} onClick={() => setPage(item[2])}>
-            <span>{item[0]}</span>
-            <small>{item[1]}</small>
-          </button>
-        ))}
-      </nav>
+            <button
+              type="button"
+              className="back-btn"
+              onClick={() => {
+                setStep('email');
+                setOtp('');
+                setMessage('');
+              }}
+            >
+              Change Email
+            </button>
+          </form>
+        )}
+
+        {message && <div className="login-message">{message}</div>}
+
+        <p className="login-footer">
+          By continuing, you agree to our Terms & Privacy Policy.
+        </p>
+      </div>
     </div>
   );
 }
