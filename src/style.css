@@ -1,8 +1,8 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-body {
+body, .earn-app {
   font-family: Arial, sans-serif;
-  background: #e8f5e9;
+  background: #e8f5e9 !important;
   color: #172b24;
 }
 
@@ -10,17 +10,18 @@ body {
   max-width: 480px;
   min-height: 100vh;
   margin: auto;
-  background: #f3f7f5;
+  background: #e8f5e9 !important;
   padding-bottom: 85px;
 }
 
 .earn-header {
-  background: #103e2e;
+  background: linear-gradient(135deg, #0a3d2c, #0a7d3b) !important;
   color: white;
   padding: 15px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
 }
 
 .brand { font-size: 23px; font-weight: 800; }
@@ -28,7 +29,7 @@ body {
 
 .menu-toggle {
   border: 0;
-  background: #26364d;
+  background: #16a34a !important;
   color: white;
   font-size: 25px;
   width: 44px;
@@ -59,8 +60,8 @@ body {
   width: min(82%, 320px);
   height: 100%;
   overflow-y: auto;
-  background: #101d30;
-  color: white;
+  background: #101d30 !important;
+  color: white !important;
   padding: 20px 15px;
   box-shadow: 8px 0 30px rgba(0, 0, 0, .25);
 }
@@ -71,6 +72,7 @@ body {
   align-items: center;
   font-size: 21px;
   padding-bottom: 20px;
+  color: white;
 }
 
 .side-menu button {
@@ -79,7 +81,7 @@ body {
   text-align: left;
   background: none;
   border: 0;
-  color: white;
+  color: white !important;
   font-size: 17px;
   padding: 12px 10px;
   cursor: pointer;
@@ -94,9 +96,10 @@ body {
 .wallet-card {
   margin-top: 20px;
   padding: 23px;
-  border-radius: 20px;
+  border-radius: 24px !important;
   color: white;
-  background: linear-gradient(135deg, #08794e, #16a36b);
+  background: linear-gradient(135deg, #065f46, #10b981) !important;
+  box-shadow: 0 8px 24px rgba(6, 95, 70, .35);
 }
 
 .wallet-card h1 { font-size: 36px; margin: 12px 0 4px; }
@@ -114,6 +117,7 @@ body {
   color: #08794e;
   font-weight: bold;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
 }
 
 .earning-stats {
@@ -126,8 +130,8 @@ body {
 .earning-stats div {
   background: white;
   padding: 16px;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
 }
 
 .earning-stats h3 { font-size: 22px; margin-top: 5px; }
@@ -140,12 +144,17 @@ body {
 }
 
 .explore-grid button {
-  background: white;
-  border: 1px solid #dfe8e2;
-  border-radius: 14px;
-  padding: 16px;
-  font-size: 16px;
+  background: white !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 14px;
+  font-size: 15px;
   font-weight: bold;
+  line-height: 1.3;
   text-align: left;
   cursor: pointer;
 }
@@ -162,12 +171,18 @@ body {
   justify-content: space-around;
   padding: 10px 0;
   border-top: 1px solid #e0e0e0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, .08);
 }
 
 .bottom-nav button {
   background: none;
-  border: 0;
-  font-size: 15px;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: #555;
   cursor: pointer;
 }
 
@@ -220,91 +235,4 @@ body {
   background: white;
   font-size: 16px;
   cursor: pointer;
-}
-
-/* SOTTOEARN GREEN THEME FORCE FIX */
-
-html,
-body,
-#root {
-  min-height: 100% !important;
-  margin: 0 !important;
-  background: #f0fdf4 !important;
-}
-
-body {
-  background-color: #f0fdf4 !important;
-}
-
-.earn-app {
-  background: #f0fdf4 !important;
-  color: #14532d !important;
-  min-height: 100vh !important;
-}
-
-.earn-header {
-  background: linear-gradient(120deg, #047857, #16a34a) !important;
-  color: #ffffff !important;
-}
-
-.earn-content {
-  background: #f0fdf4 !important;
-}
-
-.wallet-card {
-  background: linear-gradient(135deg, #047857, #16a34a, #22c55e) !important;
-  color: white !important;
-}
-
-.earning-stats > div,
-.feature-card,
-.page-card,
-.login-card {
-  background: #ffffff !important;
-}
-
-.menu-overlay {
-  background: #052e1680 !important;
-}
-
-.side-menu {
-  background: #f0fdf4 !important;
-}
-
-button.primary-btn,
-.primary-btn,
-.menu-toggle {
-  background: #16a34a !important;
-  color: white !important;
-}
-
-.earn-nav,
-.bottom-nav {
-  background: #ffffff !important;
-}
-  
-/* theme v2 */
-body, .earn-app {
-  background: #e8f5e9 !important;
-}
-
-.explore-grid button {
-  border: none !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 14px;
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.bottom-nav button {
-  border: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 12px;
-  color: #555;
 }
