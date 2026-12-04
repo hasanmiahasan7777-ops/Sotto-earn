@@ -225,8 +225,9 @@ export default function App() {
       <button disabled>Coming Soon</button>
     </div>
 
-  </div>
-</div>">
+  </div>    
+   </div>
+<div className="coming-soon">
               <span>🚀</span>
               <strong>Coming Soon</strong>
               <small>This feature is being prepared.</small>
