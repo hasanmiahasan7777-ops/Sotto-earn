@@ -115,4 +115,24 @@
   color: #ffb7b7;
   background: #3b2028;
   font-size: 15px;
+} .menu-toggle {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  background: #26364d !important;
+  color: white !important;
+  border: none;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.earn-header {
+  display: flex !important;
+  align-items: center;
 }
