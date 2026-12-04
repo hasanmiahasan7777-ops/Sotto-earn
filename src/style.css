@@ -221,3 +221,64 @@ body {
   font-size: 16px;
   cursor: pointer;
 }
+
+/* SOTTOEARN GREEN THEME FORCE FIX */
+
+html,
+body,
+#root {
+  min-height: 100% !important;
+  margin: 0 !important;
+  background: #f0fdf4 !important;
+}
+
+body {
+  background-color: #f0fdf4 !important;
+}
+
+.earn-app {
+  background: #f0fdf4 !important;
+  color: #14532d !important;
+  min-height: 100vh !important;
+}
+
+.earn-header {
+  background: linear-gradient(120deg, #047857, #16a34a) !important;
+  color: #ffffff !important;
+}
+
+.earn-content {
+  background: #f0fdf4 !important;
+}
+
+.wallet-card {
+  background: linear-gradient(135deg, #047857, #16a34a, #22c55e) !important;
+  color: white !important;
+}
+
+.earning-stats > div,
+.feature-card,
+.page-card,
+.login-card {
+  background: #ffffff !important;
+}
+
+.menu-overlay {
+  background: #052e1680 !important;
+}
+
+.side-menu {
+  background: #f0fdf4 !important;
+}
+
+button.primary-btn,
+.primary-btn,
+.menu-toggle {
+  background: #16a34a !important;
+  color: white !important;
+}
+
+.earn-nav,
+.bottom-nav {
+  background: #ffffff !important;
+}
