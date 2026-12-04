@@ -2,16 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 
 const menuItems = [
-  { icon: '🏠', title: 'Home', page: 'Home' },
-  { icon: '📋', title: 'Tasks', page: 'Tasks' },
-  { icon: '📝', title: 'Surveys', page: 'Surveys' },
-  { icon: '🎮', title: 'Games', page: 'Games' },
-  { icon: '🎡', title: 'Spin & Win', page: 'Spin' },
-  { icon: '🎁', title: 'Daily Bonus', page: 'Bonus' },
-  { icon: '👥', title: 'Refer & Earn', page: 'Referral' },
-  { icon: '💳', title: 'Wallet / Withdraw', page: 'Withdraw' },
-  { icon: '👤', title: 'Profile', page: 'Profile' },
-  { icon: '💬', title: 'Live Support', page: 'Support' }
+  { icon: '🏠', title: 'হোম', page: 'Home' },
+  { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
+  { icon: '📝', title: 'সার্ভে', page: 'Surveys' },
+  { icon: '🎮', title: 'গেমস', page: 'Games' },
+  { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
+  { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },
+  { icon: '💳', title: 'ওয়ালেট / উত্তোলন', page: 'Withdraw' },
+  { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
+  { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
 ];
 
 export default function App() {
@@ -43,7 +43,7 @@ export default function App() {
   }
 
   if (checking) {
-    return <div className="login-page">Loading SottoEarn...</div>;
+    return <div className="login-page">SottoEarn লোড হচ্ছে...</div>;
   }
 
   if (!session) return <Login />;
@@ -56,14 +56,14 @@ export default function App() {
         <button
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Open menu"
+          aria-label="মেনু খুলুন"
         >
           ☰
         </button>
 
         <div>
           <div className="brand">🪙 SottoEarn</div>
-          <small>Welcome back!</small>
+          <small>আবার স্বাগতম!</small>
         </div>
 
         <button className="profile-btn" onClick={() => setPage('Profile')}>
@@ -82,7 +82,7 @@ export default function App() {
             <div className="menu-user">
               <div className="menu-avatar">👤</div>
               <div>
-                <strong>My Account</strong>
+                <strong>আমার অ্যাকাউন্ট</strong>
                 <small>{session.user.email}</small>
               </div>
             </div>
@@ -105,7 +105,7 @@ export default function App() {
             </nav>
 
             <button className="menu-logout" onClick={logout}>
-              🚪 Logout
+              🚪 লগআউট
             </button>
           </aside>
         </div>
@@ -115,34 +115,34 @@ export default function App() {
         {page === 'Home' ? (
           <>
             <section className="welcome">
-              <h2>Hello, Earner! 👋</h2>
-              <p>Start earning rewards today.</p>
+              <h2>হ্যালো, আর্নার! 👋</h2>
+              <p>আজই পুরস্কার আয় শুরু করুন।</p>
             </section>
 
             <section className="wallet-card">
-              <span>Total Balance</span>
-              <h1>৳ 0.00</h1>
-              <p>0 Coins</p>
-              <small>10 Coins = ৳1</small>
+              <span>মোট ব্যালেন্স</span>
+              <h1>৳ ০.০০</h1>
+              <p>০ কয়েন</p>
+              <small>১০ কয়েন = ৳১</small>
               <button onClick={() => setPage('Withdraw')}>
-                Withdraw Now →
+                এখন উত্তোলন করুন →
               </button>
             </section>
 
             <div className="earning-stats">
               <div>
-                <span>Today's Earnings</span>
-                <h3>0 Coins</h3>
+                <span>আজকের আয়</span>
+                <h3>০ কয়েন</h3>
               </div>
               <div>
-                <span>Total Earnings</span>
-                <h3>0 Coins</h3>
+                <span>মোট আয়</span>
+                <h3>০ কয়েন</h3>
               </div>
             </div>
 
             <div className="section-heading">
-              <h3>Earn More Coins</h3>
-              <span>Explore</span>
+              <h3>আরও কয়েন আয় করুন</h3>
+              <span>দেখুন</span>
             </div>
 
             <div className="feature-grid">
@@ -154,88 +154,90 @@ export default function App() {
                 >
                   <span className="feature-icon">{item.icon}</span>
                   <strong>{item.title}</strong>
-                  <small>Explore now</small>
+                  <small>এখন দেখুন</small>
                 </button>
               ))}
             </div>
 
             <section className="notice-card">
-              <h3>📢 Announcement</h3>
-              <p>Welcome to SottoEarn! More earning opportunities are coming soon.</p>
+              <h3>📢 ঘোষণা</h3>
+              <p>SottoEarn-এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে।</p>
             </section>
           </>
         ) : (
           <section className="page-card">
             <button className="back-btn" onClick={() => setPage('Home')}>
-              ← Back to Home
+              ← হোমে ফিরুন
             </button>
             <div className="page-icon">{currentItem?.icon || '👤'}</div>
             <h2>{currentItem?.title || page}</h2>
             <p>
-              {page === 'Tasks' && 'Complete available tasks and earn coins.'}
-              {page === 'Surveys' && 'Answer surveys and get rewards.'}
-              {page === 'Games' && 'Play games and collect rewards.'}
-              {page === 'Spin' && 'Spin the wheel for a chance to win coins.'}
-              {page === 'Bonus' && 'Daily bonus rewards will appear here.'}
-              {page === 'Referral' && 'Invite friends and earn referral rewards.'}
-              {page === 'Withdraw' && 'Withdraw your available balance.'}
-              {page === 'Support' && 'Contact our support team for help.'}
+              {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
+              {page === 'Surveys' && 'সার্ভের উত্তর দিন এবং পুরস্কার পান।'}
+              {page === 'Games' && 'গেম খেলুন এবং পুরস্কার সংগ্রহ করুন।'}
+              {page === 'Spin' && 'চাকা ঘুরিয়ে কয়েন জেতার সুযোগ নিন।'}
+              {page === 'Bonus' && 'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে।'}
+              {page === 'Referral' && 'বন্ধুদের আমন্ত্রণ জানান এবং রেফারেল পুরস্কার আয় করুন।'}
+              {page === 'Withdraw' && 'আপনার উপলব্ধ ব্যালেন্স উত্তোলন করুন।'}
+              {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
               {page === 'Profile' && session.user.email}
             </p>
 
+            {page === 'Tasks' && (
             <div>
-  <h2>Earn Money - Tasks</h2>
-  <p>Complete tasks and earn coins!</p>
+  <h2>টাকা আয় করুন - টাস্ক</h2>
+  <p>টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন!</p>
 
   <div className="task-list">
 
     <div className="task-item">
       <div>
-        <h3>📺 Watch Video Ads</h3>
-        <p>Watch an advertisement and earn rewards.</p>
-        <strong>+10 Coins</strong>
+        <h3>📺 ভিডিও বিজ্ঞাপন দেখুন</h3>
+        <p>বিজ্ঞাপন দেখুন এবং পুরস্কার আয় করুন।</p>
+        <strong>+১০ কয়েন</strong>
       </div>
-      <button disabled>Coming Soon</button>
+      <button disabled>শীঘ্রই আসছে</button>
     </div>
 
     <div className="task-item">
       <div>
-        <h3>📱 App Install</h3>
-        <p>Install apps and complete required tasks.</p>
-        <strong>+50 Coins</strong>
+        <h3>📱 অ্যাপ ইনস্টল</h3>
+        <p>অ্যাপ ইনস্টল করুন এবং প্রয়োজনীয় টাস্ক সম্পূর্ণ করুন।</p>
+        <strong>+৫০ কয়েন</strong>
       </div>
-      <button disabled>Coming Soon</button>
+      <button disabled>শীঘ্রই আসছে</button>
     </div>
 
     <div className="task-item">
       <div>
-        <h3>📝 Complete Survey</h3>
-        <p>Answer surveys to earn coins.</p>
-        <strong>+30 Coins</strong>
+        <h3>📝 সার্ভে সম্পূর্ণ করুন</h3>
+        <p>সার্ভের উত্তর দিন এবং কয়েন আয় করুন।</p>
+        <strong>+৩০ কয়েন</strong>
       </div>
-      <button disabled>Coming Soon</button>
+      <button disabled>শীঘ্রই আসছে</button>
     </div>
 
     <div className="task-item">
       <div>
-        <h3>🎯 Daily Challenge</h3>
-        <p>Complete daily challenges.</p>
-        <strong>+20 Coins</strong>
+        <h3>🎯 দৈনিক চ্যালেঞ্জ</h3>
+        <p>দৈনিক চ্যালেঞ্জ সম্পূর্ণ করুন।</p>
+        <strong>+২০ কয়েন</strong>
       </div>
-      <button disabled>Coming Soon</button>
+      <button disabled>শীঘ্রই আসছে</button>
     </div>
 
-  </div>    
+  </div>
    </div>
+            )}
 <div className="coming-soon">
               <span>🚀</span>
-              <strong>Coming Soon</strong>
-              <small>This feature is being prepared.</small>
+              <strong>শীঘ্রই আসছে</strong>
+              <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
             </div>
 
             {page === 'Profile' && (
               <button className="logout-btn" onClick={logout}>
-                Logout
+                লগআউট
               </button>
             )}
           </section>
@@ -243,11 +245,11 @@ export default function App() {
       </main>
 
       <nav className="earn-nav">
-        <button onClick={() => setPage('Home')}>🏠<small>Home</small></button>
-        <button onClick={() => setPage('Tasks')}>📋<small>Tasks</small></button>
-        <button onClick={() => setPage('Games')}>🎮<small>Games</small></button>
-        <button onClick={() => setPage('Withdraw')}>💳<small>Wallet</small></button>
-        <button onClick={() => setPage('Profile')}>👤<small>Profile</small></button>
+        <button onClick={() => setPage('Home')}>🏠<small>হোম</small></button>
+        <button onClick={() => setPage('Tasks')}>📋<small>টাস্ক</small></button>
+        <button onClick={() => setPage('Games')}>🎮<small>গেমস</small></button>
+        <button onClick={() => setPage('Withdraw')}>💳<small>ওয়ালেট</small></button>
+        <button onClick={() => setPage('Profile')}>👤<small>প্রোফাইল</small></button>
       </nav>
     </div>
   );
@@ -274,7 +276,7 @@ function Login() {
     if (result.error) {
       setMessage(result.error.message);
     } else if (mode === 'signup' && !result.data.session) {
-      setMessage('Check your email to verify your account.');
+      setMessage('আপনার অ্যাকাউন্ট যাচাই করতে ইমেইল চেক করুন।');
     }
   }
 
@@ -291,36 +293,35 @@ function Login() {
       <div className="login-card">
         <div className="login-logo">🪙</div>
         <h1>SottoEarn</h1>
-        <p className="login-subtitle">Earn Coins. Get Rewards.</p>
+        <p className="login-subtitle">কয়েন আয় করুন। পুরস্কার পান।</p>
 
         <div className="login-tabs">
           <button className={mode === 'login' ? 'active' : ''}
-            onClick={() => setMode('login')}>Login</button>
+            onClick={() => setMode('login')}>লগইন</button>
           <button className={mode === 'signup' ? 'active' : ''}
-            onClick={() => setMode('signup')}>Sign Up</button>
+            onClick={() => setMode('signup')}>সাইন আপ</button>
         </div>
 
         <form onSubmit={submit}>
-          <label>Email Address</label>
+          <label>ইমেইল ঠিকানা</label>
           <input type="email" value={email}
             onChange={e => setEmail(e.target.value)}
-            placeholder="Enter email" required />
-          <label>Password</label>
+            placeholder="ইমেইল লিখুন" required />
+          <label>পাসওয়ার্ড</label>
           <input type="password" value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder="Enter password" minLength={6} required />
+            placeholder="পাসওয়ার্ড লিখুন" minLength={6} required />
           <button className="primary-btn" disabled={loading}>
-            {loading ? 'Please wait...' : mode === 'login' ? 'Login' : 'Create Account'}
+            {loading ? 'অনুগ্রহ করে অপেক্ষা করুন...' : mode === 'login' ? 'লগইন' : 'অ্যাকাউন্ট তৈরি করুন'}
           </button>
         </form>
 
-        <div className="or-divider">OR</div>
+        <div className="or-divider">অথবা</div>
         <button className="google-btn" onClick={googleLogin}>
-          G Continue with Google
+          G Google দিয়ে চালিয়ে যান
         </button>
         {message && <div className="login-message">{message}</div>}
       </div>
     </div>
   );
 }
- 
