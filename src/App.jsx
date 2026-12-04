@@ -228,7 +228,57 @@ export default function App() {
 
   </div>
    </div>
-            )}
+            )} {page === 'Games' && (
+  <div className="games-lobby">
+    <div className="games-banner">
+      <span>🏆 PREMIUM GAME ZONE</span>
+      <h2>Play & Win!</h2>
+      <p>খেলুন, স্কোর করুন এবং পুরস্কার জিতুন।</p>
+      <div className="games-banner-icon">🎮</div>
+    </div>
+
+    <div className="games-heading">
+      <h3>🎮 All Games</h3>
+      <span>১৫টি গেম</span>
+    </div>
+
+    <div className="games-grid">
+      {[
+        ['🎡', 'Lucky Spin', 'চাকা ঘুরিয়ে জিতুন', '3D'],
+        ['🔢', 'Number Guess', 'সঠিক সংখ্যা অনুমান করুন', 'PUZZLE'],
+        ['🧠', 'Memory Match', 'মিলিয়ে ফেলুন একই ছবি', 'BRAIN'],
+        ['👆', 'Tap Challenge', 'দ্রুত ট্যাপ করুন', 'ACTION'],
+        ['🏆', 'Quiz Challenge', 'প্রশ্নের উত্তর দিন', 'QUIZ'],
+        ['🎲', 'Dice Roll', 'পাশা ছুড়ে খেলুন', 'ARCADE'],
+        ['🃏', 'Card Matching', 'কার্ড মিলিয়ে ফেলুন', 'CARD'],
+        ['🧮', 'Math Challenge', 'গণিত সমাধান করুন', 'BRAIN'],
+        ['🐍', 'Snake Game', 'সাপকে বড় করুন', 'ARCADE'],
+        ['🧱', 'Block Puzzle', 'ব্লক সাজিয়ে স্কোর করুন', 'PUZZLE'],
+        ['🎯', 'Target Shooting', 'লক্ষ্যভেদ করুন', 'ACTION'],
+        ['🏃', 'Runner Game', 'দৌড়ে বাধা পার হন', 'RUN'],
+        ['🔤', 'Word Puzzle', 'শব্দ খুঁজে বের করুন', 'WORD'],
+        ['🧩', 'Sudoku', 'ধাঁধা সমাধান করুন', 'PUZZLE'],
+        ['🚀', 'Daily Challenge', 'প্রতিদিন নতুন চ্যালেঞ্জ', 'SPECIAL']
+      ].map((game, index) => (
+        <div className={`game-card game-color-${index % 5}`} key={game[1]}>
+          <div className="game-tag">{game[3]}</div>
+          <div className="game-3d-icon">{game[0]}</div>
+          <h3>{game[1]}</h3>
+          <p>{game[2]}</p>
+          <button disabled className="game-play-btn">
+            শীঘ্রই খেলুন
+          </button>
+        </div>
+      ))}
+    </div>
+
+    <div className="game-footer">
+      <span>⭐</span>
+      <strong>More Games Coming Soon!</strong>
+      <p>নতুন নতুন গেম যোগ করা হবে।</p>
+    </div>
+  </div>
+)}
 <div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
