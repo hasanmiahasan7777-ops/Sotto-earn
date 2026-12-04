@@ -183,7 +183,7 @@ export default function App() {
               {page === 'Profile' && session.user.email}
             </p>
 
-            <div className="<div className="page-card">
+            <div>
   <h2>Earn Money - Tasks</h2>
   <p>Complete tasks and earn coins!</p>
 
