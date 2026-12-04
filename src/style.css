@@ -1,142 +1,118 @@
-.login-page,
-.dashboard {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  background: linear-gradient(135deg, #071b16, #124d37, #06120f);
-}
-
-.login-card,
-.dashboard-card {
-  width: 100%;
-  max-width: 410px;
-  padding: 32px 25px;
-  border-radius: 24px;
-  background: #ffffff;
-  text-align: center;
-  box-shadow: 0 20px 60px #0005;
-}
-
-.login-logo {
-  font-size: 48px;
-  margin-bottom: 8px;
-}
-
-.login-card h1,
-.dashboard-card h1 {
-  color: #087b50;
-  font-size: 30px;
-}
-
-.login-subtitle {
-  color: #64748b;
-  margin: 8px 0 25px;
-}
-
-.login-tabs {
-  display: flex;
-  padding: 5px;
-  background: #edf3f0;
+.menu-toggle {
+  border: 0;
+  background: #26364d;
+  color: white;
+  font-size: 25px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
-  margin-bottom: 22px;
+  cursor: pointer;
+  margin-right: 12px;
 }
 
-.login-tabs button {
-  flex: 1;
-  border: 0;
-  padding: 12px;
-  border-radius: 9px;
+.earn-header {
+  display: flex;
+  align-items: center;
+}
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.side-menu {
+  width: min(82%, 320px);
+  height: 100%;
+  overflow-y: auto;
+  background: #101d30;
+  color: white;
+  padding: 20px 15px;
+  box-sizing: border-box;
+  box-shadow: 8px 0 30px rgba(0,0,0,.25);
+}
+
+.menu-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 21px;
+  padding-bottom: 20px;
+}
+
+.menu-heading button {
   background: transparent;
-  font-weight: bold;
-}
-
-.login-tabs button.active {
-  background: #087b50;
   color: white;
-}
-
-.login-card form {
-  text-align: left;
-}
-
-.login-card label {
-  display: block;
-  font-weight: bold;
-  margin: 12px 0 7px;
-}
-
-.login-card input {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid #d6e1dc;
-  border-radius: 11px;
-  font-size: 15px;
-}
-
-.primary-btn,
-.google-btn,
-.dashboard-card button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 16px;
-  border-radius: 11px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.primary-btn,
-.dashboard-card button {
   border: 0;
-  color: white;
-  background: linear-gradient(135deg, #087b50, #16a36b);
+  font-size: 22px;
 }
 
-.google-btn {
-  border: 1px solid #d6e1dc;
-  background: white;
+.menu-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 10px;
+  margin-bottom: 15px;
+  background: #1c2d45;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.google-btn b {
-  color: #4285f4;
-  margin-right: 10px;
-}
-
-.forgot-btn {
-  display: block;
-  margin: 12px 0;
-  border: 0;
-  background: none;
-  color: #087b50;
-  cursor: pointer;
-}
-
-.or-divider {
-  margin: 20px 0 0;
-  color: #94a3b8;
-}
-
-.login-message {
-  margin-top: 16px;
+.menu-avatar {
+  background: #304967;
   padding: 12px;
-  background: #e8f5ee;
-  border-radius: 10px;
-  color: #087b50;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.menu-user small {
+  display: block;
+  color: #aabbd0;
+  font-size: 11px;
   overflow-wrap: anywhere;
+  margin-top: 4px;
 }
 
-.login-footer {
-  margin-top: 24px;
-  font-size: 12px;
-  color: #94a3b8;
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.dashboard-card h2 {
-  margin: 20px 0;
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  font-size: 15px;
+  cursor: pointer;
 }
 
-.dashboard-card h3 {
-  margin-top: 30px;
+.menu-list button.selected,
+.menu-list button:active {
+  background: #2459a6;
+}
+
+.menu-arrow {
+  margin-left: auto;
+  font-size: 22px;
+  color: #9db4d0;
+}
+
+.menu-logout {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  border: 1px solid #a94b4b;
+  border-radius: 10px;
+  color: #ffb7b7;
+  background: #3b2028;
+  font-size: 15px;
 }
