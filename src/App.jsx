@@ -1,28 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 
-const features = [
-  { icon: '📋', title: 'Tasks', subtitle: 'Complete tasks', page: 'Tasks' },
-  { icon: '📝', title: 'Surveys', subtitle: 'Answer surveys', page: 'Surveys' },
-  { icon: '🎮', title: 'Games', subtitle: 'Play & earn', page: 'Games' },
-  { icon: '🎡', title: 'Spin & Win', subtitle: 'Try your luck', page: 'Spin' },
-  { icon: '🎁', title: 'Daily Bonus', subtitle: 'Daily rewards', page: 'Bonus' },
-  { icon: '👥', title: 'Refer & Earn', subtitle: 'Invite friends', page: 'Referral' },
-  { icon: '💳', title: 'Withdraw', subtitle: 'Cash out rewards', page: 'Withdraw' },
-  { icon: '💬', title: 'Live Support', subtitle: 'Contact support', page: 'Support' }
+const menuItems = [
+  { icon: '🏠', title: 'Home', page: 'Home' },
+  { icon: '📋', title: 'Tasks', page: 'Tasks' },
+  { icon: '📝', title: 'Surveys', page: 'Surveys' },
+  { icon: '🎮', title: 'Games', page: 'Games' },
+  { icon: '🎡', title: 'Spin & Win', page: 'Spin' },
+  { icon: '🎁', title: 'Daily Bonus', page: 'Bonus' },
+  { icon: '👥', title: 'Refer & Earn', page: 'Referral' },
+  { icon: '💳', title: 'Wallet / Withdraw', page: 'Withdraw' },
+  { icon: '👤', title: 'Profile', page: 'Profile' },
+  { icon: '💬', title: 'Live Support', page: 'Support' }
 ];
 
 export default function App() {
   const [session, setSession] = useState(null);
   const [page, setPage] = useState('Home');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
+      setChecking(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => setSession(newSession)
+      (_event, newSession) => {
+        setSession(newSession);
+        setChecking(false);
+      }
     );
 
     return () => listener.subscription.unsubscribe();
@@ -30,23 +38,78 @@ export default function App() {
 
   async function logout() {
     await supabase.auth.signOut();
+    setPage('Home');
+    setMenuOpen(false);
   }
 
-  if (!session) {
-    return <Login />;
+  if (checking) {
+    return <div className="login-page">Loading SottoEarn...</div>;
   }
+
+  if (!session) return <Login />;
+
+  const currentItem = menuItems.find(item => item.page === page);
 
   return (
     <div className="earn-app">
       <header className="earn-header">
+        <button
+          className="menu-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Open menu"
+        >
+          ☰
+        </button>
+
         <div>
           <div className="brand">🪙 SottoEarn</div>
           <small>Welcome back!</small>
         </div>
+
         <button className="profile-btn" onClick={() => setPage('Profile')}>
           👤
         </button>
       </header>
+
+      {menuOpen && (
+        <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
+          <aside className="side-menu" onClick={e => e.stopPropagation()}>
+            <div className="menu-heading">
+              <strong>🪙 SottoEarn</strong>
+              <button onClick={() => setMenuOpen(false)}>✕</button>
+            </div>
+
+            <div className="menu-user">
+              <div className="menu-avatar">👤</div>
+              <div>
+                <strong>My Account</strong>
+                <small>{session.user.email}</small>
+              </div>
+            </div>
+
+            <nav className="menu-list">
+              {menuItems.map(item => (
+                <button
+                  key={item.page}
+                  className={page === item.page ? 'selected' : ''}
+                  onClick={() => {
+                    setPage(item.page);
+                    setMenuOpen(false);
+                  }}
+                >
+                  <span>{item.icon}</span>
+                  {item.title}
+                  <span className="menu-arrow">›</span>
+                </button>
+              ))}
+            </nav>
+
+            <button className="menu-logout" onClick={logout}>
+              🚪 Logout
+            </button>
+          </aside>
+        </div>
+      )}
 
       <main className="earn-content">
         {page === 'Home' ? (
@@ -83,7 +146,7 @@ export default function App() {
             </div>
 
             <div className="feature-grid">
-              {features.map(item => (
+              {menuItems.slice(1, 8).map(item => (
                 <button
                   className="feature-card"
                   key={item.page}
@@ -91,7 +154,7 @@ export default function App() {
                 >
                   <span className="feature-icon">{item.icon}</span>
                   <strong>{item.title}</strong>
-                  <small>{item.subtitle}</small>
+                  <small>Explore now</small>
                 </button>
               ))}
             </div>
@@ -106,10 +169,8 @@ export default function App() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← Back to Home
             </button>
-            <div className="page-icon">
-              {features.find(item => item.page === page)?.icon || '👤'}
-            </div>
-            <h2>{page}</h2>
+            <div className="page-icon">{currentItem?.icon || '👤'}</div>
+            <h2>{currentItem?.title || page}</h2>
             <p>
               {page === 'Tasks' && 'Complete available tasks and earn coins.'}
               {page === 'Surveys' && 'Answer surveys and get rewards.'}
@@ -121,11 +182,13 @@ export default function App() {
               {page === 'Support' && 'Contact our support team for help.'}
               {page === 'Profile' && session.user.email}
             </p>
+
             <div className="coming-soon">
               <span>🚀</span>
               <strong>Coming Soon</strong>
               <small>This feature is being prepared.</small>
             </div>
+
             {page === 'Profile' && (
               <button className="logout-btn" onClick={logout}>
                 Logout
@@ -136,21 +199,11 @@ export default function App() {
       </main>
 
       <nav className="earn-nav">
-        <button onClick={() => setPage('Home')}>
-          🏠<small>Home</small>
-        </button>
-        <button onClick={() => setPage('Tasks')}>
-          📋<small>Tasks</small>
-        </button>
-        <button onClick={() => setPage('Games')}>
-          🎮<small>Games</small>
-        </button>
-        <button onClick={() => setPage('Withdraw')}>
-          💳<small>Wallet</small>
-        </button>
-        <button onClick={() => setPage('Profile')}>
-          👤<small>Profile</small>
-        </button>
+        <button onClick={() => setPage('Home')}>🏠<small>Home</small></button>
+        <button onClick={() => setPage('Tasks')}>📋<small>Tasks</small></button>
+        <button onClick={() => setPage('Games')}>🎮<small>Games</small></button>
+        <button onClick={() => setPage('Withdraw')}>💳<small>Wallet</small></button>
+        <button onClick={() => setPage('Profile')}>👤<small>Profile</small></button>
       </nav>
     </div>
   );
@@ -195,12 +248,14 @@ function Login() {
         <div className="login-logo">🪙</div>
         <h1>SottoEarn</h1>
         <p className="login-subtitle">Earn Coins. Get Rewards.</p>
+
         <div className="login-tabs">
           <button className={mode === 'login' ? 'active' : ''}
             onClick={() => setMode('login')}>Login</button>
           <button className={mode === 'signup' ? 'active' : ''}
             onClick={() => setMode('signup')}>Sign Up</button>
         </div>
+
         <form onSubmit={submit}>
           <label>Email Address</label>
           <input type="email" value={email}
@@ -214,6 +269,7 @@ function Login() {
             {loading ? 'Please wait...' : mode === 'login' ? 'Login' : 'Create Account'}
           </button>
         </form>
+
         <div className="or-divider">OR</div>
         <button className="google-btn" onClick={googleLogin}>
           G Continue with Google
