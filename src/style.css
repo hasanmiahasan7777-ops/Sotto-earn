@@ -600,3 +600,265 @@ body, .earn-app {
   font-size: 12px;
   margin-bottom: 0;
 }
+/* =================================
+   SOTTOEARN PREMIUM 3D GAME LOBBY
+================================= */
+
+.games-lobby {
+  display: block !important;
+  width: 100% !important;
+  padding: 14px 0 30px !important;
+  background: #f0fdf4 !important;
+}
+
+.games-banner {
+  position: relative !important;
+  overflow: hidden !important;
+  min-height: 150px !important;
+  padding: 25px 20px !important;
+  border-radius: 24px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #064e3b, #059669, #22c55e) !important;
+  box-shadow: 0 12px 25px rgba(4, 120, 87, .28) !important;
+}
+
+.games-banner::before {
+  content: "" !important;
+  position: absolute !important;
+  width: 190px !important;
+  height: 190px !important;
+  right: -55px !important;
+  top: -70px !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.13) !important;
+}
+
+.games-banner span {
+  color: #d1fae5 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+}
+
+.games-banner h2 {
+  color: white !important;
+  font-size: 30px !important;
+  font-weight: 900 !important;
+  margin: 12px 0 5px !important;
+}
+
+.games-banner p {
+  color: #dcfce7 !important;
+  font-size: 13px !important;
+}
+
+.games-banner-icon {
+  position: absolute !important;
+  right: 20px !important;
+  bottom: 10px !important;
+  font-size: 75px !important;
+  filter: drop-shadow(0 12px 5px rgba(0,0,0,.35)) !important;
+  transform: rotate(-12deg) !important;
+}
+
+.games-heading {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin: 25px 2px 15px !important;
+}
+
+.games-heading h3 {
+  color: #14532d !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  margin: 0 !important;
+}
+
+.games-heading span {
+  color: #16a34a !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+
+/* TWO COLUMN GAME GRID */
+
+.games-lobby .games-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+/* GAME CARD 3D DESIGN */
+
+.games-lobby .game-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+  min-width: 0 !important;
+  min-height: 225px !important;
+  padding: 16px 10px 14px !important;
+  text-align: center !important;
+  border-radius: 21px !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow:
+    0 7px 0 rgba(20,83,45,.16),
+    0 13px 22px rgba(20,83,45,.12),
+    inset 0 2px 5px rgba(255,255,255,.8) !important;
+  transition: transform .2s ease, box-shadow .2s ease !important;
+}
+
+.games-lobby .game-card:active {
+  transform: translateY(5px) scale(.98) !important;
+  box-shadow: 0 2px 0 rgba(20,83,45,.15) !important;
+}
+
+/* DIFFERENT CARD COLORS */
+
+.games-lobby .game-color-0 {
+  background: linear-gradient(145deg, #bbf7d0, #4ade80) !important;
+}
+
+.games-lobby .game-color-1 {
+  background: linear-gradient(145deg, #bfdbfe, #60a5fa) !important;
+}
+
+.games-lobby .game-color-2 {
+  background: linear-gradient(145deg, #fef3c7, #fbbf24) !important;
+}
+
+.games-lobby .game-color-3 {
+  background: linear-gradient(145deg, #e9d5ff, #c084fc) !important;
+}
+
+.games-lobby .game-color-4 {
+  background: linear-gradient(145deg, #fecdd3, #fb7185) !important;
+}
+
+/* 3D GAME ICON */
+
+.games-lobby .game-3d-icon {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 88px !important;
+  height: 88px !important;
+  min-height: 88px !important;
+  margin: 17px auto 12px !important;
+  border-radius: 25px !important;
+  font-size: 49px !important;
+  background: linear-gradient(145deg, #ffffff, #e5e7eb) !important;
+  box-shadow:
+    8px 9px 15px rgba(0,0,0,.20),
+    -5px -5px 12px rgba(255,255,255,.9),
+    inset 0 2px 5px white !important;
+  text-shadow: 0 7px 4px rgba(0,0,0,.22) !important;
+  transform: perspective(250px) rotateX(5deg) !important;
+}
+
+/* GAME CATEGORY LABEL */
+
+.games-lobby .game-tag {
+  position: absolute !important;
+  top: 10px !important;
+  left: 9px !important;
+  padding: 5px 8px !important;
+  border-radius: 8px !important;
+  color: #14532d !important;
+  background: rgba(255,255,255,.8) !important;
+  font-size: 8px !important;
+  font-weight: 900 !important;
+  letter-spacing: .5px !important;
+}
+
+/* GAME TITLES */
+
+.games-lobby .game-card h3 {
+  color: #14532d !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  margin: 7px 0 5px !important;
+}
+
+.games-lobby .game-card p {
+  color: #365c48 !important;
+  font-size: 10px !important;
+  margin: 0 0 13px !important;
+  min-height: 16px !important;
+}
+
+/* PLAY BUTTON */
+
+.games-lobby .game-play-btn {
+  display: block !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding: 10px 5px !important;
+  border: none !important;
+  border-radius: 11px !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #047857, #16a34a) !important;
+  box-shadow: 0 4px 0 #065f46 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+}
+
+.games-lobby .game-play-btn:disabled {
+  color: white !important;
+  cursor: not-allowed !important;
+}
+
+/* FOOTER */
+
+.games-lobby .game-footer {
+  margin-top: 25px !important;
+  padding: 22px !important;
+  border-radius: 20px !important;
+  text-align: center !important;
+  color: #166534 !important;
+  background: linear-gradient(135deg, #dcfce7, #bbf7d0) !important;
+}
+
+.games-lobby .game-footer span {
+  font-size: 32px !important;
+}
+
+.games-lobby .game-footer strong {
+  display: block !important;
+  margin-top: 8px !important;
+  color: #166534 !important;
+}
+
+.games-lobby .game-footer p {
+  color: #15803d !important;
+  font-size: 12px !important;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 360px) {
+  .games-lobby .games-grid {
+    gap: 10px !important;
+  }
+
+  .games-lobby .game-card {
+    min-height: 215px !important;
+    padding: 13px 8px !important;
+  }
+
+  .games-lobby .game-3d-icon {
+    width: 76px !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    font-size: 43px !important;
+  }
+
+  .games-lobby .game-card h3 {
+    font-size: 12px !important;
+  }
+}
