@@ -1,330 +1,191 @@
-import React, { useEffect, useState } from 'react';
-import { supabase } from './supabase.js';
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-const menuItems = [
-  { icon: '🏠', title: 'হোম', page: 'Home' },
-  { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
-  { icon: '📝', title: 'সার্ভে', page: 'Surveys' },
-  { icon: '🎮', title: 'গেমস', page: 'Games' },
-  { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
-  { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
-  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },
-  { icon: '💳', title: 'ওয়ালেট / উত্তোলন', page: 'Withdraw' },
-  { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
-  { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
-];
-
-export default function App() {
-  const [session, setSession] = useState(null);
-  const [page, setPage] = useState('Home');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [checking, setChecking] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setChecking(false);
-    });
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
-        setSession(newSession);
-        setChecking(false);
-      }
-    );
-
-    return () => listener.subscription.unsubscribe();
-  }, []);
-
-  async function logout() {
-    await supabase.auth.signOut();
-    setPage('Home');
-    setMenuOpen(false);
-  }
-
-  if (checking) {
-    return <div className="login-page">SottoEarn লোড হচ্ছে...</div>;
-  }
-
-  if (!session) return <Login />;
-
-  const currentItem = menuItems.find(item => item.page === page);
-
-  return (
-    <div className="earn-app">
-      <header className="earn-header">
-        <button
-          className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="মেনু খুলুন"
-        >
-          ☰
-        </button>
-
-        <div>
-          <div className="brand">🪙 SottoEarn</div>
-          <small>আবার স্বাগতম!</small>
-        </div>
-
-        <button className="profile-btn" onClick={() => setPage('Profile')}>
-          👤
-        </button>
-      </header>
-
-      {menuOpen && (
-        <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
-          <aside className="side-menu" onClick={e => e.stopPropagation()}>
-            <div className="menu-heading">
-              <strong>🪙 SottoEarn</strong>
-              <button onClick={() => setMenuOpen(false)}>✕</button>
-            </div>
-
-            <div className="menu-user">
-              <div className="menu-avatar">👤</div>
-              <div>
-                <strong>আমার অ্যাকাউন্ট</strong>
-                <small>{session.user.email}</small>
-              </div>
-            </div>
-
-            <nav className="menu-list">
-              {menuItems.map(item => (
-                <button
-                  key={item.page}
-                  className={page === item.page ? 'selected' : ''}
-                  onClick={() => {
-                    setPage(item.page);
-                    setMenuOpen(false);
-                  }}
-                >
-                  <span>{item.icon}</span>
-                  {item.title}
-                  <span className="menu-arrow">›</span>
-                </button>
-              ))}
-            </nav>
-
-            <button className="menu-logout" onClick={logout}>
-              🚪 লগআউট
-            </button>
-          </aside>
-        </div>
-      )}
-
-      <main className="earn-content">
-        {page === 'Home' ? (
-          <>
-            <section className="welcome">
-              <h2>হ্যালো, আর্নার! 👋</h2>
-              <p>আজই পুরস্কার আয় শুরু করুন।</p>
-            </section>
-
-            <section className="wallet-card">
-              <span>মোট ব্যালেন্স</span>
-              <h1>৳ ০.০০</h1>
-              <p>০ কয়েন</p>
-              <small>১০ কয়েন = ৳১</small>
-              <button onClick={() => setPage('Withdraw')}>
-                এখন উত্তোলন করুন →
-              </button>
-            </section>
-
-            <div className="earning-stats">
-              <div>
-                <span>আজকের আয়</span>
-                <h3>০ কয়েন</h3>
-              </div>
-              <div>
-                <span>মোট আয়</span>
-                <h3>০ কয়েন</h3>
-              </div>
-            </div>
-
-            <div className="section-heading">
-              <h3>আরও কয়েন আয় করুন</h3>
-              <span>দেখুন</span>
-            </div>
-
-            <div className="feature-grid">
-              {menuItems.slice(1, 8).map(item => (
-                <button
-                  className="feature-card"
-                  key={item.page}
-                  onClick={() => setPage(item.page)}
-                >
-                  <span className="feature-icon">{item.icon}</span>
-                  <strong>{item.title}</strong>
-                  <small>এখন দেখুন</small>
-                </button>
-              ))}
-            </div>
-
-            <section className="notice-card">
-              <h3>📢 ঘোষণা</h3>
-              <p>SottoEarn-এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে।</p>
-            </section>
-          </>
-        ) : (
-          <section className="page-card">
-            <button className="back-btn" onClick={() => setPage('Home')}>
-              ← হোমে ফিরুন
-            </button>
-            <div className="page-icon">{currentItem?.icon || '👤'}</div>
-            <h2>{currentItem?.title || page}</h2>
-            <p>
-              {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
-              {page === 'Surveys' && 'সার্ভের উত্তর দিন এবং পুরস্কার পান।'}
-              {page === 'Games' && 'গেম খেলুন এবং পুরস্কার সংগ্রহ করুন।'}
-              {page === 'Spin' && 'চাকা ঘুরিয়ে কয়েন জেতার সুযোগ নিন।'}
-              {page === 'Bonus' && 'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে।'}
-              {page === 'Referral' && 'বন্ধুদের আমন্ত্রণ জানান এবং রেফারেল পুরস্কার আয় করুন।'}
-              {page === 'Withdraw' && 'আপনার উপলব্ধ ব্যালেন্স উত্তোলন করুন।'}
-              {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
-              {page === 'Profile' && session.user.email}
-            </p>
-
-            {page === 'Tasks' && (
-            <div>
-  <h2>টাকা আয় করুন - টাস্ক</h2>
-  <p>টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন!</p>
-
-  <div className="task-list">
-
-    <div className="task-item">
-      <div>
-        <h3>📺 ভিডিও বিজ্ঞাপন দেখুন</h3>
-        <p>বিজ্ঞাপন দেখুন এবং পুরস্কার আয় করুন।</p>
-        <strong>+১০ কয়েন</strong>
-      </div>
-      <button disabled>শীঘ্রই আসছে</button>
-    </div>
-
-    <div className="task-item">
-      <div>
-        <h3>📱 অ্যাপ ইনস্টল</h3>
-        <p>অ্যাপ ইনস্টল করুন এবং প্রয়োজনীয় টাস্ক সম্পূর্ণ করুন।</p>
-        <strong>+৫০ কয়েন</strong>
-      </div>
-      <button disabled>শীঘ্রই আসছে</button>
-    </div>
-
-    <div className="task-item">
-      <div>
-        <h3>📝 সার্ভে সম্পূর্ণ করুন</h3>
-        <p>সার্ভের উত্তর দিন এবং কয়েন আয় করুন।</p>
-        <strong>+৩০ কয়েন</strong>
-      </div>
-      <button disabled>শীঘ্রই আসছে</button>
-    </div>
-
-    <div className="task-item">
-      <div>
-        <h3>🎯 দৈনিক চ্যালেঞ্জ</h3>
-        <p>দৈনিক চ্যালেঞ্জ সম্পূর্ণ করুন।</p>
-        <strong>+২০ কয়েন</strong>
-      </div>
-      <button disabled>শীঘ্রই আসছে</button>
-    </div>
-
-  </div>
-   </div>
-            )}
-<div className="coming-soon">
-              <span>🚀</span>
-              <strong>শীঘ্রই আসছে</strong>
-              <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
-            </div>
-
-            {page === 'Profile' && (
-              <button className="logout-btn" onClick={logout}>
-                লগআউট
-              </button>
-            )}
-          </section>
-        )}
-      </main>
-
-      <nav className="earn-nav">
-        <button onClick={() => setPage('Home')}>🏠<small>হোম</small></button>
-        <button onClick={() => setPage('Tasks')}>📋<small>টাস্ক</small></button>
-        <button onClick={() => setPage('Games')}>🎮<small>গেমস</small></button>
-        <button onClick={() => setPage('Withdraw')}>💳<small>ওয়ালেট</small></button>
-        <button onClick={() => setPage('Profile')}>👤<small>প্রোফাইল</small></button>
-      </nav>
-    </div>
-  );
+body, .earn-app {
+  font-family: Arial, sans-serif;
+  background: #ecfdf5 !important;
+  color: #172b24;
 }
 
-function Login() {
-  const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
-  const [loading, setLoading] = useState(false);
+.earn-app {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: auto;
+  background: #ecfdf5 !important;
+  padding-bottom: 85px;
+}
 
-  async function submit(e) {
-    e.preventDefault();
-    setLoading(true);
-    setMessage('');
+.earn-header {
+  background: linear-gradient(135deg, #064e3b, #059669) !important;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+}
 
-    const result = mode === 'signup'
-      ? await supabase.auth.signUp({ email, password })
-      : await supabase.auth.signInWithPassword({ email, password });
+.brand { font-size: 23px; font-weight: 800; }
+.earn-header small { color: #a7f3d0; }
 
-    setLoading(false);
+.menu-toggle {
+  border: 0;
+  background: #f59e0b !important;
+  color: white;
+  font-size: 25px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-right: 12px;
+}
 
-    if (result.error) {
-      setMessage(result.error.message);
-    } else if (mode === 'signup' && !result.data.session) {
-      setMessage('আপনার অ্যাকাউন্ট যাচাই করতে ইমেইল চেক করুন।');
-    }
-  }
+.profile-btn {
+  border: 0;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 21px;
+  background: white;
+  cursor: pointer;
+}
 
-  async function googleLogin() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin }
-    });
-    if (error) setMessage(error.message);
-  }
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.55);
+}
 
-  return (
-    <div className="login-page">
-      <div className="login-card">
-        <div className="login-logo">🪙</div>
-        <h1>SottoEarn</h1>
-        <p className="login-subtitle">কয়েন আয় করুন। পুরস্কার পান।</p>
+.side-menu {
+  width: min(82%, 320px);
+  height: 100%;
+  overflow-y: auto;
+  background: #022c22 !important;
+  color: white !important;
+  padding: 20px 15px;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, .25);
+}
 
-        <div className="login-tabs">
-          <button className={mode === 'login' ? 'active' : ''}
-            onClick={() => setMode('login')}>লগইন</button>
-          <button className={mode === 'signup' ? 'active' : ''}
-            onClick={() => setMode('signup')}>সাইন আপ</button>
-        </div>
+.menu-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 21px;
+  padding-bottom: 20px;
+  color: white;
+}
 
-        <form onSubmit={submit}>
-          <label>ইমেইল ঠিকানা</label>
-          <input type="email" value={email}
-            onChange={e => setEmail(e.target.value)}
-            placeholder="ইমেইল লিখুন" required />
-          <label>পাসওয়ার্ড</label>
-          <input type="password" value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder="পাসওয়ার্ড লিখুন" minLength={6} required />
-          <button className="primary-btn" disabled={loading}>
-            {loading ? 'অনুগ্রহ করে অপেক্ষা করুন...' : mode === 'login' ? 'লগইন' : 'অ্যাকাউন্ট তৈরি করুন'}
-          </button>
-        </form>
+.menu-heading button {
+  background: none;
+  border: 0;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
 
-        <div className="or-divider">অথবা</div>
-        <button className="google-btn" onClick={googleLogin}>
-          G Google দিয়ে চালিয়ে যান
-        </button>
-        {message && <div className="login-message">{message}</div>}
-      </div>
-    </div>
-  );
-                             }
+.menu-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 10px;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.menu-user small { display: block !important; color: #a7f3d0; font-size: 12px; }
+
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: white !important;
+  font-size: 17px;
+  padding: 12px 10px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.menu-list button.selected { background: rgba(245, 158, 11, .25); }
+.menu-arrow { margin-left: auto; color: #a7f3d0; }
+
+.menu-logout {
+  width: 100%;
+  padding: 12px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #dc2626;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.earn-content { padding: 18px; }
+
+.welcome h2 { font-size: 23px; color: #064e3b; }
+.welcome p { color: #6b7c74; margin-top: 5px; }
+
+.wallet-card {
+  margin-top: 20px;
+  padding: 23px;
+  border-radius: 24px !important;
+  color: white;
+  background: linear-gradient(135deg, #064e3b, #10b981 60%, #f59e0b 130%) !important;
+  box-shadow: 0 10px 28px rgba(6, 78, 59, .4);
+}
+
+.wallet-card h1 { font-size: 36px; margin: 12px 0 4px; }
+.wallet-card p { margin-bottom: 8px; }
+.wallet-card small { color: #d1fae5; }
+
+.wallet-card button {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #f59e0b;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+}
+
+.earning-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0 25px;
+}
+
+.earning-stats div {
+  background: white;
+  padding: 16px;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+  border-top: 3px solid #f59e0b;
+}
+
+.earning-stats h3 { font-size: 22px; margin-top: 5px; color: #064e3b; }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.section-heading h3 { color: #064e3b; }
+.section-heading span { color: #6b7c74; font-size: 14px; }
+
 .feature-grid {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
@@ -354,13 +215,6 @@ function Login() {
 .feature-card strong { font-size: 17px; }
 .feature-card small { color: #fff7e6; font-size: 13px; }
 
-.earn-nav button {
-  background: none !important;
-  border: none !important;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
 .notice-card {
   background: white;
   margin-top: 20px;
@@ -370,4 +224,181 @@ function Login() {
   border-left: 4px solid #f59e0b;
 }
 
-.menu-user small { display: block !important; }
+.notice-card h3 { color: #064e3b; margin-bottom: 6px; }
+.notice-card p { color: #6b7c74; }
+
+.page-card {
+  background: white;
+  padding: 22px;
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+}
+
+.page-card h2 { color: #064e3b; margin: 10px 0 4px; }
+.page-card p { color: #6b7c74; margin-bottom: 14px; }
+.page-icon { font-size: 36px; }
+
+.back-btn {
+  border: 1px solid #d1d5db;
+  background: white;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  color: #064e3b;
+  font-weight: bold;
+}
+
+.task-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+}
+
+.task-item h3 { color: #064e3b; font-size: 17px; margin-bottom: 4px; }
+.task-item p { color: #6b7c74; font-size: 14px; margin-bottom: 6px; }
+.task-item strong { color: #059669; }
+
+.task-item button {
+  border: 0;
+  border-radius: 10px;
+  background: #d1fae5;
+  color: #065f46;
+  padding: 8px 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.coming-soon {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 16px;
+  text-align: center;
+  color: #92400e;
+}
+
+.coming-soon strong { display: block; font-size: 17px; }
+.coming-soon small { color: #92400e; }
+
+.logout-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #dc2626;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.earn-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: white !important;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  border-top: 1px solid #e0e0e0;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, .08);
+}
+
+.earn-nav button {
+  background: none !important;
+  border: none !important;
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: #555;
+  cursor: pointer;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #064e3b, #059669);
+  padding: 20px;
+}
+
+.login-card {
+  background: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 30px 22px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+}
+
+.login-logo { font-size: 44px; }
+.login-card h1 { color: #064e3b; margin: 8px 0 4px; }
+.login-subtitle { color: #6b7c74; margin-bottom: 18px; }
+
+.login-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.login-tabs button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+.login-tabs button.active { background: #059669; color: white; border-color: #059669; }
+
+.login-card label { display: block; text-align: left; font-size: 14px; margin: 10px 0 4px; color: #374151; }
+
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #059669;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.or-divider { margin: 16px 0; color: #9ca3af; font-size: 14px; }
+
+.google-btn {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  background: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.login-message { margin-top: 14px; color: #dc2626; font-size: 14px; }
