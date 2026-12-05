@@ -1049,30 +1049,30 @@ body, .earn-app {
   text-shadow: 1px 2px 3px #333;
 }
 
+
 .spin-wheel-label:nth-child(1) {
-  transform: translate(-50%, -50%) translateY(-91px);
+  transform: translate(-50%, -50%) translate(46px, -79px);
 }
 
 .spin-wheel-label:nth-child(2) {
-  transform: translate(-50%, -50%) translate(79px, -46px);
+  transform: translate(-50%, -50%) translate(91px, 0);
 }
 
 .spin-wheel-label:nth-child(3) {
-  transform: translate(-50%, -50%) translate(79px, 46px);
+  transform: translate(-50%, -50%) translate(46px, 79px);
 }
 
 .spin-wheel-label:nth-child(4) {
-  transform: translate(-50%, -50%) translateY(91px);
+  transform: translate(-50%, -50%) translate(-46px, 79px);
 }
 
 .spin-wheel-label:nth-child(5) {
-  transform: translate(-50%, -50%) translate(-79px, 46px);
+  transform: translate(-50%, -50%) translate(-91px, 0);
 }
 
 .spin-wheel-label:nth-child(6) {
-  transform: translate(-50%, -50%) translate(-79px, -46px);
+  transform: translate(-50%, -50%) translate(-46px, -79px);
 }
-
 .spin-center {
   position: absolute;
   top: 50%;
