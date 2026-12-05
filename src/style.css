@@ -1661,3 +1661,38 @@ body, .earn-app {
 .status-approved { color: #059669 !important; font-weight: bold; }
 .status-pending { color: #d97706 !important; font-weight: bold; }
 .status-rejected { color: #dc2626 !important; font-weight: bold; }
+/* Deposit v2 - green + text background */
+.deposit-panel {
+  background: linear-gradient(135deg, #064e3b, #059669 60%, #10b981) !important;
+  box-shadow: 0 8px 24px rgba(6, 78, 59, 0.35);
+}
+.deposit-panel h2 {
+  background: rgba(255, 255, 255, 0.15) !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff !important;
+  border-radius: 12px;
+  padding: 10px;
+}
+.deposit-panel > p {
+  background: rgba(255, 255, 255, 0.92);
+  color: #064e3b !important;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.deposit-form label {
+  background: rgba(255, 255, 255, 0.92);
+  color: #064e3b !important;
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: inline-block;
+  align-self: flex-start;
+}
+.deposit-history h3 {
+  background: rgba(255, 255, 255, 0.92);
+  color: #064e3b !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: inline-block;
+}
