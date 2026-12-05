@@ -24,7 +24,7 @@ const menuItems = [
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
   { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
-  { icon: '💳', title: 'ওয়ালেট / উত্তোলন', page: 'Withdraw' },
+  { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
 ];
@@ -298,7 +298,8 @@ async function refreshWallet() {
               {page === 'Bonus' && 'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে।'}
               {page === 'Referral' && 'বন্ধুদের আমন্ত্রণ জানান এবং রেফারেল পুরস্কার আয় করুন।'}
               {page === 'Withdraw' && 'আপনার উপলব্ধ ব্যালেন্স উত্তোলন করুন।'}
-              {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
+             {page === 'Wallet' && 'ব্যালেন্স দেখো, টাকা জমা করো বা উত্তোলন করো।'}
+{page === 'Deposit' && 'বিকাশ / নগদ Transaction ID দিয়ে টাকা জমা করো।'} {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
               {page === 'Profile' && session.user.email}
             </p>
 
@@ -406,7 +407,18 @@ async function refreshWallet() {
   <Referral />
 )}{page === 'Admin' && (
   <AdminPanel />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin'].includes(page) && (<div className="coming-soon">
+)}{page === 'Wallet' && (
+  <div className="wallet-options">
+    <button className="wallet-option wallet-option-deposit" onClick={() => setPage('Deposit')}>
+      💰 ডিপোজিট
+      <span>বিকাশ / নগদে টাকা জমা করো</span>
+    </button>
+    <button className="wallet-option wallet-option-withdraw" onClick={() => setPage('Withdraw')}>
+      💸 উত্তোলন
+      <span>ব্যালেন্স উত্তোলন করো</span>
+    </button>
+  </div>
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet'].includes(page) && (<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
@@ -425,7 +437,7 @@ async function refreshWallet() {
         <button onClick={() => setPage('Home')}>🏠<small>হোম</small></button>
         <button onClick={() => setPage('Tasks')}>📋<small>টাস্ক</small></button>
         <button onClick={() => setPage('Games')}>🎮<small>গেমস</small></button>
-        <button onClick={() => setPage('Withdraw')}>💳<small>ওয়ালেট</small></button>
+        <button onClick={() => setPage('Wallet')}>💳<small>ওয়ালেট</small></button>
         <button onClick={() => setPage('Profile')}>👤<small>প্রোফাইল</small></button>
       </nav>
     </div>
