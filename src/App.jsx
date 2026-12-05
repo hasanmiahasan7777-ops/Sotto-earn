@@ -342,6 +342,8 @@ async function refreshWallet() {
 )}
 {page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
+)}{page === 'Bonus' && (
+  <Bonus onWalletUpdated={refreshWallet} />
 )}<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -516,7 +518,125 @@ await onWalletUpdated?.();
     </div>
   );
           }
+function Bonus({ onWalletUpdated }) {
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [claiming, setClaiming] = useState(false);
+  const [message, setMessage] = useState('');
 
+  const now = new Date();
+  const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  async function loadStatus() {
+    setLoading(true);
+    setMessage('');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setLoading(false); return; }
+    const { data, error } = await supabase
+      .from('daily_checkins')
+      .select('id, checkin_date, reward_coins, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      setMessage(error.message);
+    } else if (data) {
+      const nextTime = new Date(data.created_at).getTime() + 24 * 60 * 60 * 1000;
+      const canClaim = Date.now() >= nextTime;
+      setStatus({ claimed: !canClaim, reward: data.reward_coins, next_claim_at: new Date(nextTime).toISOString() });
+    } else {
+      setStatus({ claimed: false });
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => { loadStatus(); }, []);
+
+  async function claimBonus() {
+    if (claiming || status?.claimed) return;
+    setClaiming(true);
+    setMessage('');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setClaiming(false); return; }
+
+    const { error: insertError } = await supabase
+      .from('daily_checkins')
+      .insert({ user_id: user.id, checkin_date: todayStr, reward_coins: 10 });
+    if (insertError) {
+      setMessage(insertError.message);
+      setClaiming(false);
+      return;
+    }
+
+    const { data: wallet } = await supabase
+      .from('wallets')
+      .select('coin_balance')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    const newBalance = Number(wallet?.coin_balance || 0) + 10;
+    await supabase
+      .from('wallets')
+      .upsert({ user_id: user.id, coin_balance: newBalance }, { onConflict: 'user_id' });
+
+    await supabase.from('transactions').insert({
+      user_id: user.id,
+      coins_delta: 10,
+      source_type: 'daily_bonus',
+      description: 'দৈনিক বোনাস',
+      status: 'completed'
+    });
+
+    await onWalletUpdated?.();
+    setStatus({ claimed: true, reward: 10, next_claim_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() });
+    setMessage('🎉 তুমি পেয়েছো ১০ কয়েন!');
+    setClaiming(false);
+  }
+
+  return (
+    <div className="daily-bonus">
+      <div className="bonus-intro">
+        <h2>🎁 দৈনিক বোনাস</h2>
+        <p>প্রতি ২৪ ঘণ্টায় ১০ কয়েন ক্লেইম করো!</p>
+      </div>
+
+      <button
+        className="bonus-claim"
+        onClick={claimBonus}
+        disabled={loading || claiming || status?.claimed}
+      >
+        {loading
+          ? 'লোড হচ্ছে...'
+          : claiming
+          ? 'ক্লেইম হচ্ছে...'
+          : status?.claimed
+          ? '২৪ ঘণ্টার বোনাস নেওয়া হয়েছে'
+          : '🎁 ১০ কয়েন ক্লেইম করো'}
+      </button>
+
+      {message && (
+        <div className="spin-result">
+          {message}
+        </div>
+      )}
+
+      {status?.next_claim_at && (
+        <p className="spin-rules">
+          আবার ক্লেইম করতে পারবে: {' '}
+          {new Date(status.next_claim_at).toLocaleString()}
+        </p>
+      )}
+
+      <button
+        className="bonus-refresh"
+        onClick={loadStatus}
+        disabled={loading || claiming}
+      >
+        স্ট্যাটাস আপডেট
+      </button>
+    </div>
+  );
+}
 function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
