@@ -886,7 +886,23 @@ async function rejectDeposit(id) {
     setMessage(data?.message || 'Reject hoy nai।');
   }
   setBusyId(null);
+}const [stats, setStats] = useState(null);
+
+async function loadStats() {
+  const { data, error } = await supabase.rpc('get_admin_stats');
+  if (error) {
+    setMessage(error.message);
+    setStats(null);
+  } else if (data?.success) {
+    setStats(data);
+  } else {
+    setMessage(data?.message || 'Stats load hoy nai।');
+  }
 }
+
+useEffect(() => {
+  loadStats();
+}, []);
   return (
     <div className="admin-panel">
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
@@ -901,7 +917,7 @@ async function rejectDeposit(id) {
     <span>Admin Active</span>
   </div>
 </div>
- <button className="admin-refresh" onClick={() => { loadPending(); loadDeposits(); }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); loadDeposits(); loadStats(); }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
 
@@ -939,7 +955,51 @@ async function rejectDeposit(id) {
             </div>
           ))}
         </div>
-      )}
+      )}<h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
+{stats ? (
+  <>
+    <div className="admin-stats">
+      <div className="admin-stat">
+        <strong>{stats.dep_count}</strong>
+        <span>Approved Deposit</span>
+      </div>
+      <div className="admin-stat">
+        <strong>৳{stats.dep_taka}</strong>
+        <span>মোট জমা</span>
+      </div>
+      <div className="admin-stat admin-stat-ok">
+        <strong>{stats.dep_coins}</strong>
+        <span>মোট কয়েন দেওয়া</span>
+      </div>
+      <div className="admin-stat">
+        <strong>{stats.task_count}</strong>
+        <span>Approved Task</span>
+      </div>
+      <div className="admin-stat admin-stat-ok">
+        <strong>৳{stats.wd_taka}</strong>
+        <span>মোট Withdraw ({stats.wd_count})</span>
+      </div>
+    </div>
+    <h2 style={{ marginTop: '16px', fontSize: '20px' }}>🕒 সাম্প্রতিক Approved Deposit</h2>
+    {stats.recent_deposits && stats.recent_deposits.length === 0 ? (
+      <p className="admin-empty">এখনো কোনো approved deposit নাই।</p>
+    ) : (
+      <div className="admin-list">
+        {stats.recent_deposits.map((d, i) => (
+          <div className="admin-item" key={i}>
+            <strong>৳{d.amount_taka} — {d.method === 'bkash' ? 'বিকাশ' : 'নগদ'}</strong>
+            <p>👤 {d.user_email}</p>
+            <p>🔑 TrxID: {d.trx_id}</p>
+            <p>📱 Sender: {d.sender_number}</p>
+            <p>🕒 {new Date(d.created_at).toLocaleString('bn-BD')}</p>
+          </div>
+        ))}
+      </div>
+    )}
+  </>
+) : (
+  <p>Stats লোড হচ্ছে...</p>
+)}
    <h2 style={{ marginTop: '24px' }}>💰 Pending Deposit</h2>
 {depLoading ? (
   <p>লোড হচ্ছে...</p>
