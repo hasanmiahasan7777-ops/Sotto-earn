@@ -1571,3 +1571,93 @@ body, .earn-app {
 .wallet-option-withdraw {
   background: linear-gradient(135deg, #10b981, #059669);
 }
+/* Deposit - professional */
+.deposit-panel {
+  background: linear-gradient(135deg, #ecfdf5, #ffffff 55%);
+  border-radius: 20px;
+  padding: 22px 18px;
+  box-shadow: 0 8px 24px rgba(6, 78, 59, 0.12);
+  text-align: center;
+}
+.deposit-panel h2 {
+  background: linear-gradient(90deg, #059669, #2563eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+.deposit-panel p { color: #475569; font-size: 14px; line-height: 1.6; }
+.deposit-payto {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 2px dashed #f59e0b;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.deposit-payto p { margin: 0 0 4px; font-size: 13px; }
+.deposit-payto strong { font-size: 22px; color: #92400e; letter-spacing: 1px; }
+.deposit-methods { display: flex; gap: 12px; margin: 16px 0; }
+.method-card {
+  flex: 1;
+  background: #fff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.method-card strong { font-size: 16px; color: #0f172a; }
+.method-card small { font-size: 12px; color: #64748b; }
+.method-selected { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+.method-logo { height: 52px; display: flex; align-items: center; justify-content: center; background: #fff; }
+.method-logo img { max-height: 46px; max-width: 120px; object-fit: contain; }
+.bkash-logo span { color: #e2136e; font-size: 22px; font-weight: bold; }
+.nagad-logo span { color: #ed1c24; font-size: 22px; font-weight: bold; }
+.deposit-form { display: flex; flex-direction: column; gap: 8px; text-align: left; margin-top: 6px; }
+.deposit-form label { font-size: 13px; font-weight: bold; color: #064e3b; }
+.deposit-form input {
+  border: 2px solid #d1fae5;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.deposit-form input:focus { outline: none; border-color: #059669; }
+.deposit-submit {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+}
+.deposit-submit:disabled { opacity: 0.6; }
+.deposit-message { background: #fef3c7; border-radius: 10px; padding: 12px; color: #92400e !important; }
+.deposit-note { background: #f0fdf4; border: 1px dashed #86efac; border-radius: 12px; padding: 10px 14px; margin-top: 14px; text-align: left; }
+.deposit-note p { margin: 4px 0; font-size: 13px; }
+.deposit-history { margin-top: 18px; text-align: left; }
+.deposit-history h3 { color: #064e3b; font-size: 16px; margin: 0 0 10px; }
+.deposit-history-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.deposit-history-item strong { color: #064e3b; font-size: 16px; }
+.deposit-history-item span { font-size: 13px; color: #475569; }
+.status-approved { color: #059669 !important; font-weight: bold; }
+.status-pending { color: #d97706 !important; font-weight: bold; }
+.status-rejected { color: #dc2626 !important; font-weight: bold; }
