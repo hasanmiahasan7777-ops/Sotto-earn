@@ -1736,4 +1736,16 @@ body, .earn-app {
   color: #475569 !important;
   border-radius: 6px;
   padding: 3px 8px;
+}/* Admin stats - 2 column grid, katar jabe na */
+.admin-stats {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+}
+.admin-stat {
+  min-width: 0 !important;
+}
+.admin-stat strong {
+  font-size: 20px !important;
+  overflow-wrap: anywhere;
 }
