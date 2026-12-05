@@ -19,7 +19,7 @@ export default function App() {
   const [page, setPage] = useState('Home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
-
+const [walletCoins, setWalletCoins] = useState(0);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -35,7 +35,43 @@ export default function App() {
 
     return () => listener.subscription.unsubscribe();
   }, []);
+useEffect(() => {
+  async function loadWallet() {
+    if (!session?.user?.id) {
+      setWalletCoins(0);
+      return;
+    }
 
+    const { data, error } = await supabase
+      .from('wallets')
+      .select('coin_balance')
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Wallet loading error:', error);
+      return;
+    }
+
+    setWalletCoins(Number(data?.coin_balance || 0));
+  }
+
+  loadWallet();
+}, [session?.user?.id]);
+
+async function refreshWallet() {
+  if (!session?.user?.id) return;
+
+  const { data, error } = await supabase
+    .from('wallets')
+    .select('coin_balance')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (!error) {
+    setWalletCoins(Number(data?.coin_balance || 0));
+
+}
   async function logout() {
     await supabase.auth.signOut();
     setPage('Home');
@@ -57,7 +93,7 @@ export default function App() {
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="মেনু খুলুন"
-        >
+       >
           ☰
         </button>
 
@@ -121,8 +157,10 @@ export default function App() {
 
             <section className="wallet-card">
               <span>মোট ব্যালেন্স</span>
-              <h1>৳ ০.০০</h1>
-              <p>০ কয়েন</p>
+              <h1>
+  ৳ {(walletCoins / 10).toFixed(2)}
+</h1>
+              <p>{walletCoins} কয়েন</p>
               <small>১০ কয়েন = ৳১</small>
               <button onClick={() => setPage('Withdraw')}>
                 এখন উত্তোলন করুন →
@@ -279,7 +317,9 @@ export default function App() {
     </div>
   </div>
 )}
- {page === 'Spin' && <LuckySpin />}<div className="coming-soon">
+{page === 'Spin' && (
+  <LuckySpin onWalletUpdated={refreshWallet} />
+)}<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
@@ -304,7 +344,7 @@ export default function App() {
     </div>
   );
 }
-function LuckySpin() {
+function LuckySpin({ onWalletUpdated })  {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [spinning, setSpinning] = useState(false);
@@ -357,7 +397,7 @@ function LuckySpin() {
     }
 
     setRotation(prev => prev + 1800 + Math.floor(Math.random() * 360));
-
+await onWalletUpdated?.();
     setTimeout(() => {
       setResult(data.reward_coins);
       setStatus(data);
