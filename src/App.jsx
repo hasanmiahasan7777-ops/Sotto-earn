@@ -841,7 +841,52 @@ function AdminPanel() {
     }
     setBusyId(null);
   }
+const [deposits, setDeposits] = useState([]);
+const [depLoading, setDepLoading] = useState(true);
 
+async function loadDeposits() {
+  setDepLoading(true);
+  const { data, error } = await supabase.rpc('get_pending_deposits');
+  if (error) {
+    setMessage(error.message);
+    setDeposits([]);
+  } else {
+    setDeposits(data?.deposits || []);
+  }
+  setDepLoading(false);
+}
+
+useEffect(() => {
+  loadDeposits();
+}, []);
+
+async function approveDeposit(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('admin_approve_deposit', { p_deposit_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    await loadDeposits();
+    setMessage(`Deposit approve hoise! ${data.coins} কয়েন দেওয়া হয়েছে।`);
+  } else {
+    setMessage(data?.message || 'Approve hoy nai।');
+  }
+  setBusyId(null);
+}
+
+async function rejectDeposit(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('admin_reject_deposit', { p_deposit_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    await loadDeposits();
+    setMessage('Deposit reject kora hoise।');
+  } else {
+    setMessage(data?.message || 'Reject hoy nai।');
+  }
+  setBusyId(null);
+}
   return (
     <div className="admin-panel">
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
@@ -856,7 +901,7 @@ function AdminPanel() {
     <span>Admin Active</span>
   </div>
 </div>
-  <button className="admin-refresh" onClick={loadPending} disabled={loading}>
+ <button className="admin-refresh" onClick={() => { loadPending(); loadDeposits(); }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
 
@@ -895,7 +940,40 @@ function AdminPanel() {
           ))}
         </div>
       )}
-    </div>
+   <h2 style={{ marginTop: '24px' }}>💰 Pending Deposit</h2>
+{depLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : deposits.length === 0 ? (
+  <p className="admin-empty">কোনো pending deposit নাই। 🎉</p>
+) : (
+  <div className="admin-list">
+    {deposits.map((dep) => (
+      <div className="admin-item" key={dep.id}>
+        <strong>৳{dep.amount_taka} — {dep.method === 'bkash' ? 'বিকাশ' : 'নগদ'}</strong>
+        <p>👤 {dep.user_email}</p>
+        <p>🔑 TrxID: {dep.trx_id}</p>
+        <p>📱 Sender: {dep.sender_number}</p>
+        <p>🕒 {new Date(dep.created_at).toLocaleString('bn-BD')}</p>
+        <div className="admin-actions">
+          <button
+            className="admin-approve"
+            onClick={() => approveDeposit(dep.id)}
+            disabled={busyId === dep.id}
+          >
+            ✅ Approve
+          </button>
+          <button
+            className="admin-reject"
+            onClick={() => rejectDeposit(dep.id)}
+            disabled={busyId === dep.id}
+          >
+            ❌ Reject
+          </button>
+        </div>
+      </div>
+    ))}
+  </div>
+)} </div>
   );
 }
 const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
