@@ -1,6 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 
+async function getDeviceFingerprintHash() {
+  let deviceId = localStorage.getItem('sotto_device_id');
+
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem('sotto_device_id', deviceId);
+  }
+
+  const bytes = new TextEncoder().encode(deviceId);
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
