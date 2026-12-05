@@ -279,7 +279,7 @@ export default function App() {
     </div>
   </div>
 )}
-<div className="coming-soon">
+ {page === 'Spin' && <LuckySpin />}<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
@@ -305,7 +305,82 @@ export default function App() {
   );
 }
 
-function Login() {
+function LuckySpin() {
+  const rewards = [5, 10, 20, 5, 50, 10, 25, 0];
+
+  const [rotation, setRotation] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [result, setResult] = useState(null);
+  const [plays, setPlays] = useState(0);
+
+  function spin() {
+    if (spinning || plays >= 3) return;
+
+    const index = Math.floor(Math.random() * 8);
+    const target = 360 - (index * 45 + 22.5);
+    const current = rotation % 360;
+    const extra = ((target - current) % 360 + 360) % 360;
+
+    setSpinning(true);
+    setResult(null);
+    setPlays(p => p + 1);
+    setRotation(r => r + 1800 + extra);
+
+    setTimeout(() => {
+      setResult(rewards[index]);
+      setSpinning(false);
+    }, 5200);
+  }
+
+  return (
+    <div className="lucky-spin">
+      <div className="spin-intro">
+        <h2>🎡 Lucky Spin</h2>
+        <p>চাকা ঘুরিয়ে আপনার ভাগ্য পরীক্ষা করুন!</p>
+      </div>
+
+      <div className="spin-wheel-area">
+        <div className="spin-pointer">▼</div>
+
+        <div
+          className="spin-wheel"
+          style={{ transform: `rotate(${rotation}deg)` }}
+        >
+          {rewards.map((reward, i) => (
+            <div
+              key={i}
+              className="spin-wheel-label"
+              style={{
+                transform: `rotate(${i * 45 + 22.5}deg) translateY(-83px)`
+              }}
+            >
+              {reward}
+            </div>
+          ))}
+          <div className="spin-center">🪙</div>
+        </div>
+      </div>
+
+      <p>আজকের Demo Spin: {plays}/3</p>
+
+      <button
+        className="spin-action"
+        onClick={spin}
+        disabled={spinning || plays >= 3}
+      >
+        {spinning ? 'ঘুরছে...' : plays >= 3 ? 'আজকের Spin শেষ' : '🎡 SPIN NOW'}
+      </button>
+
+      {result !== null && (
+        <div className="spin-result">
+          <h2>🎉 অভিনন্দন!</h2>
+          <h1>{result} Coins</h1>
+          <p>এটি Demo Reward। Wallet-এ যোগ হয়নি।</p>
+        </div>
+      )}
+    </div>
+  );
+} function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
