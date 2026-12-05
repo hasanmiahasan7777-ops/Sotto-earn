@@ -19,7 +19,8 @@ export default function App() {
   const [page, setPage] = useState('Home');
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
-const [walletCoins, setWalletCoins] = useState(0);
+const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
+const [totalCoins, setTotalCoins] = useState(0);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -54,8 +55,26 @@ useEffect(() => {
     }
 
     setWalletCoins(Number(data?.coin_balance || 0));
-  }
+  const { data: txns } = await supabase
+  .from('transactions')
+  .select('coins_delta, created_at')
+  .eq('user_id', session.user.id);
 
+if (txns) {
+  let total = 0;
+  let today = 0;
+  const todayStr = new Date().toDateString();
+  txns.forEach(t => {
+    const c = Number(t.coins_delta || 0);
+    if (c > 0) {
+      total += c;
+      if (new Date(t.created_at).toDateString() === todayStr) today += c;
+    }
+  });
+  setTotalCoins(total);
+  setTodayCoins(today);
+}
+  }
   loadWallet();
 }, [session?.user?.id]);
 
@@ -174,11 +193,11 @@ async function refreshWallet() {
             <div className="earning-stats">
               <div>
                 <span>আজকের আয়</span>
-                <h3>০ কয়েন</h3>
+                <h3>{todayCoins} কয়েন</h3>
               </div>
               <div>
                 <span>মোট আয়</span>
-                <h3>০ কয়েন</h3>
+                <h3>{totalCoins} কয়েন</h3>
               </div>
             </div>
 
