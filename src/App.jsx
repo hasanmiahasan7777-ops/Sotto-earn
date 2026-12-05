@@ -75,7 +75,7 @@ async function refreshWallet() {
   setWalletCoins(Number(data?.coin_balance || 0));
 }
 }
-async function logout() {
+
   async function logout() {
     await supabase.auth.signOut();
     setPage('Home');
