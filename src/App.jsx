@@ -983,7 +983,7 @@ useEffect(() => {
     <h2 style={{ marginTop: '16px', fontSize: '20px' }}>🕒 সাম্প্রতিক Approved Deposit</h2>
     {stats.recent_deposits && stats.recent_deposits.length === 0 ? (
       <p className="admin-empty">এখনো কোনো approved deposit নাই।</p>
-    ) : (
+    ) : (<>
       <div className="admin-list">
         {stats.recent_deposits.slice(0, visibleCount).map((d, i) => (
           <div className="admin-item" key={i}>
@@ -999,7 +999,7 @@ useEffect(() => {
     ⬇️ আরও দেখাও ({stats.recent_deposits.length - visibleCount} ta baki)
   </button>
 )}
-    )}
+</>)}
   </>
 ) : (
   <p>Stats লোড হচ্ছে...</p>
