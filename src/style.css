@@ -1493,3 +1493,49 @@ body, .earn-app {
 .admin-approve:disabled, .admin-reject:disabled {
   opacity: 0.6;
 }
+/* Admin panel polish v2 */
+.admin-panel {
+  background: linear-gradient(135deg, #ecfdf5, #ffffff 55%);
+}
+.admin-panel h2 {
+  background: linear-gradient(90deg, #059669, #2563eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.admin-stats {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.admin-stat {
+  flex: 1;
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  border-radius: 16px;
+  padding: 14px 8px;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+}
+.admin-stat strong {
+  display: block;
+  font-size: 26px;
+  color: #fff !important;
+}
+.admin-stat span {
+  font-size: 13px;
+  color: #fff7ed;
+}
+.admin-stat-ok {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+}
+.admin-empty {
+  background: #f0fdf4;
+  border: 2px dashed #86efac;
+  border-radius: 14px;
+  padding: 18px 12px;
+  font-size: 15px;
+}
+.admin-refresh {
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.4);
+}
