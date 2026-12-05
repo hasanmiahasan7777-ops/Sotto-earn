@@ -1695,4 +1695,45 @@ body, .earn-app {
   border-radius: 8px;
   padding: 8px 12px;
   display: inline-block;
+}/* Deposit v3 - title + method text backgrounds */
+.page-card > h2 {
+  background: linear-gradient(135deg, #064e3b, #059669);
+  color: #ffffff !important;
+  border-radius: 14px;
+  padding: 12px 16px;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(6, 78, 59, 0.25);
+}
+.page-card > p {
+  background: #ecfdf5;
+  color: #064e3b !important;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.deposit-methods .method-card:first-child .method-logo {
+  background: #fdf2f8;
+  border-radius: 12px;
+}
+.deposit-methods .method-card:last-child .method-logo {
+  background: #fff7ed;
+  border-radius: 12px;
+}
+.deposit-methods .method-card:first-child strong {
+  background: #fce7f3;
+  color: #be185d !important;
+  border-radius: 8px;
+  padding: 4px 12px;
+}
+.deposit-methods .method-card:last-child strong {
+  background: #ffedd5;
+  color: #c2410c !important;
+  border-radius: 8px;
+  padding: 4px 12px;
+}
+.deposit-methods .method-card small {
+  background: #f1f5f9;
+  color: #475569 !important;
+  border-radius: 6px;
+  padding: 3px 8px;
 }
