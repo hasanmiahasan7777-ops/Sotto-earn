@@ -862,3 +862,114 @@ body, .earn-app {
     font-size: 12px !important;
   }
 }
+.lucky-spin {
+  text-align: center;
+  padding: 15px 5px;
+  color: #14532d;
+}
+
+.spin-intro {
+  padding: 20px;
+  border-radius: 20px;
+  color: white;
+  background: linear-gradient(135deg, #064e3b, #22c55e);
+}
+
+.spin-intro h2 {
+  color: white;
+}
+
+.spin-intro p {
+  color: #dcfce7;
+}
+
+.spin-wheel-area {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  margin: 45px auto 30px;
+}
+
+.spin-wheel {
+  width: 260px;
+  height: 260px;
+  max-width: 82vw;
+  max-height: 82vw;
+  position: relative;
+  border-radius: 50%;
+  border: 9px solid #facc15;
+  background: conic-gradient(
+    #16a34a 0deg 45deg,
+    #facc15 45deg 90deg,
+    #2563eb 90deg 135deg,
+    #f97316 135deg 180deg,
+    #db2777 180deg 225deg,
+    #7c3aed 225deg 270deg,
+    #0d9488 270deg 315deg,
+    #ea580c 315deg 360deg
+  );
+  box-shadow: 0 0 0 5px #b45309,
+              0 12px 25px #0005;
+  transition: transform 5s cubic-bezier(.12,.75,.15,1);
+}
+
+.spin-wheel-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  color: white;
+  font-weight: 900;
+  font-size: 15px;
+  text-shadow: 0 2px 4px black;
+}
+
+.spin-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff7ad, #eab308);
+  border: 5px solid white;
+  font-size: 25px;
+}
+
+.spin-pointer {
+  position: absolute;
+  z-index: 5;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: red;
+  font-size: 35px;
+}
+
+.spin-action {
+  width: 90%;
+  padding: 16px;
+  border: none;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(135deg, #047857, #22c55e);
+  box-shadow: 0 6px 0 #065f46;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.spin-action:disabled {
+  opacity: .6;
+}
+
+.spin-result {
+  margin-top: 25px;
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
