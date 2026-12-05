@@ -23,7 +23,7 @@ const menuItems = [
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
-  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট / উত্তোলন', page: 'Withdraw' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
@@ -404,7 +404,9 @@ async function refreshWallet() {
   <Bonus onWalletUpdated={refreshWallet} />
 )}{page === 'Referral' && (
   <Referral />
-)}{!['Spin', 'Bonus', 'Referral'].includes(page) && (<div className="coming-soon">
+)}{page === 'Admin' && (
+  <AdminPanel />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin'].includes(page) && (<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
@@ -772,6 +774,104 @@ function Referral() {
       </button>
 
       {message && <p>{message}</p>}
+    </div>
+  );
+}
+function AdminPanel() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [busyId, setBusyId] = useState(null);
+
+  async function loadPending() {
+    setLoading(true);
+    setMessage('');
+    const { data, error } = await supabase.rpc('get_pending_submissions');
+    if (error) {
+      setMessage(error.message);
+      setItems([]);
+    } else {
+      setItems(data?.submissions || []);
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadPending();
+  }, []);
+
+  async function approve(id) {
+    setBusyId(id);
+    const { data, error } = await supabase.rpc('approve_task_submission', { p_submission_id: id });
+    if (error) {
+      setMessage(error.message);
+    } else if (data?.success) {
+      await loadPending();
+      setMessage(`Approve hoise! ${data.reward_coins} কয়েন দেওয়া হয়েছে।`);
+    } else {
+      setMessage(data?.message || 'Approve hoy nai।');
+    }
+    setBusyId(null);
+  }
+
+  async function reject(id) {
+    setBusyId(id);
+    const { data, error } = await supabase.rpc('reject_task_submission', { p_submission_id: id });
+    if (error) {
+      setMessage(error.message);
+    } else if (data?.success) {
+      await loadPending();
+      setMessage('Reject kora hoise।');
+    } else {
+      setMessage(data?.message || 'Reject hoy nai।');
+    }
+    setBusyId(null);
+  }
+
+  return (
+    <div className="admin-panel">
+      <h2>🛡️ অ্যাডমিন প্যানেল</h2>
+      <p>Pending task গুলো দেখে Approve বা Reject করো।</p>
+
+      <button className="admin-refresh" onClick={loadPending} disabled={loading}>
+        🔄 রিফ্রেশ করো
+      </button>
+
+      {message && <p className="admin-message">{message}</p>}
+
+      {loading ? (
+        <p>লোড হচ্ছে...</p>
+      ) : items.length === 0 ? (
+        <p>কোনো pending task নাই। 🎉</p>
+      ) : (
+        <div className="admin-list">
+          {items.map((item) => (
+            <div className="admin-item" key={item.id}>
+              <strong>{item.task_title}</strong>
+              <p>👤 {item.user_email}</p>
+              <p>🪙 {item.reward_coins} কয়েন</p>
+              <p>📝 Proof: {item.proof}</p>
+              <p>🕒 {new Date(item.submitted_at).toLocaleString('bn-BD')}</p>
+              <div className="admin-actions">
+                <button
+                  className="admin-approve"
+                  onClick={() => approve(item.id)}
+                  disabled={busyId === item.id}
+                >
+                  ✅ Approve
+                </button>
+                <button
+                  className="admin-reject"
+                  onClick={() => reject(item.id)}
+                  disabled={busyId === item.id}
+                >
+                  ❌ Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
