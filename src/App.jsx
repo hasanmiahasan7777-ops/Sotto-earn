@@ -304,7 +304,6 @@ export default function App() {
     </div>
   );
 }
-
 function LuckySpin() {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -369,22 +368,22 @@ function LuckySpin() {
   return (
     <div className="lucky-spin">
       <div className="spin-intro">
-        <h2>🎡 Lucky Spin</h2>
-        <p>স্পিন করো আর সর্বোচ্চ ১০ কয়েন জিতে নাও!</p>
+        <h2>🎡 লাকি স্পিন</h2>
+        <p>স্পিন করো আর সর্বোচ্চ ১০ কয়েন জিতে নাও!</p>
       </div>
 
       <div className="spin-rules">
         <div>
           <strong>{status?.spins_remaining ?? '—'}</strong>
-          <span>বাকি Spin</span>
+          <span>বাকি স্পিন</span>
         </div>
         <div>
           <strong>৩</strong>
-          <span>প্রতি ২৪ ঘণ্টায়</span>
+          <span>প্রতি ২৪ ঘণ্টায়</span>
         </div>
         <div>
           <strong>১০</strong>
-          <span>সর্বোচ্চ কয়েন</span>
+          <span>সর্বোচ্চ কয়েন</span>
         </div>
       </div>
 
@@ -408,7 +407,7 @@ function LuckySpin() {
           <div className="spin-wheel-label">10</div>
         </div>
 
-        <div className="spin-center">SPIN</div>
+        <div className="spin-center">স্পিন</div>
       </div>
 
       <button
@@ -421,13 +420,13 @@ function LuckySpin() {
           : spinning
           ? 'ঘুরছে...'
           : status?.can_spin
-          ? '🎡 SPIN NOW'
-          : '২৪ ঘণ্টার Spin শেষ'}
+          ? '🎡 স্পিন করো'
+          : '২৪ ঘণ্টার স্পিন শেষ'}
       </button>
 
       {result !== null && (
         <div className="spin-result">
-          🎉 তুমি পেয়েছো {result} কয়েন!
+          🎉 তুমি পেয়েছো {result} কয়েন!
         </div>
       )}
 
@@ -439,7 +438,7 @@ function LuckySpin() {
 
       {status?.next_spin_at && (
         <p className="spin-rules">
-          আবার Spin করতে পারবে: {' '}
+          আবার স্পিন করতে পারবে: {' '}
           {new Date(status.next_spin_at).toLocaleString()}
         </p>
       )}
@@ -449,11 +448,12 @@ function LuckySpin() {
         onClick={loadStatus}
         disabled={loading || spinning}
       >
-        Refresh Status
+        স্ট্যাটাস আপডেট করো
       </button>
     </div>
   );
-}
+          }
+
 function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
