@@ -306,37 +306,86 @@ export default function App() {
 }
 
 function LuckySpin() {
-  const rewards = [5, 10, 20, 5, 50, 10, 25, 0];
-
-  const [rotation, setRotation] = useState(0);
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [spinning, setSpinning] = useState(false);
+  const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState(null);
-  const [plays, setPlays] = useState(0);
+  const [message, setMessage] = useState('');
 
-  function spin() {
-    if (spinning || plays >= 3) return;
+  async function loadStatus() {
+    setLoading(true);
 
-    const index = Math.floor(Math.random() * 8);
-    const target = 360 - (index * 45 + 22.5);
-    const current = rotation % 360;
-    const extra = ((target - current) % 360 + 360) % 360;
+    const { data, error } = await supabase.rpc(
+      'get_lucky_spin_status'
+    );
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setStatus(data);
+    }
+
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadStatus();
+  }, []);
+
+  async function handleSpin() {
+    if (spinning || !status?.can_spin) return;
 
     setSpinning(true);
     setResult(null);
-    setPlays(p => p + 1);
-    setRotation(r => r + 1800 + extra);
+    setMessage('');
+
+    const { data, error } = await supabase.rpc(
+      'spin_lucky_wheel'
+    );
+
+    if (error) {
+      setMessage(error.message);
+      setSpinning(false);
+      return;
+    }
+
+    if (!data.success) {
+      setStatus(data);
+      setMessage(data.message);
+      setSpinning(false);
+      return;
+    }
+
+    setRotation(prev => prev + 1800 + Math.floor(Math.random() * 360));
 
     setTimeout(() => {
-      setResult(rewards[index]);
+      setResult(data.reward_coins);
+      setStatus(data);
       setSpinning(false);
-    }, 5200);
+    }, 1800);
   }
 
   return (
     <div className="lucky-spin">
       <div className="spin-intro">
         <h2>🎡 Lucky Spin</h2>
-        <p>চাকা ঘুরিয়ে আপনার ভাগ্য পরীক্ষা করুন!</p>
+        <p>স্পিন করো আর সর্বোচ্চ ১০ কয়েন জিতে নাও!</p>
+      </div>
+
+      <div className="spin-rules">
+        <div>
+          <strong>{status?.spins_remaining ?? '—'}</strong>
+          <span>বাকি Spin</span>
+        </div>
+        <div>
+          <strong>৩</strong>
+          <span>প্রতি ২৪ ঘণ্টায়</span>
+        </div>
+        <div>
+          <strong>১০</strong>
+          <span>সর্বোচ্চ কয়েন</span>
+        </div>
       </div>
 
       <div className="spin-wheel-area">
@@ -344,43 +393,68 @@ function LuckySpin() {
 
         <div
           className="spin-wheel"
-          style={{ transform: `rotate(${rotation}deg)` }}
+          style={{
+            transform: `rotate(${rotation}deg)`,
+            transition: spinning
+              ? 'transform 1.8s cubic-bezier(.15,.75,.2,1)'
+              : 'none'
+          }}
         >
-          {rewards.map((reward, i) => (
-            <div
-              key={i}
-              className="spin-wheel-label"
-              style={{
-                transform: `rotate(${i * 45 + 22.5}deg) translateY(-83px)`
-              }}
-            >
-              {reward}
-            </div>
-          ))}
-          <div className="spin-center">🪙</div>
+          <div className="spin-wheel-label">0</div>
+          <div className="spin-wheel-label">1</div>
+          <div className="spin-wheel-label">2</div>
+          <div className="spin-wheel-label">3</div>
+          <div className="spin-wheel-label">5</div>
+          <div className="spin-wheel-label">10</div>
         </div>
-      </div>
 
-      <p>আজকের Demo Spin: {plays}/3</p>
+        <div className="spin-center">SPIN</div>
+      </div>
 
       <button
         className="spin-action"
-        onClick={spin}
-        disabled={spinning || plays >= 3}
+        onClick={handleSpin}
+        disabled={loading || spinning || !status?.can_spin}
       >
-        {spinning ? 'ঘুরছে...' : plays >= 3 ? 'আজকের Spin শেষ' : '🎡 SPIN NOW'}
+        {loading
+          ? 'লোড হচ্ছে...'
+          : spinning
+          ? 'ঘুরছে...'
+          : status?.can_spin
+          ? '🎡 SPIN NOW'
+          : '২৪ ঘণ্টার Spin শেষ'}
       </button>
 
       {result !== null && (
         <div className="spin-result">
-          <h2>🎉 অভিনন্দন!</h2>
-          <h1>{result} Coins</h1>
-          <p>এটি Demo Reward। Wallet-এ যোগ হয়নি।</p>
+          🎉 তুমি পেয়েছো {result} কয়েন!
         </div>
       )}
+
+      {message && (
+        <div className="spin-result">
+          {message}
+        </div>
+      )}
+
+      {status?.next_spin_at && (
+        <p className="spin-rules">
+          আবার Spin করতে পারবে: {' '}
+          {new Date(status.next_spin_at).toLocaleString()}
+        </p>
+      )}
+
+      <button
+        className="spin-action"
+        onClick={loadStatus}
+        disabled={loading || spinning}
+      >
+        Refresh Status
+      </button>
     </div>
   );
-} function Login() {
+}
+function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
