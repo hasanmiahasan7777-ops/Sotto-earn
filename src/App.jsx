@@ -404,11 +404,11 @@ async function refreshWallet() {
   <Bonus onWalletUpdated={refreshWallet} />
 )}{page === 'Referral' && (
   <Referral />
-)}<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral'].includes(page) && (<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
-            </div>
+            </div>)}
 
             {page === 'Profile' && (
               <button className="logout-btn" onClick={logout}>
