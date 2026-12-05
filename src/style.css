@@ -1539,3 +1539,35 @@ body, .earn-app {
 .admin-refresh {
   box-shadow: 0 8px 20px rgba(5, 150, 105, 0.4);
 }
+/* Wallet hub */
+.wallet-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+.wallet-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  border-radius: 18px;
+  padding: 20px 16px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.2);
+}
+.wallet-option span {
+  font-size: 13px;
+  font-weight: normal;
+  color: rgba(255, 255, 255, 0.9);
+}
+.wallet-option-deposit {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+}
+.wallet-option-withdraw {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
