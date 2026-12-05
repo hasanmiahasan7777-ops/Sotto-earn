@@ -697,6 +697,84 @@ function Bonus({ onWalletUpdated }) {
     </div>
   );
 }
+function Referral() {
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+
+  const referralLink = code
+    ? `${window.location.origin}/?ref=${encodeURIComponent(code)}`
+    : '';
+
+  useEffect(() => {
+    async function loadCode() {
+      const { data, error } = await supabase.rpc(
+        'get_my_referral_code'
+      );
+
+      if (error) {
+        setMessage(error.message);
+      } else {
+        const myCode =
+          typeof data === 'string'
+            ? data
+            : data?.code ||
+              data?.referral_code ||
+              data?.[0]?.code ||
+              '';
+
+        setCode(myCode);
+      }
+
+      setLoading(false);
+    }
+
+    loadCode();
+  }, []);
+
+  async function copyLink() {
+    if (!referralLink) return;
+
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      setMessage('রেফারেল লিংক কপি হয়েছে!');
+    } catch {
+      setMessage('লিংক কপি করা যায়নি।');
+    }
+  }
+
+  return (
+    <div className="referral-box">
+      <h2>👥 বন্ধুদের রেফার করো</h2>
+
+      <p>
+        বন্ধুদের আমন্ত্রণ জানাও। তারা টানা ৩ দিন লগইন
+        করে ৩টি টাস্ক কমপ্লিট করলে তুমি ৫০ কয়েন পাবে।
+      </p>
+
+      <div className="referral-reward">
+        <strong>৫০ কয়েন</strong>
+        <span>প্রতি Verified Referral</span>
+      </div>
+
+      <h3>তোমার Referral Code</h3>
+
+      <div className="referral-code">
+        {loading ? 'লোড হচ্ছে...' : code || 'কোড পাওয়া যায়নি'}
+      </div>
+
+      <button
+        className="referral-copy"
+        onClick={copyLink}
+        disabled={!code}
+      >
+        🔗 Referral Link কপি করো
+      </button>
+
+      {message && <p>{message}</p>}
+    </div>
+  );
+}
 function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
