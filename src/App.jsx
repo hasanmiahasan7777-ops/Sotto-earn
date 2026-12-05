@@ -886,7 +886,7 @@ async function rejectDeposit(id) {
     setMessage(data?.message || 'Reject hoy nai।');
   }
   setBusyId(null);
-}const [stats, setStats] = useState(null);
+}const [stats, setStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
 
 async function loadStats() {
   const { data, error } = await supabase.rpc('get_admin_stats');
@@ -985,7 +985,7 @@ useEffect(() => {
       <p className="admin-empty">এখনো কোনো approved deposit নাই।</p>
     ) : (
       <div className="admin-list">
-        {stats.recent_deposits.map((d, i) => (
+        {stats.recent_deposits.slice(0, visibleCount).map((d, i) => (
           <div className="admin-item" key={i}>
             <strong>৳{d.amount_taka} — {d.method === 'bkash' ? 'বিকাশ' : 'নগদ'}</strong>
             <p>👤 {d.user_email}</p>
@@ -994,7 +994,11 @@ useEffect(() => {
             <p>🕒 {new Date(d.created_at).toLocaleString('bn-BD')}</p>
           </div>
         ))}
-      </div>
+      </div>{stats.recent_deposits.length > visibleCount && (
+  <button className="admin-refresh" onClick={() => setVisibleCount(visibleCount + 20)} style={{ marginTop: '12px' }}>
+    ⬇️ আরও দেখাও ({stats.recent_deposits.length - visibleCount} ta baki)
+  </button>
+)}
     )}
   </>
 ) : (
