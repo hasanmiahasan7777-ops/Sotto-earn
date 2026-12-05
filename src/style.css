@@ -1193,3 +1193,71 @@ body, .earn-app {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Referral page */
+.referral-box {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 24px 20px;
+  box-shadow: 0 8px 24px rgba(6, 78, 59, 0.12);
+  text-align: center;
+}
+.referral-box h2 {
+  color: #064e3b;
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+.referral-box p {
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 16px;
+}
+.referral-reward {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 2px solid #f59e0b;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+.referral-reward strong {
+  display: block;
+  font-size: 26px;
+  color: #92400e;
+}
+.referral-reward span {
+  font-size: 14px;
+  color: #78350f;
+}
+.referral-box h3 {
+  color: #064e3b;
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.referral-code {
+  background: #ecfdf5;
+  border: 2px dashed #059669;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #064e3b;
+  margin-bottom: 16px;
+}
+.referral-copy {
+  width: 100%;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+}
+.referral-copy:disabled {
+  background: #cbd5e1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
