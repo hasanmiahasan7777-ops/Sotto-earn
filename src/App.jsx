@@ -92,7 +92,50 @@ if (txns) {
   }
   loadWallet();
 }, [session?.user?.id]);
+useEffect(() => {
+  if (!session?.user?.id) return;
 
+  async function trackReferralLogin() {
+    try {
+      const fingerprint = await getDeviceFingerprintHash();
+
+      const pendingCode = localStorage.getItem(
+        'sotto_pending_referral'
+      );
+
+      if (pendingCode) {
+        const { data, error } = await supabase.rpc(
+          'apply_referral_code',
+          {
+            p_code: pendingCode,
+            p_fingerprint_hash: fingerprint
+          }
+        );
+
+        if (!error && data?.success !== false) {
+          localStorage.removeItem('sotto_pending_referral');
+        } else if (error) {
+          console.error('Referral apply error:', error);
+        }
+      }
+
+      const { error } = await supabase.rpc(
+        'record_referral_login',
+        {
+          p_fingerprint_hash: fingerprint
+        }
+      );
+
+      if (error) {
+        console.error('Referral login error:', error);
+      }
+    } catch (error) {
+      console.error('Referral tracking error:', error);
+    }
+  }
+
+  trackReferralLogin();
+}, [session?.user?.id]);
 async function refreshWallet() {
   if (!session?.user?.id) return;
 
@@ -359,6 +402,8 @@ async function refreshWallet() {
   <LuckySpin onWalletUpdated={refreshWallet} />
 )}{page === 'Bonus' && (
   <Bonus onWalletUpdated={refreshWallet} />
+)}{page === 'Referral' && (
+  <Referral />
 )}<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
