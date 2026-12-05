@@ -418,7 +418,9 @@ async function refreshWallet() {
       <span>ব্যালেন্স উত্তোলন করো</span>
     </button>
   </div>
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet'].includes(page) && (<div className="coming-soon">
+)}{page === 'Deposit' && (
+  <Deposit onWalletUpdated={refreshWallet} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit'].includes(page) && (<div className="coming-soon">
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
@@ -889,6 +891,118 @@ function AdminPanel() {
                   ❌ Reject
                 </button>
               </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
+
+function Deposit({ onWalletUpdated }) {
+  const [method, setMethod] = useState('bkash');
+  const [amount, setAmount] = useState('');
+  const [trxId, setTrxId] = useState('');
+  const [sender, setSender] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [logoOk, setLogoOk] = useState({ bkash: true, nagad: true });
+
+  const BKASH_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/BKash_Logo_%28bangla%29.svg/250px-BKash_Logo_%28bangla%29.svg.png';
+  const NAGAD_LOGO = 'https://brandidentityapi.com/logo/nagad.com.bd';
+
+  async function loadHistory() {
+    const { data, error } = await supabase.rpc('get_my_deposits');
+    if (!error && data?.success) setHistory(data.deposits || []);
+  }
+
+  useEffect(() => { loadHistory(); }, []);
+
+  async function submitDeposit() {
+    const amt = Number(amount);
+    if (!amt || amt < 10) { setMessage('কমপক্ষে ৳১০ জমা করতে হবে।'); return; }
+    if (!trxId.trim()) { setMessage('Transaction ID দাও।'); return; }
+    setLoading(true);
+    setMessage('');
+    const { data, error } = await supabase.rpc('submit_deposit', {
+      p_method: method,
+      p_amount_taka: amt,
+      p_trx_id: trxId.trim(),
+      p_sender_number: sender.trim()
+    });
+    setLoading(false);
+    if (error) { setMessage('ভুল: ' + error.message); return; }
+    if (data?.success && data?.approved) {
+      setMessage('✅ সফল! ৳' + amt + ' জমা হয়েছে — ' + (amt * 10) + ' কয়েন যোগ হয়েছে।');
+      setAmount(''); setTrxId(''); setSender('');
+      await onWalletUpdated?.();
+    } else if (data?.success) {
+      setMessage('⏳ জমা দেওয়া হয়েছে — Transaction ID মিলে নাই, অ্যাডমিন চেক করছে।');
+      setAmount(''); setTrxId(''); setSender('');
+    } else {
+      setMessage(data?.message || 'জমা দেওয়া যায়নি।');
+    }
+    loadHistory();
+  }
+
+  return (
+    <div className="deposit-panel">
+      <h2>💰 ডিপোজিট</h2>
+      <p>বিকাশ / নগদে টাকা পাঠিয়ে Transaction ID দাও — মিলে গেলেই অটো-অ্যাপ্রুভ হবে।</p>
+
+      <div className="deposit-payto">
+        <p>📲 এই নম্বরে টাকা পাঠাও (Send Money):</p>
+        <strong>{OWNER_NUMBER}</strong>
+      </div>
+
+      <div className="deposit-methods">
+        <button className={method === 'bkash' ? 'method-card method-selected' : 'method-card'} onClick={() => setMethod('bkash')}>
+          <div className="method-logo bkash-logo">
+            {logoOk.bkash ? <img src={BKASH_LOGO} alt="bKash" onError={() => setLogoOk({ ...logoOk, bkash: false })} /> : <span>bKash</span>}
+          </div>
+          <strong>বিকাশ</strong>
+          <small>Personal Send Money</small>
+        </button>
+        <button className={method === 'nagad' ? 'method-card method-selected' : 'method-card'} onClick={() => setMethod('nagad')}>
+          <div className="method-logo nagad-logo">
+            {logoOk.nagad ? <img src={NAGAD_LOGO} alt="Nagad" onError={() => setLogoOk({ ...logoOk, nagad: false })} /> : <span>নগদ</span>}
+          </div>
+          <strong>নগদ</strong>
+          <small>Personal Send Money</small>
+        </button>
+      </div>
+
+      <div className="deposit-form">
+        <label>টাকার পরিমাণ (৳)</label>
+        <input type="number" min="10" placeholder="যেমন: 100" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <label>Transaction ID (TrxID)</label>
+        <input type="text" placeholder="যেমন: 9HX7K2M4P1" value={trxId} onChange={(e) => setTrxId(e.target.value)} />
+        <label>তোমার নম্বর (যে নম্বর থেকে পাঠিয়েছো)</label>
+        <input type="tel" placeholder="01XXXXXXXXX" value={sender} onChange={(e) => setSender(e.target.value)} />
+        <button className="deposit-submit" onClick={submitDeposit} disabled={loading}>
+          {loading ? 'চেক করা হচ্ছে...' : '✅ জমা দাও'}
+        </button>
+      </div>
+
+      {message && <p className="deposit-message">{message}</p>}
+
+      <div className="deposit-note">
+        <p>💡 ১০ কয়েন = ৳১ — ৳১০০ জমা করলে ১০০০ কয়েন পাবে।</p>
+        <p>🔒 একটা Transaction ID একবারই ব্যবহার করা যাবে।</p>
+      </div>
+
+      {history.length > 0 && (
+        <div className="deposit-history">
+          <h3>📋 আমার জমার ইতিহাস</h3>
+          {history.map((d) => (
+            <div key={d.id} className="deposit-history-item">
+              <strong>৳{d.amount_taka}</strong>
+              <span>{d.method === 'bkash' ? 'বিকাশ' : 'নগদ'} • {d.trx_id}</span>
+              <span className={d.status === 'approved' ? 'status-approved' : d.status === 'pending' ? 'status-pending' : 'status-rejected'}>
+                {d.status === 'approved' ? '✅ অনুমোদিত' : d.status === 'pending' ? '⏳ চেক হচ্ছে' : '❌ বাতিল'}
+              </span>
             </div>
           ))}
         </div>
