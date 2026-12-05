@@ -1128,3 +1128,9 @@ body, .earn-app {
   font-size: 18px;
   font-weight: 900;
 }
+/* Spin banner text - white on green */
+.spin-intro h2,
+.spin-intro p {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+}
