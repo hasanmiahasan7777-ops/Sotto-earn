@@ -911,7 +911,7 @@ function Deposit({ onWalletUpdated }) {
   const [logoOk, setLogoOk] = useState({ bkash: true, nagad: true });
 
   const BKASH_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/BKash_Logo_%28bangla%29.svg/250px-BKash_Logo_%28bangla%29.svg.png';
-  const NAGAD_LOGO = 'https://brandidentityapi.com/logo/nagad.com.bd';
+  const NAGAD_LOGO = 'https://card-logo.com/logos-cache/3d260d7490cb413fc5401c9fc9b09a6c5c6c982d.svg';
 
   async function loadHistory() {
     const { data, error } = await supabase.rpc('get_my_deposits');
