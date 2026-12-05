@@ -832,8 +832,17 @@ function AdminPanel() {
     <div className="admin-panel">
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
       <p>Pending task গুলো দেখে Approve বা Reject করো।</p>
-
-      <button className="admin-refresh" onClick={loadPending} disabled={loading}>
+<div className="admin-stats">
+  <div className="admin-stat">
+    <strong>{items.length}</strong>
+    <span>Pending Task</span>
+  </div>
+  <div className="admin-stat admin-stat-ok">
+    <strong>🛡️</strong>
+    <span>Admin Active</span>
+  </div>
+</div>
+  <button className="admin-refresh" onClick={loadPending} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
 
@@ -842,7 +851,7 @@ function AdminPanel() {
       {loading ? (
         <p>লোড হচ্ছে...</p>
       ) : items.length === 0 ? (
-        <p>কোনো pending task নাই। 🎉</p>
+        <p className="admin-empty">কোনো pending task নাই। 🎉</p>
       ) : (
         <div className="admin-list">
           {items.map((item) => (
