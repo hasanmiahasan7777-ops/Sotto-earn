@@ -502,7 +502,7 @@ async function handleVideoAd() {
   <Referral />
 )}{page === 'Admin' && (
   <AdminPanel userRole={userRole} />
-)}{page === 'Wallet' && (</>
+)}{page === 'Wallet' && (<>
   <div className="wallet-card">
   <span>মোট ব্যালেন্স</span>
   <h1>৳ {(walletCoins / 10).toFixed(2)}</h1>
