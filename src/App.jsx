@@ -700,7 +700,9 @@ function LuckySpin({ onWalletUpdated })  {
       return;
     }
 
-    setRotation(prev => prev + 1800 + Math.floor(Math.random() * 360));
+    const segIdx = [0, 1, 2, 3, 5, 10].indexOf(data.reward_coins);
+const target = segIdx < 0 ? Math.floor(Math.random() * 360) : (330 - segIdx * 60 + 360) % 360;
+setRotation(prev => prev + 1800 + ((target - (prev % 360) + 360) % 360));
 await onWalletUpdated?.();
     setTimeout(() => {
       setResult(data.reward_coins);
