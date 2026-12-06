@@ -2096,4 +2096,13 @@ body, .earn-app {
 .order-work-item button:last-of-type {
   background: #fff;
   color: #dc2626;
+}.order-task-item > a {
+  display: inline-block;
+  background: #fbbf24;
+  color: #111827;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  margin: 6px 0;
 }
