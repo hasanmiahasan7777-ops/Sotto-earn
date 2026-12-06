@@ -531,8 +531,8 @@ function Services({ onWalletUpdated }) {
 
   return (
     <div>
-      <h2>🛍️ সার্ভিস কিনুন</h2>
-      <p>কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
+      <h2 className="services-title">🛍️ সার্ভিস কিনুন</h2>
+<p className="services-sub">কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
       <div className="service-list">
         {SERVICES.map((s) => (
           <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => setSelected(s)}>
