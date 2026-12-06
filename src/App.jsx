@@ -501,6 +501,16 @@ function Services({ onWalletUpdated }) {
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+const [myOrders, setMyOrders] = useState([]);
+
+async function loadMyOrders() {
+  const { data } = await supabase.rpc('get_my_service_orders');
+  if (data?.success) setMyOrders(data.orders || []);
+}
+
+useEffect(() => {
+  loadMyOrders();
+}, []);
 
   async function handleOrder() {
     if (!selected) return;
@@ -523,7 +533,7 @@ p_social_name: socialName.trim()
       setLink('');setSocialName('');
       setQty(1);
       setSelected(null);
-      if (onWalletUpdated) await onWalletUpdated();
+      if (onWalletUpdated) await onWalletUpdated();await loadMyOrders();
     } else {
       setMessage(data?.message || 'আবার চেষ্টা করো');
     }
@@ -552,6 +562,22 @@ p_social_name: socialName.trim()
         </div>
       )}
       {message && <p>{message}</p>}
+{myOrders.length > 0 && (
+  <div className="my-orders">
+    <h3 className="my-orders-title">📋 আমার অর্ডার</h3>
+    {myOrders.map((o) => (
+      <div className={`my-order-item status-border-${o.status}`} key={o.id}>
+        <strong>{o.platform} {o.service} — {o.quantity} টি — {o.coins_spent} কয়েন</strong>
+        <p>🔗 {o.link}</p>
+        {o.social_name && <p>📛 {o.social_name}</p>}
+        <p>🕒 {new Date(o.created_at).toLocaleString('bn-BD')}</p>
+        <span className={`order-status status-${o.status}`}>
+          {o.status === 'pending' ? '⏳ Pending' : o.status === 'completed' ? '✅ Complete' : '❌ Rejected — কয়েন ফেরত দেওয়া হয়েছে'}
+        </span>
+      </div>
+    ))}
+  </div>
+)}
     </div>
   );
 }
