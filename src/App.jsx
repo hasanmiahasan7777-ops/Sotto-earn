@@ -996,7 +996,56 @@ async function rejectDeposit(id) {
     setMessage(data?.message || 'Reject hoy nai।');
   }
   setBusyId(null);
-}const [stats, setStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
+}
+
+const [orders, setOrders] = useState([]);
+const [ordLoading, setOrdLoading] = useState(true);
+
+async function loadOrders() {
+  setOrdLoading(true);
+  const { data, error } = await supabase.rpc('get_service_orders');
+  if (error) {
+    setMessage(error.message);
+    setOrders([]);
+  } else {
+    setOrders(data?.orders || []);
+  }
+  setOrdLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadOrders();
+}, [userRole]);
+
+async function completeOrder(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('complete_service_order', { p_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    await loadOrders();
+    setMessage('অর্ডার complete হয়েছে! ✅');
+  } else {
+    setMessage(data?.message || 'Complete hoy nai।');
+  }
+  setBusyId(null);
+}
+
+async function rejectOrder(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('reject_service_order', { p_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    await loadOrders();
+    setMessage('অর্ডার বাতিল হয়েছে, কয়েন ফেরত দেওয়া হয়েছে।');
+  } else {
+    setMessage(data?.message || 'Reject hoy nai।');
+  }
+  setBusyId(null);
+}
+
+const [stats, setStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
 
 async function loadStats() {
   const { data, error } = await supabase.rpc('get_admin_stats');
@@ -1144,6 +1193,43 @@ useEffect(() => {
             ❌ Reject
           </button>
         </div>
+      </div>
+    ))}
+  </div>
+)}
+   <h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
+{ordLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : orders.length === 0 ? (
+  <p className="admin-empty">কোনো service order নাই। 🎉</p>
+) : (
+  <div className="admin-list">
+    {orders.map((o) => (
+      <div className="admin-item" key={o.id}>
+        <strong>{o.platform} {o.service} — {o.quantity} টি — {o.coins_spent} কয়েন</strong>
+        <p>👤 {o.user_email}</p>
+        {o.social_name && <p>📛 {o.social_name}</p>}
+        <p>🔗 {o.link}</p>
+        <p>📌 {o.status}</p>
+        <p>🕒 {new Date(o.created_at).toLocaleString('bn-BD')}</p>
+        {o.status === 'pending' && (
+          <div className="admin-actions">
+            <button
+              className="admin-approve"
+              onClick={() => completeOrder(o.id)}
+              disabled={busyId === o.id}
+            >
+              ✅ Complete
+            </button>
+            <button
+              className="admin-reject"
+              onClick={() => rejectOrder(o.id)}
+              disabled={busyId === o.id}
+            >
+              ❌ Reject + ফেরত
+            </button>
+          </div>
+        )}
       </div>
     ))}
   </div>
