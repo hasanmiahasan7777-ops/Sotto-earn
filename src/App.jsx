@@ -503,7 +503,12 @@ async function handleVideoAd() {
 )}{page === 'Admin' && (
   <AdminPanel userRole={userRole} />
 )}{page === 'Wallet' && (
-  <div className="wallet-options">
+  <div className="wallet-card">
+  <span>মোট ব্যালেন্স</span>
+  <h1>৳ {(walletCoins / 10).toFixed(2)}</h1>
+  <p>{walletCoins} কয়েন</p>
+  <small>১০ কয়েন = ৳১</small>
+</div><div className="wallet-options">
     <button className="wallet-option wallet-option-deposit" onClick={() => setPage('Deposit')}>
       💰 ডিপোজিট
       <span>বিকাশ / নগদে টাকা জমা করো</span>
