@@ -35,7 +35,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
-const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');
+const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });
 useEffect(() => {
   async function loadRole() {
     if (!session?.user?.id) { setUserRole(''); return; }
@@ -163,7 +163,29 @@ async function refreshWallet() {
   setWalletCoins(Number(data?.coin_balance || 0));
 }
 }
-
+async function handleVideoAd() {
+  if (videoAd.status !== 'idle') return;
+  setVideoAd({ status: 'waiting', secs: 15 });
+  let s = 15;
+  const timer = setInterval(async () => {
+    s -= 1;
+    if (s <= 0) {
+      clearInterval(timer);
+      setVideoAd({ status: 'claiming', secs: 0 });
+      const { data } = await supabase.rpc('claim_video_ad_reward');
+      if (data && data.success) {
+        await refreshWallet();
+        setVideoAd({ status: 'done', secs: 0 });
+        setTimeout(() => setVideoAd({ status: 'idle', secs: 0 }), 4000);
+      } else {
+        alert(data?.message || 'আবার চেষ্টা করো');
+        setVideoAd({ status: 'idle', secs: 0 });
+      }
+    } else {
+      setVideoAd({ status: 'waiting', secs: s });
+    }
+  }, 1000);
+}
   async function logout() {
     await supabase.auth.signOut();
     setPage('Home');
@@ -324,9 +346,11 @@ async function refreshWallet() {
       <div>
         <h3>📺 ভিডিও বিজ্ঞাপন দেখুন</h3>
         <p>বিজ্ঞাপন দেখুন এবং পুরস্কার আয় করুন।</p>
-        <strong>+১০ কয়েন</strong>
+        <strong>+১ কয়েন</strong>
       </div>
-      <button disabled>শীঘ্রই আসছে</button>
+      <button onClick={handleVideoAd} disabled={videoAd.status !== 'idle'}>
+  {videoAd.status === 'idle' ? '▶ ভিডিও দেখুন' : videoAd.status === 'waiting' ? `⏳ ${videoAd.secs} সেকেন্ড...` : videoAd.status === 'claiming' ? '⏳...' : '✅ ১ কয়েন পেলে!'}
+</button>
     </div>
 
     <div className="task-item">
