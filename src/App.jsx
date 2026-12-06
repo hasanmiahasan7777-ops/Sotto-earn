@@ -416,7 +416,10 @@ async function handleVideoAd() {
       <strong>{t.platform} {t.service} — {t.worker_reward} কয়েন</strong>
       <p>🔗 {t.link}</p>
       {t.social_name && <p>📛 {t.social_name}</p>}
-      <p>বাকি: {t.remaining} টি</p>
+      <p>বাকি: {t.remaining} টি</p><p>✅ হয়েছে: {t.units_done}/{t.quantity} টি</p>
+<div style={{ background: 'rgba(255,255,255,.3)', borderRadius: '999px', height: '8px', overflow: 'hidden', margin: '6px 0' }}>
+  <div style={{ width: `${t.quantity > 0 ? Math.round((t.units_done / t.quantity) * 100) : 0}%`, background: '#fbbf24', height: '100%', borderRadius: '999px' }}></div>
+</div>
       <a href={t.link} target="_blank" rel="noreferrer">🔗 লিংক খুলুন</a>
       {workTaskId === t.id ? (
         <div>
