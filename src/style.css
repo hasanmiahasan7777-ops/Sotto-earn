@@ -1784,3 +1784,24 @@ body, .earn-app {
   color: #6b7280;
   box-shadow: none;
 }
+/* ===== Tasks buttons — colorful + professional v3 ===== */
+.task-item button {
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, .65);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+.task-item:nth-child(1) button { background: linear-gradient(135deg, #dc2626, #f97316); }
+.task-item:nth-child(2) button { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+.task-item:nth-child(3) button { background: linear-gradient(135deg, #d97706, #ea580c); }
+.task-item:nth-child(4) button { background: linear-gradient(135deg, #059669, #0d9488); }
+.task-item button:disabled {
+  background: rgba(255, 255, 255, .35);
+  color: rgba(255, 255, 255, .95);
+  border-color: rgba(255, 255, 255, .5);
+  box-shadow: none;
+}
