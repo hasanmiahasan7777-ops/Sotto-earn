@@ -35,7 +35,15 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
-const [totalCoins, setTotalCoins] = useState(0);
+const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');
+useEffect(() => {
+  async function loadRole() {
+    if (!session?.user?.id) { setUserRole(''); return; }
+    const { data } = await supabase.rpc('get_my_role');
+    setUserRole(data || '');
+  }
+  loadRole();
+}, [session?.user?.id]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
