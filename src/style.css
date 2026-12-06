@@ -1805,3 +1805,22 @@ body, .earn-app {
   border-color: rgba(255, 255, 255, .5);
   box-shadow: none;
 }
+/* ===== Tasks page — colorful v2 (cards only) ===== */
+.task-item {
+  border-left: 0;
+  color: #fff;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+}
+.task-item:nth-child(1) { background: linear-gradient(135deg, #f97316, #ef4444); }
+.task-item:nth-child(2) { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+.task-item:nth-child(3) { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.task-item:nth-child(4) { background: linear-gradient(135deg, #059669, #0d9488); }
+.task-item h3 { color: #fff; font-size: 19px; }
+.task-item p { color: rgba(255, 255, 255, .92); }
+.task-item strong {
+  background: #fff;
+  color: #b45309;
+  padding: 5px 14px;
+  font-size: 15px;
+}
