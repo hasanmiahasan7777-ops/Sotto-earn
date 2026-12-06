@@ -1930,3 +1930,27 @@ body, .earn-app {
   box-shadow: 0 6px 16px rgba(220, 38, 38, .5);
   animation: servicePulse 1.6s ease-in-out infinite;
 }
+/* ===== Service logos — Premium ===== */
+.service-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.service-logo {
+  width: 32px;
+  height: 32px;
+  background: #fff;
+  border: 2px solid #fbbf24;
+  border-radius: 50%;
+  padding: 5px;
+  object-fit: contain;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+.service-order-form .service-logo {
+  width: 24px;
+  height: 24px;
+  border-width: 1px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
