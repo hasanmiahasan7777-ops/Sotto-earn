@@ -535,7 +535,7 @@ p_social_name: socialName.trim()
 <p className="services-sub">কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
       <div className="service-list">
         {SERVICES.map((s) => (
-          <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => setSelected(s)}>
+          <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); }}>
             <span className="service-name"><img className="service-logo" src={s.logo} alt={s.platform} />{s.platform} {s.service}</span>
             <span>{s.unit} — {s.price} কয়েন</span>
           </button>
