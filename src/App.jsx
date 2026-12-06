@@ -413,7 +413,7 @@ async function refreshWallet() {
 )}{page === 'Referral' && (
   <Referral />
 )}{page === 'Admin' && (
-  <AdminPanel />
+  <AdminPanel userRole={userRole} />
 )}{page === 'Wallet' && (
   <div className="wallet-options">
     <button className="wallet-option wallet-option-deposit" onClick={() => setPage('Deposit')}>
@@ -798,7 +798,7 @@ function Referral() {
     </div>
   );
 }
-function AdminPanel() {
+function AdminPanel({ userRole }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
@@ -864,8 +864,8 @@ async function loadDeposits() {
 }
 
 useEffect(() => {
-  loadDeposits();
-}, []);
+  if (userRole === 'admin') loadDeposits();
+}, [userRole]);
 
 async function approveDeposit(id) {
   setBusyId(id);
@@ -908,8 +908,8 @@ async function loadStats() {
 }
 
 useEffect(() => {
-  loadStats();
-}, []);
+  if (userRole === 'admin') loadStats();
+}, [userRole]);
   return (
     <div className="admin-panel">
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
@@ -924,7 +924,7 @@ useEffect(() => {
     <span>Admin Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); loadDeposits(); loadStats(); }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
 
@@ -962,7 +962,7 @@ useEffect(() => {
             </div>
           ))}
         </div>
-      )}<h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
+      )}{userRole === 'admin' && (<><h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
 {stats ? (
   <>
     <div className="admin-stats">
@@ -1044,7 +1044,7 @@ useEffect(() => {
       </div>
     ))}
   </div>
-)} </div>
+)}</>)} </div>
   );
 }
 const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
