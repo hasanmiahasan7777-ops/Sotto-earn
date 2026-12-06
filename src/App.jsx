@@ -502,7 +502,7 @@ async function handleVideoAd() {
   <Referral />
 )}{page === 'Admin' && (
   <AdminPanel userRole={userRole} />
-)}{page === 'Wallet' && (
+)}{page === 'Wallet' && (</>
   <div className="wallet-card">
   <span>মোট ব্যালেন্স</span>
   <h1>৳ {(walletCoins / 10).toFixed(2)}</h1>
@@ -518,7 +518,7 @@ async function handleVideoAd() {
       <span>ব্যালেন্স উত্তোলন করো</span>
     </button>
   </div>
-)}{page === 'Deposit' && (
+</>)}{page === 'Deposit' && (
   <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
 )}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services'].includes(page) && (<div className="coming-soon">
