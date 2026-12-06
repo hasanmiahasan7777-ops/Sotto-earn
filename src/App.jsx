@@ -19,7 +19,7 @@ async function getDeviceFingerprintHash() {
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
-  { icon: '📝', title: 'সার্ভে', page: 'Surveys' },
+  { icon: '🛍️', title: 'সার্ভিস কিনুন', page: 'Services' },
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
@@ -324,7 +324,7 @@ async function handleVideoAd() {
             <h2>{currentItem?.title || page}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
-              {page === 'Surveys' && 'সার্ভের উত্তর দিন এবং পুরস্কার পান।'}
+              {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
               {page === 'Games' && 'গেম খেলুন এবং পুরস্কার সংগ্রহ করুন।'}
               {page === 'Spin' && 'চাকা ঘুরিয়ে কয়েন জেতার সুযোগ নিন।'}
               {page === 'Bonus' && 'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে।'}
@@ -453,8 +453,10 @@ async function handleVideoAd() {
     </button>
   </div>
 )}{page === 'Deposit' && (
-  <Deposit onWalletUpdated={refreshWallet} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit'].includes(page) && (<div className="coming-soon">
+  <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Services' && (
+  <Services onWalletUpdated={refreshWallet} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services'].includes(page) && (<div className="coming-soon">
+
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
@@ -476,6 +478,79 @@ async function handleVideoAd() {
         <button onClick={() => setPage('Wallet')}>💳<small>ওয়ালেট</small></button>
         <button onClick={() => setPage('Profile')}>👤<small>প্রোফাইল</small></button>
       </nav>
+    </div>
+  );
+}const SERVICES = [
+  { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, icon: '🎵' },
+  { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, icon: '❤️' },
+  { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, icon: '💬' },
+  { platform: 'TikTok', service: 'Share', unit: '১ শেয়ার', price: 8, icon: '🔄' },
+  { platform: 'TikTok', service: 'Follow', unit: '১ ফলো', price: 20, icon: '👤' },
+  { platform: 'YouTube', service: 'Subscribe', unit: '১ সাবস্ক্রাইব', price: 15, icon: '▶️' },
+  { platform: 'YouTube', service: 'View', unit: '১ ভিউ', price: 10, icon: '👁️' },
+  { platform: 'YouTube', service: 'Like', unit: '১ লাইক', price: 10, icon: '👍' },
+  { platform: 'YouTube', service: 'Comment', unit: '১ কমেন্ট', price: 10, icon: '💬' },
+  { platform: 'Facebook', service: 'Follow', unit: '১ ফলো', price: 10, icon: '👥' },
+  { platform: 'Facebook', service: 'Like', unit: '১ লাইক', price: 5, icon: '👍' },
+  { platform: 'Facebook', service: 'Comment', unit: '১ কমেন্ট', price: 5, icon: '💬' },
+  { platform: 'Facebook', service: 'Share', unit: '১ শেয়ার', price: 5, icon: '🔄' },
+];
+
+function Services({ onWalletUpdated }) {
+  const [selected, setSelected] = useState(null);
+  const [link, setLink] = useState('');
+  const [qty, setQty] = useState(1);
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleOrder() {
+    if (!selected) return;
+    if (!link.trim()) { setMessage('লিংক দাও'); return; }
+    if (qty < 1) { setMessage('পরিমাণ ঠিক করো'); return; }
+    setLoading(true);
+    setMessage('');
+    const total = selected.price * qty;
+    const { data } = await supabase.rpc('place_service_order', {
+      p_platform: selected.platform,
+      p_service: selected.service,
+      p_link: link.trim(),
+      p_quantity: qty,
+      p_coins: total
+    });
+    setLoading(false);
+    if (data && data.success) {
+      setMessage('✅ অর্ডার হয়েছে!');
+      setLink('');
+      setQty(1);
+      setSelected(null);
+      if (onWalletUpdated) await onWalletUpdated();
+    } else {
+      setMessage(data?.message || 'আবার চেষ্টা করো');
+    }
+  }
+
+  return (
+    <div>
+      <h2>🛍️ সার্ভিস কিনুন</h2>
+      <p>কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
+      <div className="service-list">
+        {SERVICES.map((s) => (
+          <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => setSelected(s)}>
+            <span>{s.icon} {s.platform} {s.service}</span>
+            <span>{s.unit} — {s.price} কয়েন</span>
+          </button>
+        ))}
+      </div>
+      {selected && (
+        <div className="service-order-form">
+          <p>{selected.icon} {selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
+          <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
+          <input type="number" min="1" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
+          <p>মোট: {selected.price * qty} কয়েন</p>
+          <button onClick={handleOrder} disabled={loading}>{loading ? 'অর্ডার হচ্ছে...' : 'অর্ডার করো'}</button>
+        </div>
+      )}
+      {message && <p>{message}</p>}
     </div>
   );
 }
