@@ -43,7 +43,10 @@ useEffect(() => {
     setUserRole(data || '');
   }
   loadRole();
-}, [session?.user?.id]);
+}, [session?.user?.id]);useEffect(() => {
+  const ref = new URLSearchParams(window.location.search).get('ref');
+  if (ref) localStorage.setItem('sotto_pending_referral', ref.trim().toUpperCase());
+}, []);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -1098,7 +1101,7 @@ function Deposit({ onWalletUpdated }) {
 
   return (
     <div className="deposit-panel">
-      <h2>💰 ডিপোজিট</h2>
+      <h2>💰 ডিপোজিট
       <p>বিকাশ / নগদে টাকা পাঠিয়ে Transaction ID দাও — মিলে গেলেই অটো-অ্যাপ্রুভ হবে।</p>
 
       <div className="deposit-payto">
@@ -1163,7 +1166,7 @@ function Login() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('');const [refCode, setRefCode] = useState(() => localStorage.getItem('sotto_pending_referral') || '');
   const [loading, setLoading] = useState(false);
 
   async function submit(e) {
@@ -1176,7 +1179,9 @@ function Login() {
       : await supabase.auth.signInWithPassword({ email, password });
 
     setLoading(false);
-
+if (!result.error && refCode.trim()) {
+  localStorage.setItem('sotto_pending_referral', refCode.trim().toUpperCase());
+      }
     if (result.error) {
       setMessage(result.error.message);
     } else if (mode === 'signup' && !result.data.session) {
@@ -1215,7 +1220,12 @@ function Login() {
           <input type="password" value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="পাসওয়ার্ড লিখুন" minLength={6} required />
-          <button className="primary-btn" disabled={loading}>
+         {mode === 'signup' && (<>
+  <label>রেফারেল কোড (যদি থাকে)</label>
+  <input type="text" value={refCode}
+    onChange={e => setRefCode(e.target.value)}
+    placeholder="যেমন: URHAS3959" />
+</>)} <button className="primary-btn" disabled={loading}>
             {loading ? 'অনুগ্রহ করে অপেক্ষা করুন...' : mode === 'login' ? 'লগইন' : 'অ্যাকাউন্ট তৈরি করুন'}
           </button>
         </form>
