@@ -1953,4 +1953,59 @@ body, .earn-app {
   border-width: 1px;
   vertical-align: middle;
   margin-right: 6px;
+}/* ===== My Orders — Professional ===== */
+.my-orders {
+  margin-top: 24px;
+}
+.my-orders-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #064e3b;
+  margin-bottom: 12px;
+}
+.my-order-item {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #f59e0b;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+}
+.my-order-item strong {
+  color: #111827;
+  font-size: 15px;
+}
+.my-order-item p {
+  margin: 4px 0;
+  color: #374151;
+  font-size: 14px;
+  word-break: break-all;
+}
+.status-border-pending {
+  border-left-color: #f59e0b;
+}
+.status-border-completed {
+  border-left-color: #10b981;
+}
+.status-border-rejected {
+  border-left-color: #ef4444;
+}
+.order-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 6px;
+}
+.status-pending {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+.status-completed {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+.status-rejected {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
 }
