@@ -35,7 +35,33 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
-const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });
+const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);
+const [workProof, setWorkProof] = useState('');
+const [workTaskId, setWorkTaskId] = useState(null);
+const [workMsg, setWorkMsg] = useState('');
+
+async function loadOrderTasks() {
+  const { data } = await supabase.rpc('get_available_order_tasks');
+  if (data?.success) setOrderTasks(data.tasks || []);
+}
+
+async function submitOrderWork(id) {
+  if (!workProof.trim()) { setWorkMsg('প্রমাণ লিখো'); return; }
+  const { data, error } = await supabase.rpc('submit_order_work', { p_order_id: id, p_proof: workProof.trim() });
+  if (error) { setWorkMsg(error.message); return; }
+  if (data?.success) {
+    setWorkMsg('কাজ জমা হয়েছে! ✅');
+    setWorkProof('');
+    setWorkTaskId(null);
+    await loadOrderTasks();
+  } else {
+    setWorkMsg(data?.message || 'জমা হয়নি');
+  }
+}
+
+useEffect(() => {
+  if (page === 'Tasks') loadOrderTasks();
+}, [page]);
 useEffect(() => {
   async function loadRole() {
     if (!session?.user?.id) { setUserRole(''); return; }
@@ -381,6 +407,28 @@ async function handleVideoAd() {
     </div>
 
   </div>
+<div className="order-tasks">
+  <h3 className="order-tasks-title">🛍️ অর্ডার টাস্ক — কাজ করে কয়েন আয় করুন</h3>
+  {workMsg && <p>{workMsg}</p>}
+  {orderTasks.length === 0 && <p>এখন কোনো অর্ডার টাস্ক নাই।</p>}
+  {orderTasks.map((t) => (
+    <div className="order-task-item" key={t.id}>
+      <strong>{t.platform} {t.service} — {t.worker_reward} কয়েন</strong>
+      <p>🔗 {t.link}</p>
+      {t.social_name && <p>📛 {t.social_name}</p>}
+      <p>বাকি: {t.remaining} টি</p>
+      <a href={t.link} target="_blank" rel="noreferrer">🔗 লিংক খুলুন</a>
+      {workTaskId === t.id ? (
+        <div>
+          <input value={workProof} onChange={(e) => setWorkProof(e.target.value)} placeholder="প্রমাণ লিখো (যেমন: Done)" />
+          <button onClick={() => submitOrderWork(t.id)}>✅ জমা দিন</button>
+        </div>
+      ) : (
+        <button onClick={() => { setWorkTaskId(t.id); setWorkProof(''); }}>✅ কাজ করবো</button>
+      )}
+    </div>
+  ))}
+</div>
    </div>
             )} {page === 'Games' && (
   <div className="games-lobby">
@@ -977,7 +1025,52 @@ function AdminPanel({ userRole }) {
       setMessage(data?.message || 'Reject hoy nai।');
     }
     setBusyId(null);
+  }const [workItems, setWorkItems] = useState([]);
+const [workLoading, setWorkLoading] = useState(true);
+
+async function loadPendingWork() {
+  setWorkLoading(true);
+  const { data, error } = await supabase.rpc('get_pending_order_work');
+  if (error) {
+    setMessage(error.message);
+    setWorkItems([]);
+  } else {
+    setWorkItems(data?.work || []);
   }
+  setWorkLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadPendingWork();
+}, [userRole]);
+
+async function approveWork(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('approve_order_work', { p_work_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    await loadPendingWork();
+    setMessage('কাজ approve হয়েছে! ✅');
+  } else {
+    setMessage(data?.message || 'Approve হয়নি।');
+  }
+  setBusyId(null);
+}
+
+async function rejectWork(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('reject_order_work', { p_work_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    await loadPendingWork();
+    setMessage('কাজ reject হয়েছে।');
+  } else {
+    setMessage(data?.message || 'Reject হয়নি।');
+  }
+  setBusyId(null);
+}
 const [deposits, setDeposits] = useState([]);
 const [depLoading, setDepLoading] = useState(true);
 
@@ -1224,7 +1317,24 @@ useEffect(() => {
     ))}
   </div>
 )}
-   <h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
+   <h2 style={{ marginTop: '24px' }}>👷 অর্ডার টাস্কের কাজ</h2>
+{workLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : workItems.length === 0 ? (
+  <p>কোনো কাজ জমা নাই। 🎉</p>
+) : (
+  workItems.map((w) => (
+    <div className="order-work-item" key={w.id}>
+      <strong>{w.platform} {w.service} — {w.worker_reward} কয়েন</strong>
+      <p>👤 {w.worker_email}</p>
+      <p>🔗 {w.link}</p>
+      <p>📝 প্রমাণ: {w.proof}</p>
+      <button disabled={busyId === w.id} onClick={() => approveWork(w.id)}>✅ Approve + পেমেন্ট</button>
+      <button disabled={busyId === w.id} onClick={() => rejectWork(w.id)}>❌ Reject</button>
+    </div>
+  ))
+)}
+     <h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
 {ordLoading ? (
   <p>লোড হচ্ছে...</p>
 ) : orders.length === 0 ? (
