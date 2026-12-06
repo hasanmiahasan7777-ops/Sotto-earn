@@ -38,7 +38,7 @@ const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoi
 const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
-const [workMsg, setWorkMsg] = useState('');
+const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);
 
 async function loadOrderTasks() {
   const { data } = await supabase.rpc('get_available_order_tasks');
@@ -47,11 +47,21 @@ async function loadOrderTasks() {
 
 async function submitOrderWork(id) {
   if (!workProof.trim()) { setWorkMsg('প্রমাণ লিখো'); return; }
-  const { data, error } = await supabase.rpc('submit_order_work', { p_order_id: id, p_proof: workProof.trim() });
+  let proofUrl = '';
+  if (workFile) {
+    setWorkMsg('স্ক্রিনশট আপলোড হচ্ছে...');
+    const { data: { user: authUser } } = await supabase.auth.getUser();
+    const path = `${authUser.id}/${Date.now()}_${workFile.name}`;
+    const { error: upErr } = await supabase.storage.from('proofs').upload(path, workFile);
+    if (upErr) { setWorkMsg(upErr.message); return; }
+    proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
+  }
+  const { data, error } = await supabase.rpc('submit_order_work', { p_order_id: id, p_proof: workProof.trim(), p_proof_url: proofUrl });
   if (error) { setWorkMsg(error.message); return; }
   if (data?.success) {
     setWorkMsg('কাজ জমা হয়েছে! ✅');
     setWorkProof('');
+    setWorkFile(null);
     setWorkTaskId(null);
     await loadOrderTasks();
   } else {
@@ -414,7 +424,7 @@ async function handleVideoAd() {
   {orderTasks.map((t) => (
     <div className="order-task-item" key={t.id}>
       <strong>{t.platform} {t.service} — {t.worker_reward} কয়েন</strong>
-      <p>🔗 {t.link}</p>
+      <p>🔗 <a href={t.link} target="_blank" rel="noreferrer">{t.link}</a></p>
       {t.social_name && <p>📛 {t.social_name}</p>}
       <p>বাকি: {t.remaining} টি</p><p>✅ হয়েছে: {t.units_done}/{t.quantity} টি</p>
 <div style={{ background: 'rgba(255,255,255,.3)', borderRadius: '999px', height: '8px', overflow: 'hidden', margin: '6px 0' }}>
@@ -423,7 +433,7 @@ async function handleVideoAd() {
       <a href={t.link} target="_blank" rel="noreferrer">🔗 লিংক খুলুন</a>
       {workTaskId === t.id ? (
         <div>
-          <input value={workProof} onChange={(e) => setWorkProof(e.target.value)} placeholder="প্রমাণ লিখো (যেমন: Done)" />
+          <input value={workProof} onChange={(e) => setWorkProof(e.target.value)} placeholder="প্রমাণ লিখো (যেমন: Done)" /><input type="file" accept="image/*" onChange={(e) => setWorkFile(e.target.files[0] || null)} />
           <button onClick={() => submitOrderWork(t.id)}>✅ জমা দিন</button>
         </div>
       ) : (
@@ -1330,8 +1340,9 @@ useEffect(() => {
     <div className="order-work-item" key={w.id}>
       <strong>{w.platform} {w.service} — {w.worker_reward} কয়েন</strong>
       <p>👤 {w.worker_email}</p>
-      <p>🔗 {w.link}</p>
-      <p>📝 প্রমাণ: {w.proof}</p>
+      <p>🔗 <a href={w.link} target="_blank" rel="noreferrer">{w.link}</a></p>
+<p>📝 প্রমাণ: {w.proof}</p>
+{w.proof_url && <a href={w.proof_url} target="_blank" rel="noreferrer"><img src={w.proof_url} alt="প্রমাণ" style={{ maxWidth: '100%', borderRadius: '8px', marginTop: '6px' }} /></a>}
       <button disabled={busyId === w.id} onClick={() => approveWork(w.id)}>✅ Approve + পেমেন্ট</button>
       <button disabled={busyId === w.id} onClick={() => rejectWork(w.id)}>❌ Reject</button>
     </div>
