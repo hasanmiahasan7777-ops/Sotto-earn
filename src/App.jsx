@@ -213,7 +213,7 @@ async function refreshWallet() {
             </div>
 
             <nav className="menu-list">
-              {menuItems.map(item => (
+              {menuItems.filter(item => item.page !== 'Admin' || userRole === 'admin' || userRole === 'moderator').map(item => (
                 <button
                   key={item.page}
                   className={page === item.page ? 'selected' : ''}
@@ -273,7 +273,7 @@ async function refreshWallet() {
             </div>
 
             <div className="feature-grid">
-              {menuItems.slice(1, 8).map(item => (
+              {menuItems.filter(item => item.page !== 'Admin' || userRole === 'admin' || userRole === 'moderator').slice(1, 7).map(item => (
                 <button
                   className="feature-card"
                   key={item.page}
@@ -282,11 +282,10 @@ async function refreshWallet() {
                   <span className="feature-icon">{item.icon}</span>
                   <strong>{item.title}</strong>
                   <small>এখন দেখুন</small>
-                </button>
-              ))}
-            </div>
-
-            <section className="notice-card">
+                </button>))}
+</div>
+ 
+                      <section className="notice-card">
               <h3>📢 ঘোষণা</h3>
               <p>SottoEarn-এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে।</p>
             </section>
