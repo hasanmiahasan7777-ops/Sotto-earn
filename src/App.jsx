@@ -437,7 +437,7 @@ async function handleVideoAd() {
           <button onClick={() => submitOrderWork(t.id)}>✅ জমা দিন</button>
         </div>
       ) : (
-        <button onClick={() => { setWorkTaskId(t.id); setWorkProof(''); }}>✅ কাজ করবো</button>
+      <button onClick={() => { setWorkTaskId(t.id); setWorkProof(''); setWorkFile(null); }}>✅ কাজ করবো</button>
       )}
     </div>
   ))}
