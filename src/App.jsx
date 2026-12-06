@@ -164,7 +164,7 @@ async function refreshWallet() {
 }
 }
 async function handleVideoAd() {
-  if (videoAd.status !== 'idle') return;
+  if (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
   setVideoAd({ status: 'waiting', secs: 15 });
   let s = 15;
   const timer = setInterval(async () => {
