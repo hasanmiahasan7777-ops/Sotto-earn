@@ -481,24 +481,23 @@ async function handleVideoAd() {
     </div>
   );
 }const SERVICES = [
-  { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, icon: '🎵' },
-  { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, icon: '❤️' },
-  { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, icon: '💬' },
-  { platform: 'TikTok', service: 'Share', unit: '১ শেয়ার', price: 8, icon: '🔄' },
-  { platform: 'TikTok', service: 'Follow', unit: '১ ফলো', price: 20, icon: '👤' },
-  { platform: 'YouTube', service: 'Subscribe', unit: '১ সাবস্ক্রাইব', price: 15, icon: '▶️' },
-  { platform: 'YouTube', service: 'View', unit: '১ ভিউ', price: 10, icon: '👁️' },
-  { platform: 'YouTube', service: 'Like', unit: '১ লাইক', price: 10, icon: '👍' },
-  { platform: 'YouTube', service: 'Comment', unit: '১ কমেন্ট', price: 10, icon: '💬' },
-  { platform: 'Facebook', service: 'Follow', unit: '১ ফলো', price: 10, icon: '👥' },
-  { platform: 'Facebook', service: 'Like', unit: '১ লাইক', price: 5, icon: '👍' },
-  { platform: 'Facebook', service: 'Comment', unit: '১ কমেন্ট', price: 5, icon: '💬' },
-  { platform: 'Facebook', service: 'Share', unit: '১ শেয়ার', price: 5, icon: '🔄' },
+  { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Share', unit: '১ শেয়ার', price: 8, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Follow', unit: '১ ফলো', price: 20, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'YouTube', service: 'Subscribe', unit: '১ সাবস্ক্রাইব', price: 15, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'YouTube', service: 'View', unit: '১ ভিউ', price: 10, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'YouTube', service: 'Like', unit: '১ লাইক', price: 10, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'YouTube', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'Facebook', service: 'Follow', unit: '১ ফলো', price: 10, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Facebook', service: 'Like', unit: '১ লাইক', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Facebook', service: 'Comment', unit: '১ কমেন্ট', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Facebook', service: 'Share', unit: '১ শেয়ার', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
 ];
-
 function Services({ onWalletUpdated }) {
   const [selected, setSelected] = useState(null);
-  const [link, setLink] = useState('');
+  const [link, setLink] = useState('');const [socialName, setSocialName] = useState('');
   const [qty, setQty] = useState(1);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -515,12 +514,13 @@ function Services({ onWalletUpdated }) {
       p_service: selected.service,
       p_link: link.trim(),
       p_quantity: qty,
-      p_coins: total
+      p_coins: total,
+p_social_name: socialName.trim()
     });
     setLoading(false);
     if (data && data.success) {
       setMessage('✅ অর্ডার হয়েছে!');
-      setLink('');
+      setLink('');setSocialName('');
       setQty(1);
       setSelected(null);
       if (onWalletUpdated) await onWalletUpdated();
@@ -536,15 +536,16 @@ function Services({ onWalletUpdated }) {
       <div className="service-list">
         {SERVICES.map((s) => (
           <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => setSelected(s)}>
-            <span>{s.icon} {s.platform} {s.service}</span>
+            <span className="service-name"><img className="service-logo" src={s.logo} alt={s.platform} />{s.platform} {s.service}</span>
             <span>{s.unit} — {s.price} কয়েন</span>
           </button>
         ))}
       </div>
       {selected && (
         <div className="service-order-form">
-          <p>{selected.icon} {selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
+          <p><img className="service-logo" src={selected.logo} alt={selected.platform} />{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
           <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
+<input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />
           <input type="number" min="1" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
           <p>মোট: {selected.price * qty} কয়েন</p>
           <button onClick={handleOrder} disabled={loading}>{loading ? 'অর্ডার হচ্ছে...' : 'অর্ডার করো'}</button>
