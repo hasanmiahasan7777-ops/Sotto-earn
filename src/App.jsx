@@ -1101,7 +1101,7 @@ function Deposit({ onWalletUpdated }) {
 
   return (
     <div className="deposit-panel">
-      <h2>💰 ডিপোজিট
+      <h2>💰 ডিপোজিট</h2>
       <p>বিকাশ / নগদে টাকা পাঠিয়ে Transaction ID দাও — মিলে গেলেই অটো-অ্যাপ্রুভ হবে।</p>
 
       <div className="deposit-payto">
