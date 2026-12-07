@@ -108,8 +108,8 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
           if (dist(head, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb(W, H)); S.score += 10; S.len += 1; setScore(S.score); if (onScore) onScore(S.score); }
         }
         for (let s = 12; s < Math.min(S.len, Math.floor(S.path.length / 6)); s++) {
-          if (dist(head, S.path[Math.min(s * 6, S.path.length - 1)]) < 11) { die(S); break; }
-        }
+  if (dist(head, S.path[Math.min(s * 6, S.path.length - 1)]) < 11) { die(S); break; }
+}
         S.bots.forEach((b) => {
           if (b.dead > 0) { b.dead--; return; }
           if (S.frame % 50 === 0) b.angle += (Math.random() - 0.5) * 1.2;
