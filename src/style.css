@@ -2281,3 +2281,11 @@ body, .earn-app {
 .wd-item p { margin: 4px 0; color: #374151; }
 .wd-item small { color: #6b7280; }
 .wd-balance p { font-size: 18px; font-weight: 700; margin: 4px 0; color: #fde047; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+/* Withdrawal status tracker — plain line, Bangla labels */
+.wd-steps { display: flex; align-items: flex-start; margin-top: 12px; }
+.wd-step-wrap { display: flex; flex-direction: column; align-items: center; width: 64px; text-align: center; flex-shrink: 0; }
+.wd-step-dot { width: 30px; height: 30px; border-radius: 50%; background: #e5e7eb; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 2px solid #d1d5db; }
+.wd-step-dot.done { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: #059669; }
+.wd-step-wrap span { font-size: 12px; margin-top: 5px; color: #374151; font-weight: 600; }
+.wd-step-line { flex: 1; height: 3px; background: #d1d5db; border-radius: 99px; margin-top: 15px; }
+.wd-step-line.done { background: #059669; }
