@@ -199,16 +199,17 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
   }, [dims]);
 
-  const joyMove = (e) => {
-    if (g.current && !g.current.started) { g.current.started = true; setStarted(true); }
-    const base = joyRef.current.getBoundingClientRect();
-    const cx = base.left + base.width / 2, cy = base.top + base.height / 2;
-    let dx = e.clientX - cx, dy = e.clientY - cy;
-    const d = Math.hypot(dx, dy), max = base.width / 2;
-    if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-    knobRef.current.style.transform = `translate(${dx}px, ${dy}px)`;
-    if (d > 8 && g.current) g.current.angle = Math.atan2(dy, dx);
-  };
+  const joySteer = (x, y) => {
+  if (!g.current) return;
+  if (!g.current.started) { g.current.started = true; setStarted(true); }
+  const base = joyRef.current.getBoundingClientRect();
+  const cx = base.left + base.width / 2, cy = base.top + base.height / 2;
+  let dx = x - cx, dy = y - cy;
+  const d = Math.hypot(dx, dy), max = base.width / 2;
+  if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+  if (knobRef.current) knobRef.current.style.transform = `translate(${dx}px, ${dy}px)`;
+  if (d > 8) g.current.angle = Math.atan2(dy, dx);
+};
   const joyEnd = () => { if (knobRef.current) knobRef.current.style.transform = 'translate(0,0)'; };
 
   const restart = () => { Object.assign(g.current, initState()); setScore(0); setLeaders([]); setOver(false); setStarted(false); };
@@ -220,8 +221,8 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
       <div className="snake-board">
         <canvas ref={canvasRef} width={dims.w} height={dims.h} />
         <div className="snake-leaders">{leaders.map((l, i) => (<div key={l.n} className={l.n === playerName ? 'me' : ''}>{i + 1}. {l.n} <b>{l.s}</b></div>))}</div>
-        <div className="snake-joy" ref={joyRef} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); joyMove(e); }} onPointerMove={(e) => { if (e.buttons) joyMove(e); }} onPointerUp={joyEnd}><div className="snake-knob" ref={knobRef} /></div>
-        <button className="snake-boost" onPointerDown={() => { if (g.current) g.current.boost = true; }} onPointerUp={() => { if (g.current) g.current.boost = false; }} onPointerLeave={() => { if (g.current) g.current.boost = false; }}>⚡</button>
+      <div className="snake-joy" ref={joyRef} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); joySteer(e.clientX, e.clientY); }} onPointerMove={(e) => { if (e.buttons) joySteer(e.clientX, e.clientY); }} onPointerUp={joyEnd} onPointerCancel={joyEnd} onTouchStart={(e) => { const t = e.touches[0]; joySteer(t.clientX, t.clientY); }} onTouchMove={(e) => { const t = e.touches[0]; joySteer(t.clientX, t.clientY); }} onTouchEnd={joyEnd}><div className="snake-knob" ref={knobRef} /></div>
+        <button className="snake-boost" onPointerDown={() => { if (g.current) g.current.boost = true; }} onPointerUp={() => { if (g.current) g.current.boost = false; }} onPointerLeave={() => { if (g.current) g.current.boost = false; }} onTouchStart={() => { if (g.current) g.current.boost = true; }} onTouchEnd={() => { if (g.current) g.current.boost = false; }}>⚡</button>
         {over && (<div className="snake-over"><h3>খেলা শেষ!</h3><p>স্কোর: <b>{score}</b></p><p>সেরা: <b>{best}</b></p><button onClick={restart}>🔄 আবার খেলুন</button><button onClick={onExit}>বের হোন</button></div>)}
         {!over && score === 0 && (<div className="snake-hint">🕹️ জয়স্টিক ঘুরিয়ে সাপ চালান, খাবার খান!</div>)}
         {!over && !started && (<div className="snake-start"><button onClick={() => { if (g.current) g.current.started = true; setStarted(true); }}>▶️ শুরু করুন</button><p>জয়স্টিক ঘুরিয়েও শুরু করতে পারেন</p></div>)}
