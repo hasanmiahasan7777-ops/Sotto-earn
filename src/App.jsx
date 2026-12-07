@@ -246,13 +246,13 @@ async function toggleNotifs() {
     setUnreadCount(0);
   }
   setShowNotifs(!showNotifs);
-}async function loadMyWds() {async function handleVideoAd() { const { data } = await supabase.rpc('get_my_withdrawals');
+{async function handleVideoAd() { const { data } = await supabase.rpc('get_my_withdrawals');
   if (data?.success) setMyWds(data.withdrawals || []);
 }
 
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
-  if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }
+  if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }if (amt > 10000) { setWdMsg('Sorboccho ৳১০,০০০ তুলতে পারবে'); return; }
   if (!wdNumber || wdNumber.trim().length < 11) { setWdMsg('Sothik number dao'); return; }
   setWdLoading(true);
   setWdMsg('');
@@ -595,7 +595,7 @@ async function submitWithdraw() {
       <span>তোমার ব্যালেন্স</span>
       <h2>৳ {(walletCoins / 10).toFixed(2)}</h2>
       <p>{walletCoins} কয়েন</p>
-      <small>১০ কয়েন = ৳১ • ফি ২০ কয়েন</small>
+      <small>১০ কয়েন = ৳১ • ফি ২%</small>
     </div>
     <h3>মাধ্যম বাছো</h3>
     <div className="wd-methods">
@@ -624,7 +624,7 @@ async function submitWithdraw() {
     <label>{wdMethod === 'Mobile Recharge' ? 'মোবাইল নম্বর' : wdMethod + ' নম্বর'}</label>
     <input type="tel" placeholder="01XXXXXXXXX" value={wdNumber} onChange={(e) => setWdNumber(e.target.value)} />
     {wdAmount && parseInt(wdAmount, 10) >= 20 && (
-      <p className="wd-fee">মোট কাটবে: {parseInt(wdAmount, 10) * 10 + 20} কয়েন (ফি ২০ কয়েন সহ) • পাবে ৳{wdAmount}</p>
+      <p className="wd-fee">মোট কাটবে: {parseInt(wdAmount, 10) * 10 + Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন (ফি ২% — {Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন) • পাবে ৳{wdAmount}</p>
     )}
     <button className="wd-submit" onClick={submitWithdraw} disabled={wdLoading}>{wdLoading ? 'পাঠানো হচ্ছে...' : '💸 উত্তোলন করো'}</button>
     {wdMsg && <p>{wdMsg}</p>}
@@ -640,7 +640,7 @@ async function submitWithdraw() {
   </div>
 )}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
-['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games']
+){!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
