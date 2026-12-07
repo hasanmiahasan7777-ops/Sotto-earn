@@ -481,7 +481,7 @@ async function handleVideoAd() {
     <div className="games-banner">
       <span>🏆 PREMIUM GAME ZONE</span>
       <h2>Play & Win!</h2>
-      <p>খেলুন, স্কোর করুন এবং পুরস্কার জিতুন।</p>
+      <p>🪙 1 মিনিট গেম খেললে 1 কয়েন</p>
       <div className="games-banner-icon">🎮</div>
     </div>
 
