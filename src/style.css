@@ -2232,3 +2232,6 @@ body, .earn-app {
 @keyframes snake-rot { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
 .snake-rotate h3 { margin: 0; font-size: 24px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
 .snake-rotate p { margin: 0; opacity: 0.95; font-size: 15px; }
+/* Rotate prompt text — bright white on gradient */
+.snake-rotate h3 { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+.snake-rotate p { color: #fff; opacity: 1; font-size: 16px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
