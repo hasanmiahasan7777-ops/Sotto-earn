@@ -271,7 +271,7 @@ async function submitWithdraw() {
     setWdMsg(data?.message || 'Request hoy nai');
   }
 }
-  async function handleVideoAd() { (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
+  async function handleVideoAd() { if (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
   setVideoAd({ status: 'waiting', secs: 15 });
   let s = 15;
   const timer = setInterval(async () => {
