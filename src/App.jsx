@@ -1456,7 +1456,8 @@ useEffect(() => {
         <p>👤 {o.user_email}</p>
         {o.social_name && <p>📛 {o.social_name}</p>}
         <p>🔗 {o.link}</p>
-        <p>📌 {o.status}</p>
+        <p>📌 {o.status}</p><p>✅ হয়েছে: {o.units_done || 0}/{o.quantity} টি</p>
+<div style={{ background: '#e5e7eb', borderRadius: '999px', height: '8px', overflow: 'hidden' }}><div style={{ width: `${o.quantity > 0 ? Math.round(((o.units_done || 0) / o.quantity) * 100) : 0}%`, background: '#fbbf24', height: '100%', borderRadius: '999px' }}></div></div>
         <p>🕒 {new Date(o.created_at).toLocaleString('bn-BD')}</p>
         {o.status === 'pending' && (
           <div className="admin-actions">
