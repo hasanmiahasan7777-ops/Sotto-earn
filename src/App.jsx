@@ -501,7 +501,7 @@ async function handleVideoAd() {
           <h3>{game[1]}</h3>
           <p>{game[2]}</p>
           {game[4] === 'snake' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); setActiveGame('snake'); }}>▶️ খেলুন</button>
+  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('snake'); }}>▶️ খেলুন</button>
 ) : (
   <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
 )}
