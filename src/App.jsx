@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { supabase } from './supabase.js';
+import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';
 
 async function getDeviceFingerprintHash() {
   let deviceId = localStorage.getItem('sotto_device_id');
@@ -31,7 +31,7 @@ const menuItems = [
 
 export default function App() {
   const [session, setSession] = useState(null);
-  const [page, setPage] = useState('Home');
+  const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
