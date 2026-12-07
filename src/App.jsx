@@ -38,7 +38,40 @@ const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoi
 const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
-const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);
+const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');
+const [profilePhone, setProfilePhone] = useState('');
+const [profileAvatar, setProfileAvatar] = useState('');
+const [profileFile, setProfileFile] = useState(null);
+const [profileMsg, setProfileMsg] = useState('');
+const [profileSaving, setProfileSaving] = useState(false);
+useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);async function loadProfile() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (data) {
+    setProfileName(data.full_name || '');
+    setProfilePhone(data.phone || '');
+    setProfileAvatar(data.avatar_url || '');
+  }
+}
+
+async function saveProfile() {
+  setProfileSaving(true);
+  setProfileMsg('সেভ হচ্ছে...');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { setProfileMsg('লগইন করো'); setProfileSaving(false); return; }
+  let avatarUrl = profileAvatar;
+  if (profileFile) {
+    const path = `${user.id}/${Date.now()}_${profileFile.name}`;
+    const { error: upErr } = await supabase.storage.from('avatars').upload(path, profileFile);
+    if (upErr) { setProfileMsg(upErr.message); setProfileSaving(false); return; }
+    avatarUrl = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  }
+  const { error } = await supabase.from('profiles').upsert({ id: user.id, full_name: profileName.trim(), phone: profilePhone.trim(), avatar_url: avatarUrl, updated_at: new Date().toISOString() });
+  if (error) { setProfileMsg(error.message); }
+  else { setProfileAvatar(avatarUrl); setProfileFile(null); setProfileMsg('প্রোফাইল সেভ হয়েছে! ✅'); }
+  setProfileSaving(false);
+}
 
 async function loadOrderTasks() {
   const { data } = await supabase.rpc('get_available_order_tasks');
@@ -521,13 +554,25 @@ async function handleVideoAd() {
 </>)}{page === 'Deposit' && (
   <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services', 'Profile'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
               <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
             </div>)}
-
+{page === 'Profile' && (
+  <div className="profile-form">
+    {profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
+    <label>ছবি</label>
+    <input type="file" accept="image/*" onChange={(e) => setProfileFile(e.target.files[0] || null)} />
+    <label>নাম</label>
+    <input type="text" placeholder="তোমার নাম" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
+    <label>ফোন নম্বর</label>
+    <input type="tel" placeholder="01XXXXXXXXX" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} />
+    <button onClick={saveProfile} disabled={profileSaving}>{profileSaving ? 'সেভ হচ্ছে...' : '💾 সেভ করো'}</button>
+    {profileMsg && <p>{profileMsg}</p>}
+  </div>
+)}
             {page === 'Profile' && (
               <button className="logout-btn" onClick={logout}>
                 লগআউট
