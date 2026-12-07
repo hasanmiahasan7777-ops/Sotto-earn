@@ -487,7 +487,7 @@ async function handleVideoAd() {
 
     <div className="games-heading">
       <h3>🎮 All Games</h3>
-      <span>১৫টি গেম</span>
+      <span>2টি গেম</span>
     </div>
 
     <div className="games-grid">
