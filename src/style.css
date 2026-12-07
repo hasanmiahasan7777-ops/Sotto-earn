@@ -2176,3 +2176,34 @@ body, .earn-app {
   object-fit: cover;
   display: block;
 }
+/* Profile view — professional */
+.profile-form .profile-avatar {
+  width: 120px;
+  height: 120px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.profile-form .profile-view-name {
+  color: #fff;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  margin: 6px 0 2px;
+}
+.profile-form .profile-view-phone {
+  display: inline-block;
+  color: #fef3c7;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 8px auto;
+  text-align: center;
+}
+.profile-form .cancel-btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
