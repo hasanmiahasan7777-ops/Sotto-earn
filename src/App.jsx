@@ -30,7 +30,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
@@ -43,7 +43,7 @@ const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
 const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
-useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);useEffect(() => { if (session) loadProfile(); }, [session]);useEffect(() => { if (page !== 'Games' || activeGame !== 'snake') return; const beat = async () => { const { data, error } = await supabase.rpc('game_heartbeat', { p_game: 'snake', p_score: snakeScoreRef.current }); if (!error && data && data.credited === 1) refreshWallet(); }; beat(); const iv = setInterval(beat, 30000); return () => clearInterval(iv); }, [page, activeGame]);async function loadProfile() {
+useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -246,7 +246,30 @@ async function toggleNotifs() {
     setUnreadCount(0);
   }
   setShowNotifs(!showNotifs);
-}async function handleVideoAd() {
+}async function handleVideoAd() {async function loadMyWds() {
+  const { data } = await supabase.rpc('get_my_withdrawals');
+  if (data?.success) setMyWds(data.withdrawals || []);
+}
+
+async function submitWithdraw() {
+  const amt = parseInt(wdAmount, 10);
+  if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }
+  if (!wdNumber || wdNumber.trim().length < 11) { setWdMsg('Sothik number dao'); return; }
+  setWdLoading(true);
+  setWdMsg('');
+  const { data, error } = await supabase.rpc('request_withdrawal', { p_amount_taka: amt, p_method: wdMethod, p_number: wdNumber.trim() });
+  setWdLoading(false);
+  if (error) { setWdMsg(error.message); return; }
+  if (data?.success) {
+    setWdMsg(`✅ Request pathano hoise! ${data.coins_spent} কয়েন কাটা হয়েছে।`);
+    setWdAmount('');
+    setWdNumber('');
+    await refreshWallet();
+    await loadMyWds();
+  } else {
+    setWdMsg(data?.message || 'Request hoy nai');
+  }
+}
   if (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
   setVideoAd({ status: 'waiting', secs: 15 });
   let s = 15;
@@ -567,9 +590,58 @@ async function toggleNotifs() {
     </button>
   </div>
 </>)}{page === 'Deposit' && (
-  <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Services' && (
+  <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Withdraw' && (
+  <div className="withdraw-form">
+    <div className="wd-balance">
+      <span>তোমার ব্যালেন্স</span>
+      <h2>৳ {(walletCoins / 10).toFixed(2)}</h2>
+      <p>{walletCoins} কয়েন</p>
+      <small>১০ কয়েন = ৳১ • ফি ২০ কয়েন</small>
+    </div>
+    <h3>মাধ্যম বাছো</h3>
+    <div className="wd-methods">
+      <button className={wdMethod === 'bKash' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('bKash')}>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/BKash_Logo_%28bangla%29.svg/250px-BKash_Logo_%28bangla%29.svg.png" alt="bKash" />
+        <span>bKash</span>
+      </button>
+      <button className={wdMethod === 'Nagad' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('Nagad')}>
+        <img src="https://images.seeklogo.com/logo-png/35/1/nagad-logo-png_seeklogo-355240.png" alt="Nagad" />
+        <span>Nagad</span>
+      </button>
+      <button className={wdMethod === 'Mobile Recharge' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('Mobile Recharge')}>
+        <span className="wd-mobile-icon">📱</span>
+        <span>Mobile Recharge</span>
+      </button>
+    </div>
+    <label>টাকার পরিমাণ (কমপক্ষে ৳২০)</label>
+    <input type="number" min="20" placeholder="২০" value={wdAmount} onChange={(e) => setWdAmount(e.target.value)} />
+    {wdMethod === 'Mobile Recharge' && (
+      <div className="wd-quick">
+        <button onClick={() => setWdAmount('20')}>৳২০</button>
+        <button onClick={() => setWdAmount('50')}>৳৫০</button>
+        <button onClick={() => setWdAmount('100')}>৳১০০</button>
+      </div>
+    )}
+    <label>{wdMethod === 'Mobile Recharge' ? 'মোবাইল নম্বর' : wdMethod + ' নম্বর'}</label>
+    <input type="tel" placeholder="01XXXXXXXXX" value={wdNumber} onChange={(e) => setWdNumber(e.target.value)} />
+    {wdAmount && parseInt(wdAmount, 10) >= 20 && (
+      <p className="wd-fee">মোট কাটবে: {parseInt(wdAmount, 10) * 10 + 20} কয়েন (ফি ২০ কয়েন সহ) • পাবে ৳{wdAmount}</p>
+    )}
+    <button className="wd-submit" onClick={submitWithdraw} disabled={wdLoading}>{wdLoading ? 'পাঠানো হচ্ছে...' : '💸 উত্তোলন করো'}</button>
+    {wdMsg && <p>{wdMsg}</p>}
+    <h3>আমার উত্তোলন</h3>
+    {myWds.length === 0 ? <p>এখনো কোনো উত্তোলন নাই।</p> : myWds.map((w) => (
+      <div key={w.id} className="wd-item">
+        <strong>৳{w.amount_taka} — {w.method}</strong>
+        <p>📱 {w.number}</p>
+        <p>🪙 {w.coins_spent} কয়েন • 📌 {w.status === 'pending' ? 'অপেক্ষায়' : w.status === 'approved' ? 'সফল' : 'বাতিল'}</p>
+        <small>{new Date(w.created_at).toLocaleString('bn-BD')}</small>
+      </div>
+    ))}
+  </div>
+)}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">coming-soon">
+['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games']
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
