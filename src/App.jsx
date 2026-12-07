@@ -1421,7 +1421,7 @@ useEffect(() => {
     <span>Admin Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadOrders(); } }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadOrders(); loadPendingWds(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
 
