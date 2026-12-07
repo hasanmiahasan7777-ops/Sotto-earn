@@ -2160,3 +2160,12 @@ body, .earn-app {
   text-align: center;
   font-weight: 700;
 }
+.page-icon-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fbbf24;
+  display: block;
+  margin: 0 auto;
+}
