@@ -4,7 +4,7 @@ const BOTNAMES = ['Pinky', 'Nadya', 'dimtry', 'kika', 'Alva'];
 const COLORS = ['#ff5da2', '#ffd23f', '#4ade80', '#38bdf8', '#f87171', '#c084fc'];
 
 function randOrb(w, h) {
-  return { x: 20 + Math.random() * (w - 40), y: 20 + Math.random() * (h - 40), c: COLORS[Math.floor(Math.random() * COLORS.length)], r: 5 + Math.random() * 3 };
+  return { x: 20 + Math.random() * (w - 40), y: 20 + Math.random() * (h - 40), c: '#fbbf24', r: 6 + Math.random() * 2 };
 }
 
 export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
@@ -34,11 +34,11 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
 
   function initState() {
     const W = dims.w, H = dims.h;
-    const S = { alive: true, angle: 0, boost: false, len: 8, path: [], food: [], bots: [], score: 0, frame: 0, started: false };
+    const S = { alive: true, angle: 0, boost: false, len: 8, path: [], food: [], bots: [], parts: [], score: 0, frame: 0, started: false };
     for (let i = 0; i < 24; i++) S.food.push(randOrb(W, H));
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const bx = 40 + Math.random() * (W - 80), by = 40 + Math.random() * (H - 80);
-      S.bots.push({ name: BOTNAMES[i], color: COLORS[i], angle: Math.random() * Math.PI * 2, len: 10, path: [{ x: bx, y: by }], score: 100 + Math.floor(Math.random() * 200), dead: 0 });
+      S.bots.push({ name: BOTNAMES[i], color: COLORS[i], design: i === 0 ? 'spots' : 'stripes', angle: Math.random() * Math.PI * 2, len: 10, path: [{ x: bx, y: by }], score: 100 + Math.floor(Math.random() * 200), dead: 0 });
     }
     S.path.push({ x: W / 2, y: H / 2 });
     return S;
@@ -72,27 +72,49 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
       return path[0];
     };
 
-    const drawSnake = (path, len, color, name) => {
-      for (let i = Math.min(len, Math.floor(path.length / 6)) - 1; i >= 0; i--) {
-        const p = path[Math.min(i * 6, path.length - 1)];
-        const r = i === 0 ? 11 : 9;
-        const grad = ctx.createRadialGradient(p.x - 3, p.y - 3, 1, p.x, p.y, r);
-        grad.addColorStop(0, '#fff7cc');
-        grad.addColorStop(0.35, color);
-        grad.addColorStop(1, '#b45309');
-        ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        ctx.beginPath(); ctx.arc(p.x + 2, p.y + 4, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+    const drawSnake = (path, len, color, name, angle, design) => {
+      const n = Math.min(len, Math.floor(path.length / 6));
+      if (n < 2 || !path.length) return;
+      const pts = [];
+      for (let i = n - 1; i >= 0; i--) pts.push(path[Math.min(i * 6, path.length - 1)]);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 20;
+      ctx.beginPath(); pts.forEach((p, i) => { i === 0 ? ctx.moveTo(p.x + 2, p.y + 4) : ctx.lineTo(p.x + 2, p.y + 4); }); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = 18;
+      ctx.beginPath(); pts.forEach((p, i) => { i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y); }); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 5;
+      ctx.beginPath(); pts.forEach((p, i) => { i === 0 ? ctx.moveTo(p.x, p.y - 4) : ctx.lineTo(p.x, p.y - 4); }); ctx.stroke();
+      if (design === 'spots') {
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        for (let i = 2; i < pts.length - 1; i += 3) {
+          const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)];
+          const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+          const side = (i % 2 === 0) ? 4 : -4;
+          ctx.beginPath(); ctx.arc(p.x + (-dy / d) * side, p.y + (dx / d) * side, 3, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (design === 'stripes') {
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 4;
+        for (let i = 2; i < pts.length - 1; i += 4) {
+          const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)];
+          const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+          const nx = (-dy / d) * 9, ny = (dx / d) * 9;
+          ctx.beginPath(); ctx.moveTo(p.x - nx, p.y - ny); ctx.lineTo(p.x + nx, p.y + ny); ctx.stroke();
+        }
       }
       const h = path[0];
+      const a = angle || 0;
+      const grad = ctx.createRadialGradient(h.x - 3, h.y - 3, 1, h.x, h.y, 12);
+      grad.addColorStop(0, '#fff7cc'); grad.addColorStop(0.4, color); grad.addColorStop(1, '#b45309');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(h.x, h.y, 12, 0, Math.PI * 2); ctx.fill();
+      const ex = h.x + Math.cos(a) * 5, ey = h.y + Math.sin(a) * 5;
+      const px = -Math.sin(a) * 5, py = Math.cos(a) * 5;
       ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(h.x + 4, h.y - 4, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(h.x + 4, h.y + 4, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + px, ey + py, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex - px, ey - py, 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#111';
-      ctx.beginPath(); ctx.arc(h.x + 5, h.y - 4, 1.6, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(h.x + 5, h.y + 4, 1.6, 0, Math.PI * 2); ctx.fill();
-      if (name) { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(name, h.x, h.y - 18); }
+      ctx.beginPath(); ctx.arc(ex + px + Math.cos(a) * 1.5, ey + py + Math.sin(a) * 1.5, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex - px + Math.cos(a) * 1.5, ey - py + Math.sin(a) * 1.5, 1.6, 0, Math.PI * 2); ctx.fill();
+      if (name) { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(name, h.x, h.y - 20); }
     };
 
     const step = (t) => {
@@ -105,15 +127,21 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
         if (head.x < 10 || head.x > W - 10 || head.y < 10 || head.y > H - 10) { die(S); }
         if (S.boost && S.frame % 30 === 0 && S.score > 0) { S.score -= 1; setScore(S.score); }
         for (let i = S.food.length - 1; i >= 0; i--) {
-          if (dist(head, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb(W, H)); S.score += 10; S.len += 1; setScore(S.score); if (onScore) onScore(S.score); }
+          if (dist(head, S.food[i]) < 16) { const fx = S.food[i].x, fy = S.food[i].y; S.food.splice(i, 1); S.food.push(randOrb(W, H)); S.score += 10; S.len += 1; setScore(S.score); if (onScore) onScore(S.score); for (let k = 0; k < 8; k++) S.parts.push({ x: fx, y: fy, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 20 }); }
         }
-        
         S.bots.forEach((b) => {
           if (b.dead > 0) { b.dead--; return; }
-          if (S.frame % 50 === 0) b.angle += (Math.random() - 0.5) * 1.2;
-          let near = null, nd = 130;
-          S.food.forEach((f) => { const d = dist(b.path[0], f); if (d < nd) { nd = d; near = f; } });
-          if (near) b.angle = Math.atan2(near.y - b.path[0].y, near.x - b.path[0].x);
+          const dPlayer = dist(b.path[0], S.path[0]);
+          if (S.alive && dPlayer < 200) {
+            const tx = S.path[0].x + Math.cos(S.angle) * 50;
+            const ty = S.path[0].y + Math.sin(S.angle) * 50;
+            b.angle = Math.atan2(ty - b.path[0].y, tx - b.path[0].x);
+          } else {
+            if (S.frame % 50 === 0) b.angle += (Math.random() - 0.5) * 1.2;
+            let near = null, nd = 130;
+            S.food.forEach((f) => { const d = dist(b.path[0], f); if (d < nd) { nd = d; near = f; } });
+            if (near) b.angle = Math.atan2(near.y - b.path[0].y, near.x - b.path[0].x);
+          }
           const bh = moveSnake(b.path, b.angle, 1.3 * dt, b.len);
           if (bh.x < 10 || bh.x > W - 10 || bh.y < 10 || bh.y > H - 10) b.angle += Math.PI / 2;
           for (let i = S.food.length - 1; i >= 0; i--) {
@@ -121,7 +149,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
           }
           for (let s = 0; s < Math.min(S.len, Math.floor(S.path.length / 6)); s++) {
             if (dist(bh, S.path[Math.min(s * 6, S.path.length - 1)]) < 12) {
-              for (let k = 0; k < 6; k++) S.food.push({ x: bh.x + (Math.random() - 0.5) * 40, y: bh.y + (Math.random() - 0.5) * 40, c: b.color, r: 6 });
+              for (let k = 0; k < 6; k++) S.food.push({ x: bh.x + (Math.random() - 0.5) * 40, y: bh.y + (Math.random() - 0.5) * 40, c: '#fbbf24', r: 6 });
               b.dead = 120; b.len = 8; b.score = 50; b.path = [{ x: 40 + Math.random() * (W - 80), y: 40 + Math.random() * (H - 80) }];
               break;
             }
@@ -136,15 +164,29 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
           setLeaders(all.slice(0, 5));
         }
       }
-      const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#7dd3c8'); bg.addColorStop(1, '#5aa9a0');
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#14b8a6'); bg.addColorStop(1, '#0f766e');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1;
       hexes.forEach((hx) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; const px = hx.x + Math.cos(a) * 20, py = hx.y + Math.sin(a) * 20; k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.closePath(); ctx.stroke(); });
-      S.food.forEach((f) => { ctx.shadowColor = f.c; ctx.shadowBlur = 16; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); });
-      ctx.shadowBlur = 0;
-      S.bots.forEach((b) => { if (b.dead === 0) drawSnake(b.path, b.len, b.color, b.name); });
-      if (S.alive || S.path.length) drawSnake(S.path, S.len, '#f59e0b', playerName);
+      const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.75);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.25)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      S.food.forEach((f) => {
+        const pulse = 1 + Math.sin((S.frame + f.x) * 0.08) * 0.15;
+        const r = f.r * pulse;
+        ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 14;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#b45309'; ctx.font = `bold ${Math.round(r)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('★', f.x, f.y + 1);
+      });
+      S.parts = S.parts.filter((p) => p.life > 0);
+      S.parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.life--; ctx.globalAlpha = Math.max(p.life / 20, 0); ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      S.bots.forEach((b) => { if (b.dead === 0) drawSnake(b.path, b.len, b.color, b.name, b.angle, b.design); });
+      if (S.alive || S.path.length) drawSnake(S.path, S.len, '#f59e0b', playerName, S.angle);
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
