@@ -492,21 +492,8 @@ async function handleVideoAd() {
 
     <div className="games-grid">
       {[
-        ['🎡', 'Lucky Spin', 'চাকা ঘুরিয়ে জিতুন', '3D'],
-        ['🔢', 'Number Guess', 'সঠিক সংখ্যা অনুমান করুন', 'PUZZLE'],
-        ['🧠', 'Memory Match', 'মিলিয়ে ফেলুন একই ছবি', 'BRAIN'],
-        ['👆', 'Tap Challenge', 'দ্রুত ট্যাপ করুন', 'ACTION'],
-        ['🏆', 'Quiz Challenge', 'প্রশ্নের উত্তর দিন', 'QUIZ'],
-        ['🎲', 'Dice Roll', 'পাশা ছুড়ে খেলুন', 'ARCADE'],
-        ['🃏', 'Card Matching', 'কার্ড মিলিয়ে ফেলুন', 'CARD'],
-        ['🧮', 'Math Challenge', 'গণিত সমাধান করুন', 'BRAIN'],
-        ['🐍', 'Snake Game', 'সাপকে বড় করুন', 'ARCADE'],
-        ['🧱', 'Block Puzzle', 'ব্লক সাজিয়ে স্কোর করুন', 'PUZZLE'],
-        ['🎯', 'Target Shooting', 'লক্ষ্যভেদ করুন', 'ACTION'],
-        ['🏃', 'Runner Game', 'দৌড়ে বাধা পার হন', 'RUN'],
-        ['🔤', 'Word Puzzle', 'শব্দ খুঁজে বের করুন', 'WORD'],
-        ['🧩', 'Sudoku', 'ধাঁধা সমাধান করুন', 'PUZZLE'],
-        ['🚀', 'Daily Challenge', 'প্রতিদিন নতুন চ্যালেঞ্জ', 'SPECIAL']
+['🐍', 'Snake.io 3D', 'সাপকে বড় করুন, খাবার খান', '3D', 'snake'],
+['🏃', 'Temple Run', 'দৌড়ে বাধা পার হন, কয়েন নিন', 'RUN', 'temple'],
       ].map((game, index) => (
         <div className={`game-card game-color-${index % 5}`} key={game[1]}>
           <div className="game-tag">{game[3]}</div>
