@@ -77,10 +77,12 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
       if (name) { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(name, h.x, h.y - 18); }
     };
 
-    const step = () => {
+    const step = (t) => {
       S.frame++;
+      const dt = Math.min(((t - (S.last || t)) / 16.67) || 1, 3);
+      S.last = t;
       if (S.alive) {
-        const speed = S.boost ? 3.0 : 1.7;
+        const speed = (S.boost ? 2.6 : 1.4) * dt;
         const head = moveSnake(S.path, S.angle, speed, S.len);
         if (head.x < 10 || head.x > W - 10 || head.y < 10 || head.y > H - 10) { die(S); }
         if (S.boost && S.frame % 30 === 0 && S.score > 0) { S.score -= 1; setScore(S.score); }
@@ -96,7 +98,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
           let near = null, nd = 130;
           S.food.forEach((f) => { const d = dist(b.path[0], f); if (d < nd) { nd = d; near = f; } });
           if (near) b.angle = Math.atan2(near.y - b.path[0].y, near.x - b.path[0].x);
-          const bh = moveSnake(b.path, b.angle, 1.5, b.len);
+          const bh = moveSnake(b.path, b.angle, 1.3 * dt, b.len);
           if (bh.x < 10 || bh.x > W - 10 || bh.y < 10 || bh.y > H - 10) b.angle += Math.PI / 2;
           for (let i = S.food.length - 1; i >= 0; i--) {
             if (dist(bh, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb()); b.score += 10; b.len += 1; }
