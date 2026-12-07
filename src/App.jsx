@@ -516,7 +516,7 @@ async function handleVideoAd() {
     </div>
   </div>
 )}{page === 'Games' && activeGame === 'snake' && (
-  <SnakeGame playerName={profileName || 'Player'} onExit={() => setActiveGame(null)} />
+<SnakeGame playerName={profileName || 'Player'} onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
 )}
 {page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
