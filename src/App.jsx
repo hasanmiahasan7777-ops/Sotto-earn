@@ -476,7 +476,7 @@ async function handleVideoAd() {
   ))}
 </div>
    </div>
-            )} {page === 'Games' && (
+            )} {page === 'Games' && activeGame !== 'snake' && (
   <div className="games-lobby">
     <div className="games-banner">
       <span>🏆 PREMIUM GAME ZONE</span>
@@ -500,9 +500,11 @@ async function handleVideoAd() {
           <div className="game-3d-icon">{game[0]}</div>
           <h3>{game[1]}</h3>
           <p>{game[2]}</p>
-          <button disabled className="game-play-btn">
-            শীঘ্রই খেলুন
-          </button>
+          {game[4] === 'snake' ? (
+  <button className="game-play-btn" onClick={() => setActiveGame('snake')}>▶️ খেলুন</button>
+) : (
+  <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
+)}
         </div>
       ))}
     </div>
@@ -513,6 +515,8 @@ async function handleVideoAd() {
       <p>নতুন নতুন গেম যোগ করা হবে।</p>
     </div>
   </div>
+)}{page === 'Games' && activeGame === 'snake' && (
+  <SnakeGame playerName={profileName || 'Player'} onExit={() => setActiveGame(null)} />
 )}
 {page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
