@@ -389,7 +389,7 @@ async function handleVideoAd() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            <div className="page-icon">{currentItem?.icon || '👤'}</div>
+            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (currentItem?.icon || '👤')}</div>
             <h2>{currentItem?.title || page}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
