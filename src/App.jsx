@@ -30,7 +30,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
@@ -52,7 +52,7 @@ useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);useEffect(()
     setProfilePhone(data.phone || '');
     setProfileAvatar(data.avatar_url || '');
   }
-}
+loadNotifs();}
 
 async function saveProfile() {
   setProfileSaving(true);
@@ -231,7 +231,22 @@ async function refreshWallet() {
   setWalletCoins(Number(data?.coin_balance || 0));
 }
 }
-async function handleVideoAd() {
+async function loadNotifs() {
+  const { data } = await supabase.rpc('get_my_notifications');
+  if (data?.success) {
+    setNotifs(data.notifications || []);
+    setUnreadCount(data.unread || 0);
+  }
+}
+
+async function toggleNotifs() {
+  if (!showNotifs) {
+    await loadNotifs();
+    await supabase.rpc('mark_notifications_read');
+    setUnreadCount(0);
+  }
+  setShowNotifs(!showNotifs);
+}async function handleVideoAd() {
   if (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
   setVideoAd({ status: 'waiting', secs: 15 });
   let s = 15;
@@ -284,11 +299,22 @@ async function handleVideoAd() {
           <small>আবার স্বাগতম!</small>
         </div>
 
-        <button className="profile-btn" onClick={() => setPage('Profile')}>
-{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
+        <button className="notif-bell" onClick={toggleNotifs}>🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button><button className="profile-btn" onClick={() => setPage('Profile')}>
+<button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
       </header>
-
+{showNotifs && (
+  <div className="notif-drop">
+    <h3>🔔 নোটিফিকেশন</h3>
+    {notifs.length === 0 ? <p>কোনো নোটিফিকেশন নাই।</p> : notifs.map((n) => (
+      <div key={n.id} className="notif-item">
+        <strong>{n.title}</strong>
+        <p>{n.message}</p>
+        <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
+      </div>
+    ))}
+  </div>
+)}
       {menuOpen && (
         <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
           <aside className="side-menu" onClick={e => e.stopPropagation()}>
