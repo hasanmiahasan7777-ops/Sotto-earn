@@ -43,7 +43,7 @@ const [profilePhone, setProfilePhone] = useState('');
 const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
-const [profileSaving, setProfileSaving] = useState(false);
+const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
 useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);useEffect(() => { if (session) loadProfile(); }, [session]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
@@ -69,7 +69,7 @@ async function saveProfile() {
   }
   const { error } = await supabase.from('profiles').upsert({ id: user.id, full_name: profileName.trim(), phone: profilePhone.trim(), avatar_url: avatarUrl, updated_at: new Date().toISOString() });
   if (error) { setProfileMsg(error.message); }
-  else { setProfileAvatar(avatarUrl); setProfileFile(null); setProfileMsg('প্রোফাইল সেভ হয়েছে! ✅'); }
+  else { setProfileAvatar(avatarUrl); setProfileFile(null); setProfileMsg('প্রোফাইল সেভ হয়েছে! ✅'); setIsEditing(false); }
   setProfileSaving(false);
 }
 
@@ -562,6 +562,8 @@ async function handleVideoAd() {
             </div>)}
 {page === 'Profile' && (
   <div className="profile-form">
+  {isEditing ? (
+    <>
     {profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
     <label>ছবি</label>
     <input type="file" accept="image/*" onChange={(e) => setProfileFile(e.target.files[0] || null)} />
@@ -569,8 +571,18 @@ async function handleVideoAd() {
     <input type="text" placeholder="তোমার নাম" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
     <label>ফোন নম্বর</label>
     <input type="tel" placeholder="01XXXXXXXXX" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} />
-    <button onClick={saveProfile} disabled={profileSaving}>{profileSaving ? 'সেভ হচ্ছে...' : '💾 সেভ করো'}</button>
+    <button onClick={saveProfile} disabled={profileSaving}>{profileSaving ? 'সেভ হচ্ছে...' : '💾 সেভ করো'}</button><button className="cancel-btn" onClick={() => setIsEditing(false)}>বাতিল</button>
     {profileMsg && <p>{profileMsg}</p>}
+</>
+) : (
+<>
+{profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
+<h3 className="profile-view-name">{profileName || 'নাম দেওয়া হয়নি'}</h3>
+<p className="profile-view-phone">📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
+<button onClick={() => setIsEditing(true)}>✏️ এডিট করুন</button>
+{profileMsg && <p>{profileMsg}</p>}
+</>
+)}
   </div>
 )}
             {page === 'Profile' && (
