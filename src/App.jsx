@@ -246,7 +246,9 @@ async function toggleNotifs() {
     setUnreadCount(0);
   }
   setShowNotifs(!showNotifs);
-{async function handleVideoAd() { const { data } = await supabase.rpc('get_my_withdrawals');
+}
+async function loadMyWds() {
+  const { data } = await supabase.rpc('get_my_withdrawals');
   if (data?.success) setMyWds(data.withdrawals || []);
 }
 
@@ -640,7 +642,7 @@ async function submitWithdraw() {
   </div>
 )}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
-){!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
