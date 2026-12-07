@@ -301,7 +301,7 @@ async function handleVideoAd() {
             <div className="menu-user">
               <div className="menu-avatar">👤</div>
               <div>
-                <strong>আমার অ্যাকাউন্ট</strong>
+                <strong>{profileName || 'আমার অ্যাকাউন্ট'}</strong>
                 <small>{session.user.email}</small>
               </div>
             </div>
