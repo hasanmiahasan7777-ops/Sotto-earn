@@ -2235,3 +2235,8 @@ body, .earn-app {
 /* Rotate prompt text — bright white on gradient */
 .snake-rotate h3 { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
 .snake-rotate p { color: #fff; opacity: 1; font-size: 16px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
+/* Snake fullscreen fix — menu hidden, game covers full screen */
+:fullscreen .earn-nav { display: none; }
+:fullscreen .snake-wrap { position: fixed; inset: 0; z-index: 9999; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; }
+:fullscreen .snake-board { flex: 1; min-height: 0; }
+:fullscreen .snake-board canvas { height: 100%; width: auto; max-width: 100%; display: block; margin: 0 auto; }
