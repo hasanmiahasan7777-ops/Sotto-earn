@@ -1097,7 +1097,9 @@ function AdminPanel({ userRole }) {
     if (error) {
       setMessage(error.message);
     } else if (data?.success) {
-      await loadPending();
+      const item = items.find((x) => x.id === id);
+await loadPending();
+if (item?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: item.user_email, p_title: '✅ টাস্ক Approve হয়েছে!', p_message: `তোমার টাস্ক "${item.task_title}" approve হয়েছে। ${data.reward_coins} কয়েন পেয়েছো।`, p_type: 'task_approved' }); }
       setMessage(`Approve hoise! ${data.reward_coins} কয়েন দেওয়া হয়েছে।`);
     } else {
       setMessage(data?.message || 'Approve hoy nai।');
@@ -1111,7 +1113,9 @@ function AdminPanel({ userRole }) {
     if (error) {
       setMessage(error.message);
     } else if (data?.success) {
-      await loadPending();
+      const item = items.find((x) => x.id === id);
+await loadPending();
+if (item?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: item.user_email, p_title: '❌ টাস্ক Reject হয়েছে', p_message: `তোমার টাস্ক "${item.task_title}" reject হয়েছে। আবার চেষ্টা করো।`, p_type: 'task_rejected' }); }
       setMessage('Reject kora hoise।');
     } else {
       setMessage(data?.message || 'Reject hoy nai।');
@@ -1142,7 +1146,9 @@ async function approveWork(id) {
   if (error) {
     setMessage(error.message);
   } else if (data?.success) {
-    await loadPendingWork();
+    const w = workItems.find((x) => x.id === id);
+await loadPendingWork();
+if (w?.worker_email) { await supabase.rpc('notify_user_by_email', { p_email: w.worker_email, p_title: '💰 পেমেন্ট পেয়েছো!', p_message: `তোমার ${w.platform} ${w.service} কাজ approve হয়েছে। ${w.worker_reward} কয়েন পেয়েছো।`, p_type: 'payout' }); }
     setMessage('কাজ approve হয়েছে! ✅');
   } else {
     setMessage(data?.message || 'Approve হয়নি।');
@@ -1156,7 +1162,9 @@ async function rejectWork(id) {
   if (error) {
     setMessage(error.message);
   } else if (data?.success) {
-    await loadPendingWork();
+    const w = workItems.find((x) => x.id === id);
+await loadPendingWork();
+if (w?.worker_email) { await supabase.rpc('notify_user_by_email', { p_email: w.worker_email, p_title: '❌ কাজ Reject হয়েছে', p_message: `তোমার ${w.platform} ${w.service} কাজ reject হয়েছে। আবার চেষ্টা করো।`, p_type: 'work_rejected' }); }
     setMessage('কাজ reject হয়েছে।');
   } else {
     setMessage(data?.message || 'Reject হয়নি।');
@@ -1188,7 +1196,9 @@ async function approveDeposit(id) {
   if (error) {
     setMessage(error.message);
   } else if (data?.success) {
-    await loadDeposits();
+    const dep = deposits.find((x) => x.id === id);
+await loadDeposits();
+if (dep?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: dep.user_email, p_title: '💰 Deposit Approve হয়েছে!', p_message: `তোমার ৳${dep.amount_taka} deposit approve হয়েছে। ${data.coins} কয়েন পেয়েছো।`, p_type: 'deposit_approved' }); }
     setMessage(`Deposit approve hoise! ${data.coins} কয়েন দেওয়া হয়েছে।`);
   } else {
     setMessage(data?.message || 'Approve hoy nai।');
@@ -1202,7 +1212,9 @@ async function rejectDeposit(id) {
   if (error) {
     setMessage(error.message);
   } else if (data?.success) {
-    await loadDeposits();
+    const dep = deposits.find((x) => x.id === id);
+await loadDeposits();
+if (dep?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: dep.user_email, p_title: '❌ Deposit Reject হয়েছে', p_message: `তোমার ৳${dep.amount_taka} deposit reject হয়েছে।`, p_type: 'deposit_rejected' }); }
     setMessage('Deposit reject kora hoise।');
   } else {
     setMessage(data?.message || 'Reject hoy nai।');
@@ -1235,7 +1247,9 @@ async function completeOrder(id) {
   if (error) {
     setMessage(error.message);
   } else if (data?.success) {
-    await loadOrders();
+    const o = orders.find((x) => x.id === id);
+await loadOrders();
+if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.user_email, p_title: '✅ অর্ডার Complete হয়েছে!', p_message: `তোমার ${o.platform} ${o.service} (${o.quantity}টি) অর্ডার complete হয়েছে।`, p_type: 'order_approved' }); }
     setMessage('অর্ডার complete হয়েছে! ✅');
   } else {
     setMessage(data?.message || 'Complete hoy nai।');
@@ -1249,7 +1263,9 @@ async function rejectOrder(id) {
   if (error) {
     setMessage(error.message);
   } else if (data?.success) {
-    await loadOrders();
+    const o = orders.find((x) => x.id === id);
+await loadOrders();
+if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.user_email, p_title: '❌ অর্ডার বাতিল হয়েছে', p_message: `তোমার ${o.platform} ${o.service} অর্ডার বাতিল হয়েছে। ${o.coins_spent} কয়েন ফেরত দেওয়া হয়েছে।`, p_type: 'order_rejected' }); }
     setMessage('অর্ডার বাতিল হয়েছে, কয়েন ফেরত দেওয়া হয়েছে।');
   } else {
     setMessage(data?.message || 'Reject hoy nai।');
