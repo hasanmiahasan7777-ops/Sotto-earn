@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-const W = 360, H = 520;
 const BOTNAMES = ['Pinky', 'Nadya', 'dimtry', 'kika', 'Alva'];
 const COLORS = ['#ff5da2', '#ffd23f', '#4ade80', '#38bdf8', '#f87171', '#c084fc'];
 
-function randOrb() {
-  return { x: 20 + Math.random() * (W - 40), y: 20 + Math.random() * (H - 40), c: COLORS[Math.floor(Math.random() * COLORS.length)], r: 5 + Math.random() * 3 };
+function randOrb(w, h) {
+  return { x: 20 + Math.random() * (w - 40), y: 20 + Math.random() * (h - 40), c: COLORS[Math.floor(Math.random() * COLORS.length)], r: 5 + Math.random() * 3 };
 }
 
 export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
@@ -16,11 +15,26 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   const [over, setOver] = useState(false);
   const [leaders, setLeaders] = useState([]);
   const [best, setBest] = useState(() => Number(localStorage.getItem('snake_best') || 0));
+  const [dims, setDims] = useState(() => (window.innerWidth > window.innerHeight ? { w: 560, h: 360 } : { w: 360, h: 520 }));
   const g = useRef(null);
 
+  useEffect(() => {
+    const onResize = () => {
+      const land = window.innerWidth > window.innerHeight;
+      setDims((d) => {
+        const want = land ? { w: 560, h: 360 } : { w: 360, h: 520 };
+        return (d.w === want.w && d.h === want.h) ? d : want;
+      });
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => { window.removeEventListener('resize', onResize); window.removeEventListener('orientationchange', onResize); };
+  }, []);
+
   function initState() {
+    const W = dims.w, H = dims.h;
     const S = { alive: true, angle: -Math.PI / 2, boost: false, len: 8, path: [], food: [], bots: [], score: 0, frame: 0 };
-    for (let i = 0; i < 24; i++) S.food.push(randOrb());
+    for (let i = 0; i < 24; i++) S.food.push(randOrb(W, H));
     for (let i = 0; i < 3; i++) {
       const bx = 40 + Math.random() * (W - 80), by = 40 + Math.random() * (H - 80);
       S.bots.push({ name: BOTNAMES[i], color: COLORS[i], angle: Math.random() * Math.PI * 2, len: 10, path: [{ x: bx, y: by }], score: 100 + Math.floor(Math.random() * 200), dead: 0 });
@@ -38,10 +52,13 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   }
 
   useEffect(() => {
+    if (dims.w <= dims.h) return;
+    const W = dims.w, H = dims.h;
     const cv = canvasRef.current;
     const ctx = cv.getContext('2d');
     const S = initState();
     g.current = S;
+    setScore(0); setOver(false); setLeaders([]);
     const hexes = [];
     for (let x = 0; x < W; x += 42) for (let y = 0; y < H; y += 36) hexes.push({ x: x + (y % 72 ? 21 : 0), y });
     let raf;
@@ -87,7 +104,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
         if (head.x < 10 || head.x > W - 10 || head.y < 10 || head.y > H - 10) { die(S); }
         if (S.boost && S.frame % 30 === 0 && S.score > 0) { S.score -= 1; setScore(S.score); }
         for (let i = S.food.length - 1; i >= 0; i--) {
-          if (dist(head, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb()); S.score += 10; S.len += 1; setScore(S.score); if (onScore) onScore(S.score); }
+          if (dist(head, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb(W, H)); S.score += 10; S.len += 1; setScore(S.score); if (onScore) onScore(S.score); }
         }
         for (let s = 12; s < Math.min(S.len, Math.floor(S.path.length / 6)); s++) {
           if (dist(head, S.path[Math.min(s * 6, S.path.length - 1)]) < 11) { die(S); break; }
@@ -101,7 +118,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
           const bh = moveSnake(b.path, b.angle, 1.3 * dt, b.len);
           if (bh.x < 10 || bh.x > W - 10 || bh.y < 10 || bh.y > H - 10) b.angle += Math.PI / 2;
           for (let i = S.food.length - 1; i >= 0; i--) {
-            if (dist(bh, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb()); b.score += 10; b.len += 1; }
+            if (dist(bh, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb(W, H)); b.score += 10; b.len += 1; }
           }
           for (let s = 0; s < Math.min(S.len, Math.floor(S.path.length / 6)); s++) {
             if (dist(bh, S.path[Math.min(s * 6, S.path.length - 1)]) < 12) {
@@ -139,7 +156,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
     };
     window.addEventListener('keydown', onKey);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
-  }, []);
+  }, [dims]);
 
   const joyMove = (e) => {
     const base = joyRef.current.getBoundingClientRect();
@@ -157,14 +174,22 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   return (
     <div className="snake-wrap">
       <div className="snake-top"><span>🏆 {score}</span><span>সেরা: {best}</span><button onClick={onExit}>✕</button></div>
+      {dims.w > dims.h ? (
       <div className="snake-board">
-        <canvas ref={canvasRef} width={360} height={520} />
+        <canvas ref={canvasRef} width={dims.w} height={dims.h} />
         <div className="snake-leaders">{leaders.map((l, i) => (<div key={l.n} className={l.n === playerName ? 'me' : ''}>{i + 1}. {l.n} <b>{l.s}</b></div>))}</div>
         <div className="snake-joy" ref={joyRef} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); joyMove(e); }} onPointerMove={(e) => { if (e.buttons) joyMove(e); }} onPointerUp={joyEnd}><div className="snake-knob" ref={knobRef} /></div>
         <button className="snake-boost" onPointerDown={() => { if (g.current) g.current.boost = true; }} onPointerUp={() => { if (g.current) g.current.boost = false; }} onPointerLeave={() => { if (g.current) g.current.boost = false; }}>⚡</button>
         {over && (<div className="snake-over"><h3>খেলা শেষ!</h3><p>স্কোর: <b>{score}</b></p><p>সেরা: <b>{best}</b></p><button onClick={restart}>🔄 আবার খেলুন</button><button onClick={onExit}>বের হোন</button></div>)}
         {!over && score === 0 && (<div className="snake-hint">🕹️ জয়স্টিক ঘুরিয়ে সাপ চালান, খাবার খান!</div>)}
       </div>
+      ) : (
+      <div className="snake-rotate">
+        <div className="snake-rotate-icon">📱</div>
+        <h3>মোবাইল ঘুরিয়ে খেলুন</h3>
+        <p>এই গেমটি ল্যান্ডস্কেপ মোডে খেলতে হয়</p>
+      </div>
+      )}
     </div>
   );
 }
