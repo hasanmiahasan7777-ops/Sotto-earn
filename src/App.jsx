@@ -43,7 +43,7 @@ const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
 const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
-useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
+useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -246,8 +246,7 @@ async function toggleNotifs() {
     setUnreadCount(0);
   }
   setShowNotifs(!showNotifs);
-}async function handleVideoAd() {async function loadMyWds() {
-  const { data } = await supabase.rpc('get_my_withdrawals');
+}async function loadMyWds() {async function handleVideoAd() { const { data } = await supabase.rpc('get_my_withdrawals');
   if (data?.success) setMyWds(data.withdrawals || []);
 }
 
