@@ -1296,7 +1296,7 @@ if (dep?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: dep
 }
 
 async function loadPendingWds() {
-  const { data, error } = await supabase.rpc('get_pending_withdrawals');
+  const { data, error } = await supabase.rpc('get_all_withdrawals');
   if (error) {
     setMessage(error.message);
     setPendingWds([]);
@@ -1575,8 +1575,13 @@ useEffect(() => {
         <p>📱 নম্বর: {w.number}</p>
         <p>💳 বর্তমান ব্যালেন্স: {w.balance_coins} কয়েন</p>
         <p>📅 {new Date(w.created_at).toLocaleString('bn-BD')}</p>
-        <button className="admin-approve" disabled={busyId === w.id} onClick={() => approveWithdrawal(w.id)}>✅ Approve (টাকা পাঠানো হয়েছে)</button>
-        <button className="admin-reject" disabled={busyId === w.id} onClick={() => rejectWithdrawal(w.id)}>❌ Reject + ফেরত</button>
+<p>📌 Status: {w.status === 'pending' ? '⏳ In Review' : w.status === 'approved' ? '✅ Paid' : '❌ Rejected'}</p>
+{w.status === 'pending' && (
+  <>
+    <button className="admin-approve" disabled={busyId === w.id} onClick={() => approveWithdrawal(w.id)}>✅ Approve (টাকা পাঠানো হয়েছে)</button>
+    <button className="admin-reject" disabled={busyId === w.id} onClick={() => rejectWithdrawal(w.id)}>❌ Reject + ফেরত</button>
+  </>
+)}
       </div>
     ))}
   </div>
