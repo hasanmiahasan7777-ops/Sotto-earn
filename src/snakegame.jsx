@@ -15,6 +15,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   const [over, setOver] = useState(false);
   const [leaders, setLeaders] = useState([]);
   const [best, setBest] = useState(() => Number(localStorage.getItem('snake_best') || 0));
+  const [started, setStarted] = useState(false);
   const [dims, setDims] = useState(() => (window.innerWidth > window.innerHeight ? { w: 560, h: 360 } : { w: 360, h: 520 }));
   const g = useRef(null);
 
@@ -33,7 +34,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
 
   function initState() {
     const W = dims.w, H = dims.h;
-    const S = { alive: true, angle: -Math.PI / 2, boost: false, len: 8, path: [], food: [], bots: [], score: 0, frame: 0 };
+    const S = { alive: true, angle: 0, boost: false, len: 8, path: [], food: [], bots: [], score: 0, frame: 0, started: false };
     for (let i = 0; i < 24; i++) S.food.push(randOrb(W, H));
     for (let i = 0; i < 3; i++) {
       const bx = 40 + Math.random() * (W - 80), by = 40 + Math.random() * (H - 80);
@@ -58,7 +59,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
     const ctx = cv.getContext('2d');
     const S = initState();
     g.current = S;
-    setScore(0); setOver(false); setLeaders([]);
+    setScore(0); setOver(false); setLeaders([]); setStarted(false);
     const hexes = [];
     for (let x = 0; x < W; x += 42) for (let y = 0; y < H; y += 36) hexes.push({ x: x + (y % 72 ? 21 : 0), y });
     let raf;
@@ -98,7 +99,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
       S.frame++;
       const dt = Math.min(((t - (S.last || t)) / 16.67) || 1, 3);
       S.last = t;
-      if (S.alive) {
+      if (S.alive && S.started) {
         const speed = (S.boost ? 2.6 : 1.4) * dt;
         const head = moveSnake(S.path, S.angle, speed, S.len);
         if (head.x < 10 || head.x > W - 10 || head.y < 10 || head.y > H - 10) { die(S); }
@@ -159,6 +160,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   }, [dims]);
 
   const joyMove = (e) => {
+    if (g.current && !g.current.started) { g.current.started = true; setStarted(true); }
     const base = joyRef.current.getBoundingClientRect();
     const cx = base.left + base.width / 2, cy = base.top + base.height / 2;
     let dx = e.clientX - cx, dy = e.clientY - cy;
@@ -169,7 +171,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   };
   const joyEnd = () => { if (knobRef.current) knobRef.current.style.transform = 'translate(0,0)'; };
 
-  const restart = () => { Object.assign(g.current, initState()); setScore(0); setLeaders([]); setOver(false); };
+  const restart = () => { Object.assign(g.current, initState()); setScore(0); setLeaders([]); setOver(false); setStarted(false); };
 
   return (
     <div className="snake-wrap">
@@ -182,6 +184,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
         <button className="snake-boost" onPointerDown={() => { if (g.current) g.current.boost = true; }} onPointerUp={() => { if (g.current) g.current.boost = false; }} onPointerLeave={() => { if (g.current) g.current.boost = false; }}>⚡</button>
         {over && (<div className="snake-over"><h3>খেলা শেষ!</h3><p>স্কোর: <b>{score}</b></p><p>সেরা: <b>{best}</b></p><button onClick={restart}>🔄 আবার খেলুন</button><button onClick={onExit}>বের হোন</button></div>)}
         {!over && score === 0 && (<div className="snake-hint">🕹️ জয়স্টিক ঘুরিয়ে সাপ চালান, খাবার খান!</div>)}
+        {!over && !started && (<div className="snake-start"><button onClick={() => { if (g.current) g.current.started = true; setStarted(true); }}>▶️ শুরু করুন</button><p>জয়স্টিক ঘুরিয়েও শুরু করতে পারেন</p></div>)}
       </div>
       ) : (
       <div className="snake-rotate">
