@@ -32,7 +32,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   function die(S) {
     S.alive = false;
     setOver(true);
-    const b = Math.max(best, S.score);
+    const b = Math.max(Number(localStorage.getItem('snake_best') || 0), S.score);
     setBest(b);
     localStorage.setItem('snake_best', String(b));
   }
@@ -62,6 +62,8 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
         grad.addColorStop(0, '#fff7cc');
         grad.addColorStop(0.35, color);
         grad.addColorStop(1, '#b45309');
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath(); ctx.arc(p.x + 2, p.y + 4, r, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
       }
@@ -78,7 +80,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
     const step = () => {
       S.frame++;
       if (S.alive) {
-        const speed = S.boost ? 4.4 : 2.5;
+        const speed = S.boost ? 3.0 : 1.7;
         const head = moveSnake(S.path, S.angle, speed, S.len);
         if (head.x < 10 || head.x > W - 10 || head.y < 10 || head.y > H - 10) { die(S); }
         if (S.boost && S.frame % 30 === 0 && S.score > 0) { S.score -= 1; setScore(S.score); }
@@ -94,7 +96,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
           let near = null, nd = 130;
           S.food.forEach((f) => { const d = dist(b.path[0], f); if (d < nd) { nd = d; near = f; } });
           if (near) b.angle = Math.atan2(near.y - b.path[0].y, near.x - b.path[0].x);
-          const bh = moveSnake(b.path, b.angle, 2.1, b.len);
+          const bh = moveSnake(b.path, b.angle, 1.5, b.len);
           if (bh.x < 10 || bh.x > W - 10 || bh.y < 10 || bh.y > H - 10) b.angle += Math.PI / 2;
           for (let i = S.food.length - 1; i >= 0; i--) {
             if (dist(bh, S.food[i]) < 16) { S.food.splice(i, 1); S.food.push(randOrb()); b.score += 10; b.len += 1; }
@@ -121,7 +123,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
       hexes.forEach((hx) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k; const px = hx.x + Math.cos(a) * 20, py = hx.y + Math.sin(a) * 20; k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.closePath(); ctx.stroke(); });
-      S.food.forEach((f) => { ctx.shadowColor = f.c; ctx.shadowBlur = 10; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); });
+      S.food.forEach((f) => { ctx.shadowColor = f.c; ctx.shadowBlur = 16; ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); });
       ctx.shadowBlur = 0;
       S.bots.forEach((b) => { if (b.dead === 0) drawSnake(b.path, b.len, b.color, b.name); });
       if (S.alive || S.path.length) drawSnake(S.path, S.len, '#f59e0b', playerName);
@@ -148,7 +150,7 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   };
   const joyEnd = () => { if (knobRef.current) knobRef.current.style.transform = 'translate(0,0)'; };
 
-  const restart = () => { const S = initState(); g.current = S; setScore(0); setOver(false); };
+  const restart = () => { Object.assign(g.current, initState()); setScore(0); setLeaders([]); setOver(false); };
 
   return (
     <div className="snake-wrap">
@@ -163,4 +165,4 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
       </div>
     </div>
   );
-        }
+}
