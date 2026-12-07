@@ -2244,3 +2244,7 @@ body, .earn-app {
 .snake-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 5; }
 .snake-start button { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; border: none; padding: 14px 28px; font-size: 20px; font-weight: 800; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
 .snake-start p { color: #fff; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.5); margin: 10px 0 0; }
+/* Snake start button */
+.snake-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 5; }
+.snake-start button { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; border: none; padding: 14px 28px; font-size: 20px; font-weight: 800; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+.snake-start p { color: #fff; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.5); margin: 10px 0 0; }
