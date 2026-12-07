@@ -1245,7 +1245,7 @@ if (w?.worker_email) { await supabase.rpc('notify_user_by_email', { p_email: w.w
   setBusyId(null);
 }
 const [deposits, setDeposits] = useState([]);
-const [depLoading, setDepLoading] = useState(true);
+const [depLoading, setDepLoading] = useState(true);const [pendingWds, setPendingWds] = useState([]);
 
 async function loadDeposits() {
   setDepLoading(true);
@@ -1295,7 +1295,51 @@ if (dep?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: dep
   setBusyId(null);
 }
 
-const [orders, setOrders] = useState([]);
+async function loadPendingWds() {
+  const { data, error } = await supabase.rpc('get_pending_withdrawals');
+  if (error) {
+    setMessage(error.message);
+    setPendingWds([]);
+  } else {
+    setPendingWds(data?.withdrawals || []);
+  }
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadPendingWds();
+}, [userRole]);
+
+async function approveWithdrawal(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('admin_approve_withdrawal', { p_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const wd = pendingWds.find((x) => x.id === id);
+    await loadPendingWds();
+    if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '💸 Withdrawal Approve হয়েছে!', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।`, p_type: 'withdrawal_approved' }); }
+    setMessage('Withdrawal approve hoise!');
+  } else {
+    setMessage(data?.message || 'Approve hoy nai।');
+  }
+  setBusyId(null);
+}
+
+async function rejectWithdrawal(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('admin_reject_withdrawal', { p_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const wd = pendingWds.find((x) => x.id === id);
+    await loadPendingWds();
+    if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '❌ Withdrawal Reject হয়েছে', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal reject হয়েছে। ${wd.coins_spent} কয়েন ফেরত দেওয়া হয়েছে।`, p_type: 'withdrawal_rejected' }); }
+    setMessage('Withdrawal reject kora hoise, coin ferot dewa hoise।');
+  } else {
+    setMessage(data?.message || 'Reject hoy nai।');
+  }
+  setBusyId(null);
+} [orders, setOrders] = useState([]);
 const [ordLoading, setOrdLoading] = useState(true);
 
 async function loadOrders() {
