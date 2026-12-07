@@ -545,7 +545,7 @@ async function handleVideoAd() {
 </>)}{page === 'Deposit' && (
   <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services', 'Profile'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
