@@ -2280,3 +2280,4 @@ body, .earn-app {
 .wd-item strong { color: #4c1d95; }
 .wd-item p { margin: 4px 0; color: #374151; }
 .wd-item small { color: #6b7280; }
+.wd-balance p { font-size: 18px; font-weight: 700; margin: 4px 0; color: #fde047; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
