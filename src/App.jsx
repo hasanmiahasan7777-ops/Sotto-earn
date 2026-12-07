@@ -1339,7 +1339,8 @@ async function rejectWithdrawal(id) {
     setMessage(data?.message || 'Reject hoy nai।');
   }
   setBusyId(null);
-} [orders, setOrders] = useState([]);
+}
+const [orders, setOrders] = useState([]);
 const [ordLoading, setOrdLoading] = useState(true);
 
 async function loadOrders() {
