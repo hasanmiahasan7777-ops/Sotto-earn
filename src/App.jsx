@@ -1560,7 +1560,27 @@ useEffect(() => {
     </div>
   ))
 )}
-     <h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
+     <h2 style={{ marginTop: '24px' }}>💸 Withdrawal Requests</h2>
+{pendingWds.length === 0 ? (
+  <p className="admin-empty">কোনো withdrawal request নাই। 🎉</p>
+) : (
+  <div className="admin-list">
+    {pendingWds.map((w) => (
+      <div key={w.id} className="admin-item">
+        <p>👤 {w.user_name || 'নাম নাই'}</p>
+        <p>📧 {w.user_email}</p>
+        <p>💰 উত্তোলন: ৳{w.amount_taka} ({w.method})</p>
+        <p>🪙 কাটা কয়েন: {w.coins_spent} (ফি {w.fee_coins})</p>
+        <p>📱 নম্বর: {w.number}</p>
+        <p>💳 বর্তমান ব্যালেন্স: {w.balance_coins} কয়েন</p>
+        <p>📅 {new Date(w.created_at).toLocaleString('bn-BD')}</p>
+        <button disabled={busyId === w.id} onClick={() => approveWithdrawal(w.id)}>✅ Approve (টাকা পাঠানো হয়েছে)</button>
+        <button disabled={busyId === w.id} onClick={() => rejectWithdrawal(w.id)}>❌ Reject + ফেরত</button>
+      </div>
+    ))}
+  </div>
+)}
+<h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
 {ordLoading ? (
   <p>লোড হচ্ছে...</p>
 ) : orders.length === 0 ? (
