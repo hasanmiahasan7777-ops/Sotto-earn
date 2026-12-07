@@ -298,8 +298,7 @@ async function toggleNotifs() {
           <div className="brand">🪙 SottoEarn</div>
           <small>আবার স্বাগতম!</small>
         </div>
-
-        <button className="notif-bell" onClick={toggleNotifs}>🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button><button className="profile-btn" onClick={() => setPage('Profile')}>
+<button className="notif-bell" onClick={toggleNotifs}>🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
 <button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
       </header>
