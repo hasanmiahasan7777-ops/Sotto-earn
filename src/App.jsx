@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';
 
 async function getDeviceFingerprintHash() {
@@ -30,8 +30,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);
-  const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
@@ -44,7 +43,7 @@ const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
 const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
-useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);useEffect(() => { if (session) loadProfile(); }, [session]);async function loadProfile() {
+useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);useEffect(() => { if (session) loadProfile(); }, [session]);useEffect(() => { if (page !== 'Games' || activeGame !== 'snake') return; const beat = async () => { const { data, error } = await supabase.rpc('game_heartbeat', { p_game: 'snake', p_score: snakeScoreRef.current }); if (!error && data && data.credited === 1) refreshWallet(); }; beat(); const iv = setInterval(beat, 30000); return () => clearInterval(iv); }, [page, activeGame]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
