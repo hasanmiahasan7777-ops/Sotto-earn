@@ -44,7 +44,7 @@ const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
 const [profileSaving, setProfileSaving] = useState(false);
-useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);async function loadProfile() {
+useEffect(() => { if (page === 'Profile') loadProfile(); }, [page]);useEffect(() => { if (session) loadProfile(); }, [session]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -286,7 +286,7 @@ async function handleVideoAd() {
         </div>
 
         <button className="profile-btn" onClick={() => setPage('Profile')}>
-          👤
+{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
       </header>
 
