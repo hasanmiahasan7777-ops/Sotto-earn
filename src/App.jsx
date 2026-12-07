@@ -1575,8 +1575,8 @@ useEffect(() => {
         <p>📱 নম্বর: {w.number}</p>
         <p>💳 বর্তমান ব্যালেন্স: {w.balance_coins} কয়েন</p>
         <p>📅 {new Date(w.created_at).toLocaleString('bn-BD')}</p>
-        <button disabled={busyId === w.id} onClick={() => approveWithdrawal(w.id)}>✅ Approve (টাকা পাঠানো হয়েছে)</button>
-        <button disabled={busyId === w.id} onClick={() => rejectWithdrawal(w.id)}>❌ Reject + ফেরত</button>
+        <button className="admin-approve" disabled={busyId === w.id} onClick={() => approveWithdrawal(w.id)}>✅ Approve (টাকা পাঠানো হয়েছে)</button>
+        <button className="admin-reject" disabled={busyId === w.id} onClick={() => rejectWithdrawal(w.id)}>❌ Reject + ফেরত</button>
       </div>
     ))}
   </div>
