@@ -635,7 +635,15 @@ async function submitWithdraw() {
       <div key={w.id} className="wd-item">
         <strong>৳{w.amount_taka} — {w.method}</strong>
         <p>📱 {w.number}</p>
-        <p>🪙 {w.coins_spent} কয়েন • 📌 {w.status === 'pending' ? 'In Review' : w.status === 'approved' ? 'Paid' : 'Rejected'}</p>
+        {w.status === 'rejected' ? (<p>❌ Rejected</p>) : (
+  <div className="wd-steps">
+    <div className="wd-step-wrap"><div className="wd-step-dot done">✓</div><span>রিভিউ</span></div>
+    <div className={w.status === 'approved' ? 'wd-step-line done' : 'wd-step-line'} />
+    <div className="wd-step-wrap"><div className={w.status === 'approved' ? 'wd-step-dot done' : 'wd-step-dot'}>{w.status === 'approved' ? '✓' : '2'}</div><span>চলছে</span></div>
+    <div className={w.status === 'approved' ? 'wd-step-line done' : 'wd-step-line'} />
+    <div className="wd-step-wrap"><div className={w.status === 'approved' ? 'wd-step-dot done' : 'wd-step-dot'}>{w.status === 'approved' ? '✓' : '3'}</div><span>পেইড</span></div>
+  </div>
+)}
         <small>{new Date(w.created_at).toLocaleString('bn-BD')}</small>
       </div>
     ))}
