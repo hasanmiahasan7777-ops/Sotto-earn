@@ -1253,7 +1253,7 @@ if (w?.worker_email) { await supabase.rpc('notify_user_by_email', { p_email: w.w
   setBusyId(null);
 }
 const [deposits, setDeposits] = useState([]);
-const [depLoading, setDepLoading] = useState(true);const [pendingWds, setPendingWds] = useState([]);
+const [depLoading, setDepLoading] = useState(true);const [pendingWds, setPendingWds] = useState([]);const [wdResult, setWdResult] = useState('');
 
 async function loadDeposits() {
   setDepLoading(true);
@@ -1319,34 +1319,55 @@ useEffect(() => {
 
 async function approveWithdrawal(id) {
   setBusyId(id);
-  const { data, error } = await supabase.rpc('admin_approve_withdrawal', { p_id: id });
-  if (error) {
-    setMessage(error.message);
-  } else if (data?.success) {
+  setWdResult('⏳ Approve hocche…');
+  try {
+    const { data, error } = await supabase.rpc('admin_approve_withdrawal', { p_id: id });
+    if (error) throw new Error(error.message);
+    if (!data?.success) throw new Error(data?.message || 'Approve hoy nai।');
     const wd = pendingWds.find((x) => x.id === id);
-    await loadPendingWds();
-    if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '💸 Withdrawal Approve হয়েছে!', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।`, p_type: 'withdrawal_approved' }); }
+    try { await loadPendingWds(); } catch (e) {}
+    try {
+      if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '💸 Withdrawal Approve হয়েছে!', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।`, p_type: 'withdrawal_approved' }); }
+    } catch (e) {}
+    setWdResult('✅ Withdrawal approve hoise!');
     setMessage('Withdrawal approve hoise!');
-  } else {
-    setMessage(data?.message || 'Approve hoy nai।');
+  } catch (e) {
+    setWdResult('❌ ' + (e?.message || 'Approve hoy nai।'));
+    setMessage(e?.message || 'Approve hoy nai।');
+  } finally {
+    setBusyId(null);
   }
-  setBusyId(null);
 }
 
 async function rejectWithdrawal(id) {
   setBusyId(id);
-  const { data, error } = await supabase.rpc('admin_reject_withdrawal', { p_id: id });
-  if (error) {
-    setMessage(error.message);
-  } else if (data?.success) {
+  setWdResult('⏳ Reject hocche…');
+  try {
+    const { data, error } = await supabase.rpc('admin_reject_withdrawal', { p_id: id });
+    if (error) throw new Error(error.message);
+    if (!data?.success) throw new Error(data?.message || 'Reject hoy nai।');
     const wd = pendingWds.find((x) => x.id === id);
-    await loadPendingWds();
-    if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '❌ Withdrawal Reject হয়েছে', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal reject হয়েছে। ${wd.coins_spent} কয়েন ফেরত দেওয়া হয়েছে।`, p_type: 'withdrawal_rejected' }); }
+    try {
+      await loadPendingWds();
+    } catch (e) {}
+    try {
+      if (wd?.user_email) {
+        await supabase.rpc('notify_user_by_email', {
+          p_email: wd.user_email,
+          p_title: '❌ Withdrawal Reject হয়েছে',
+          p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal reject হয়েছে। ${wd.coins_spent} কয়েন ফেরত দেওয়া হয়েছে।`,
+          p_type: 'withdrawal_rejected'
+        });
+      }
+    } catch (e) {}
+    setWdResult('✅ Withdrawal reject kora hoise, coin ferot dewa hoise।');
     setMessage('Withdrawal reject kora hoise, coin ferot dewa hoise।');
-  } else {
-    setMessage(data?.message || 'Reject hoy nai।');
+  } catch (e) {
+    setWdResult('❌ ' + (e?.message || 'Reject hoy nai।'));
+    setMessage(e?.message || 'Reject hoy nai।');
+  } finally {
+    setBusyId(null);
   }
-  setBusyId(null);
 }
 const [orders, setOrders] = useState([]);
 const [ordLoading, setOrdLoading] = useState(true);
@@ -1568,8 +1589,8 @@ useEffect(() => {
       <button disabled={busyId === w.id} onClick={() => rejectWork(w.id)}>❌ Reject</button>
     </div>
   ))
-)}
-     <h2 style={{ marginTop: '24px' }}>💸 Withdrawal Requests</h2>
+)}<h2 style={{ marginTop: '24px' }}>💸 Withdrawal Requests</h2>
+     {wdResult && <p style={{ margin: '8px 0', fontWeight: 700}}>{wdResult}</p>}
 {pendingWds.length === 0 ? (
   <p className="admin-empty">কোনো withdrawal request নাই। 🎉</p>
 ) : (
