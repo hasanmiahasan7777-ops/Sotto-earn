@@ -46,7 +46,13 @@ const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
 const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
-useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);async function loadProfile() {
+useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
+useEffect(() => {
+  if (!session) return;
+  supabase.rpc('touch_last_seen');
+  const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 120000);
+  return () => clearInterval(hb);
+}, [session]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -1510,6 +1516,33 @@ async function loadStats() {
 useEffect(() => {
   if (userRole === 'admin') loadStats();
 }, [userRole]);
+const [adminUsers, setAdminUsers] = useState([]);
+const [usersLoading, setUsersLoading] = useState(false);
+const [userSearch, setUserSearch] = useState('');
+
+async function loadAdminUsers() {
+  setUsersLoading(true);
+  const { data, error } = await supabase.rpc('get_admin_users');
+  if (error) {
+    setMessage(error.message);
+    setAdminUsers([]);
+  } else if (data?.success) {
+    setAdminUsers(data.users || []);
+  } else {
+    setMessage(data?.reason || 'লোড হয় নাই');
+    setAdminUsers([]);
+  }
+  setUsersLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadAdminUsers();
+}, [userRole]);
+
+const filteredUsers = adminUsers.filter((u) =>
+  (u.name || '').toLowerCase().includes(userSearch.toLowerCase()) ||
+  (u.email || '').toLowerCase().includes(userSearch.toLowerCase())
+);
   return (
     <div className="admin-panel">
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
@@ -1725,7 +1758,33 @@ useEffect(() => {
       </div>
     ))}
   </div>
-)}</>)} </div>
+)}
+<h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
+<input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
+<button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
+{usersLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : filteredUsers.length === 0 ? (
+  <p className="admin-empty">কোনো ইউজার পাওয়া যায়নি।</p>
+) : (
+  <div className="admin-list">
+    {filteredUsers.map((u) => {
+      const lastSeen = u.last_seen_at ? new Date(u.last_seen_at) : null;
+      const isActive = lastSeen && (Date.now() - lastSeen.getTime()) < 5 * 60 * 1000;
+      const days = Math.floor((Date.now() - new Date(u.joined_at).getTime()) / (1000 * 60 * 60 * 24));
+      return (
+        <div key={u.id} className="admin-item">
+          <p>👤 {u.name || 'নাম নাই'}</p>
+          <p>📧 {u.email}</p>
+          <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
+          <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
+          <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
+        </div>
+      );
+    })}
+  </div>
+)}
+</>)} </div>
   );
 }
 const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
