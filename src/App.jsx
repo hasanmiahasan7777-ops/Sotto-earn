@@ -491,20 +491,23 @@ async function submitWithdraw() {
 </button>
 </div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
-    <h3>✈️ Telegram Join</h3>
-    <p>Telegram channel join koro, screenshot dao — Admin approve korle 1 coin pabe।</p>
-    <strong>+১ কয়েন</strong>
-  </div>
-  <div><div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
-    <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
-      ✈️ Join Telegram
-    </button>
-    <input type="file" accept="image/*" onChange={(e) => setTgFile(e.target.files?.[0] || null)} />
-    <button onClick={submitTelegramJoin} disabled={tgLoading || tgDone}>
-      {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 Proof জমা দাও'}
-    </button>
-    {tgMsg && <p>{tgMsg}</p>}
-  </div>
+  <h3>✈️ টেলিগ্রাম জয়েন</h3>
+  <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
+  <strong>+১ কয়েন</strong>
+</div>
+<div><div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+  <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
+    ✈️ টেলিগ্রাম জয়েন করো
+  </button>
+  <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
+    {tgFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
+    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => setTgFile(e.target.files?.[0] || null)} />
+  </label>
+  <button onClick={submitTelegramJoin} disabled={tgLoading || tgDone}>
+    {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
+  </button>
+  {tgMsg && <p>{tgMsg}</p>}
+</div>
 </div>
 
     <div className="task-item">
