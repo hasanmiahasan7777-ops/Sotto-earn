@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { supabase } from './supabase.js';
 
 const BOTNAMES = ['Pinky', 'Nadya', 'dimtry', 'kika', 'Alva'];
 const COLORS = ['#ff5da2', '#ffd23f', '#4ade80', '#38bdf8', '#f87171', '#c084fc'];
@@ -205,6 +206,21 @@ const bh = moveSnake(b.path, b.angle, bSpeed * dt, b.len);
     window.addEventListener('keydown', onKey);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
   }, [dims]);
+
+  // Coin heartbeat: 1 min = 1 coin (server RPC game_heartbeat)
+  useEffect(() => {
+    if (!started || over) return;
+    const id = setInterval(async () => {
+      const S = g.current;
+      if (!S || !S.started) return;
+      try {
+        await supabase.rpc('game_heartbeat', { p_game: 'snake', p_score: Math.floor(S.score) });
+      } catch (e) {
+        console.error(e);
+      }
+    }, 30000);
+    return () => clearInterval(id);
+  }, [started, over]);
 
   const joySteer = (x, y) => {
   if (!g.current) return;
