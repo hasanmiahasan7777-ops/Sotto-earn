@@ -30,7 +30,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
@@ -351,13 +351,25 @@ async function submitWithdraw() {
   <div className="notif-drop">
     <h3>🔔 নোটিফিকেশন</h3>
     {notifs.length === 0 ? <p>কোনো নোটিফিকেশন নাই।</p> : notifs.map((n) => (
-      <div key={n.id} className="notif-item">
-        <strong>{n.title}</strong>
-        <p>{n.message}</p>
-        <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
-      </div>
-    ))}
-  </div>
+      <div key={n.id} className="notif-item" onClick={() => setOpenNotif(n)}>
+  <strong>{n.title}</strong>
+  <p>{n.message}</p>
+  <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
+</div>
+))}
+</div>
+)}
+{openNotif && (
+<div className="notif-modal-overlay" onClick={() => setOpenNotif(null)}>
+<div className="notif-modal" onClick={e => e.stopPropagation()}>
+<button className="notif-modal-x" onClick={() => setOpenNotif(null)}>✕</button>
+<span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+<h3>{openNotif.title}</h3>
+<p>{openNotif.message}</p>
+<small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
+<button className="notif-modal-ok" onClick={() => setOpenNotif(null)}>ঠিক আছে</button>
+</div>
+</div>
 )}
       {menuOpen && (
         <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
