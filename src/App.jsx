@@ -495,7 +495,7 @@ async function submitWithdraw() {
     <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
     <strong>+১ কয়েন</strong>
   </div>
-  <div><div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+<div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
     <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
       ✈️ টেলিগ্রাম জয়েন করো
     </button>
