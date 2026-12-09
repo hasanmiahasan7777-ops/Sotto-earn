@@ -34,7 +34,10 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
-const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);
+const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);const [tgFile, setTgFile] = useState(null);
+const [tgMsg, setTgMsg] = useState('');
+const [tgLoading, setTgLoading] = useState(false);
+const [tgDone, setTgDone] = useState(false);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
 const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');
@@ -292,7 +295,25 @@ async function submitWithdraw() {
       setVideoAd({ status: 'waiting', secs: s });
     }
   }, 1000);
-}
+}async function submitTelegramJoin() {
+  if (!tgFile) { setTgMsg('Screenshot dao'); return; }
+  setTgLoading(true);
+  setTgMsg('স্ক্রিনশট আপলোড হচ্ছে...');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { setTgMsg('লগইন করো'); setTgLoading(false); return; }
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').in('status', ['pending', 'approved']);
+  if (existing && existing.length > 0) { setTgMsg('তুমি already জমা দিয়েছো ✅'); setTgLoading(false); return; }
+  const path = `${user.id}/${Date.now()}_${tgFile.name}`;
+  const { error: upErr } = await supabase.storage.from('proofs').upload(path, tgFile);
+  if (upErr) { setTgMsg(upErr.message); setTgLoading(false); return; }
+  const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
+  const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: '930d9c52-60a6-4597-9c94-d3ee4c6dbd19', proof: proofUrl, status: 'pending' });
+  setTgLoading(false);
+  if (error) { setTgMsg(error.message); return; }
+  setTgMsg('জমা হয়েছে! ✅ Admin approve korle 1 coin pabe।');
+  setTgFile(null);
+  setTgDone(true);
+  }
   async function logout() {
     await supabase.auth.signOut();
     setPage('Home');
@@ -468,7 +489,23 @@ async function submitWithdraw() {
       <button onClick={handleVideoAd} disabled={videoAd.status !== 'idle'}>
   {videoAd.status === 'idle' ? '▶ ভিডিও দেখুন' : videoAd.status === 'waiting' ? `⏳ ${videoAd.secs} সেকেন্ড...` : videoAd.status === 'claiming' ? '⏳...' : '✅ ১ কয়েন পেলে!'}
 </button>
-    </div>
+    </div><div className="task-item">
+  <div>
+    <h3>✈️ Telegram Join</h3>
+    <p>Telegram channel join koro, screenshot dao — Admin approve korle 1 coin pabe।</p>
+    <strong>+১ কয়েন</strong>
+  </div>
+  <div>
+    <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
+      ✈️ Join Telegram
+    </button>
+    <input type="file" accept="image/*" onChange={(e) => setTgFile(e.target.files?.[0] || null)} />
+    <button onClick={submitTelegramJoin} disabled={tgLoading || tgDone}>
+      {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 Proof জমা দাও'}
+    </button>
+    {tgMsg && <p>{tgMsg}</p>}
+  </div>
+</div>
 
     <div className="task-item">
       <div>
@@ -1488,7 +1525,7 @@ useEffect(() => {
               <strong>{item.task_title}</strong>
               <p>👤 {item.user_email}</p>
               <p>🪙 {item.reward_coins} কয়েন</p>
-              <p>📝 Proof: {item.proof}</p>
+              <p>📝 Proof: {item.proof}</p>{item.proof && item.proof.startsWith('http') && <a href={item.proof} target="_blank" rel="noreferrer"><img src={item.proof} alt="প্রমাণ" style={{ maxWidth: '100%', borderRadius: '8px', marginTop: '6px' }} /></a>}
               <p>🕒 {new Date(item.submitted_at).toLocaleString('bn-BD')}</p>
               <div className="admin-actions">
                 <button
