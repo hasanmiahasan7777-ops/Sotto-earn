@@ -296,13 +296,13 @@ async function submitWithdraw() {
     }
   }, 1000);
 }async function submitTelegramJoin() {
-  if (!tgFile) { setTgMsg('Screenshot dao'); return; }
+  if (!tgFile) { setTgMsg('স্ক্রিনশট দাও'); return; }
   setTgLoading(true);
   setTgMsg('স্ক্রিনশট আপলোড হচ্ছে...');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { setTgMsg('লগইন করো'); setTgLoading(false); return; }
   const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').in('status', ['pending', 'approved']);
-  if (existing && existing.length > 0) { setTgMsg('তুমি already জমা দিয়েছো ✅'); setTgLoading(false); return; }
+  if (existing && existing.length > 0) { setTgMsg('তুমি আগেই জমা দিয়েছো ✅'); setTgLoading(false); return; }
   const path = `${user.id}/${Date.now()}_${tgFile.name}`;
   const { error: upErr } = await supabase.storage.from('proofs').upload(path, tgFile);
   if (upErr) { setTgMsg(upErr.message); setTgLoading(false); return; }
@@ -310,7 +310,7 @@ async function submitWithdraw() {
   const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: '930d9c52-60a6-4597-9c94-d3ee4c6dbd19', proof: proofUrl, status: 'pending' });
   setTgLoading(false);
   if (error) { setTgMsg(error.message); return; }
-  setTgMsg('জমা হয়েছে! ✅ Admin approve korle 1 coin pabe।');
+  setTgMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।');
   setTgFile(null);
   setTgDone(true);
   }
@@ -491,23 +491,23 @@ async function submitWithdraw() {
 </button>
 </div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
-  <h3>✈️ টেলিগ্রাম জয়েন</h3>
-  <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
-  <strong>+১ কয়েন</strong>
-</div>
-<div><div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
-  <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
-    ✈️ টেলিগ্রাম জয়েন করো
-  </button>
-  <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
-    {tgFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
-    <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => setTgFile(e.target.files?.[0] || null)} />
-  </label>
-  <button onClick={submitTelegramJoin} disabled={tgLoading || tgDone}>
-    {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
-  </button>
-  {tgMsg && <p>{tgMsg}</p>}
-</div>
+    <h3>✈️ টেলিগ্রাম জয়েন</h3>
+    <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
+    <strong>+১ কয়েন</strong>
+  </div>
+  <div><div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+    <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
+      ✈️ টেলিগ্রাম জয়েন করো
+    </button>
+    <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
+      {tgFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
+      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => setTgFile(e.target.files?.[0] || null)} />
+    </label>
+    <button onClick={submitTelegramJoin} disabled={tgLoading || tgDone}>
+      {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
+    </button>
+    {tgMsg && <p>{tgMsg}</p>}
+  </div>
 </div>
 
     <div className="task-item">
