@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';
+import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';import EndlessRunner from './EndlessRunner.jsx';
 
 async function getDeviceFingerprintHash() {
   let deviceId = localStorage.getItem('sotto_device_id');
