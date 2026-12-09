@@ -351,25 +351,13 @@ async function submitWithdraw() {
   <div className="notif-drop">
     <h3>🔔 নোটিফিকেশন</h3>
     {notifs.length === 0 ? <p>কোনো নোটিফিকেশন নাই।</p> : notifs.map((n) => (
-      <div key={n.id} className="notif-item" onClick={() => setOpenNotif(n)}>
-  <strong>{n.title}</strong>
-  <p>{n.message}</p>
-  <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
-</div>
-))}
-</div>
-)}
-{openNotif && (
-<div className="notif-modal-overlay" onClick={() => setOpenNotif(null)}>
-<div className="notif-modal" onClick={e => e.stopPropagation()}>
-<button className="notif-modal-x" onClick={() => setOpenNotif(null)}>✕</button>
-<span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
-<h3>{openNotif.title}</h3>
-<p>{openNotif.message}</p>
-<small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
-<button className="notif-modal-ok" onClick={() => setOpenNotif(null)}>ঠিক আছে</button>
-</div>
-</div>
+      <div key={n.id} className="notif-item" onClick={() => { setOpenNotif(n); setShowNotifs(false); setPage('NotifDetail'); }}>
+        <strong>{n.title}</strong>
+        <p>{n.message}</p>
+        <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
+      </div>
+    ))}
+  </div>
 )}
       {menuOpen && (
         <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
@@ -470,8 +458,8 @@ async function submitWithdraw() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (currentItem?.icon || '👤')}</div>
-            <h2>{currentItem?.title || page}</h2>
+            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (currentItem?.icon || '👤'))}</div>
+            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (currentItem?.title || page)}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
               {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
@@ -483,6 +471,7 @@ async function submitWithdraw() {
              {page === 'Wallet' && 'ব্যালেন্স দেখো, টাকা জমা করো বা উত্তোলন করো।'}
 {page === 'Deposit' && 'বিকাশ / নগদ Transaction ID দিয়ে টাকা জমা করো।'} {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
               {page === 'Profile' && session.user.email}
+              {page === 'NotifDetail' && 'নোটিফিকেশনের পুরো বিবরণ।'}
             </p>
 
             {page === 'Tasks' && (
@@ -737,6 +726,14 @@ async function submitWithdraw() {
 )}
   </div>
 )}
+            {page === 'NotifDetail' && openNotif && (
+              <div className="notif-item" style={{marginTop: '12px'}}>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
+                <p>{openNotif.message}</p>
+                <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
+              </div>
+            )}
             {page === 'Profile' && (
               <button className="logout-btn" onClick={logout}>
                 লগআউট
