@@ -1595,7 +1595,33 @@ const filteredUsers = adminUsers.filter((u) =>
             </div>
           ))}
         </div>
-      )}{userRole === 'admin' && (<><h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
+      )}{userRole === 'admin' && (<>
+<h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
+<input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
+<button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
+{usersLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : filteredUsers.length === 0 ? (
+  <p className="admin-empty">কোনো ইউজার পাওয়া যায়নি।</p>
+) : (
+  <div className="admin-list">
+    {filteredUsers.map((u) => {
+      const lastSeen = u.last_seen_at ? new Date(u.last_seen_at) : null;
+      const isActive = lastSeen && (Date.now() - lastSeen.getTime()) < 5 * 60 * 1000;
+      const days = Math.floor((Date.now() - new Date(u.joined_at).getTime()) / (1000 * 60 * 60 * 24));
+      return (
+        <div key={u.id} className="admin-item">
+          <p>👤 {u.name || 'নাম নাই'}</p>
+          <p>📧 {u.email}</p>
+          <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
+          <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
+          <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
+        </div>
+      );
+    })}
+  </div>
+)}
+<h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
 {stats ? (
   <>
     <div className="admin-stats">
@@ -1758,33 +1784,7 @@ const filteredUsers = adminUsers.filter((u) =>
       </div>
     ))}
   </div>
-)}
-<h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
-<input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
-<button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
-{usersLoading ? (
-  <p>লোড হচ্ছে...</p>
-) : filteredUsers.length === 0 ? (
-  <p className="admin-empty">কোনো ইউজার পাওয়া যায়নি।</p>
-) : (
-  <div className="admin-list">
-    {filteredUsers.map((u) => {
-      const lastSeen = u.last_seen_at ? new Date(u.last_seen_at) : null;
-      const isActive = lastSeen && (Date.now() - lastSeen.getTime()) < 5 * 60 * 1000;
-      const days = Math.floor((Date.now() - new Date(u.joined_at).getTime()) / (1000 * 60 * 60 * 24));
-      return (
-        <div key={u.id} className="admin-item">
-          <p>👤 {u.name || 'নাম নাই'}</p>
-          <p>📧 {u.email}</p>
-          <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
-          <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
-          <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
-        </div>
-      );
-    })}
-  </div>
-)}
-</>)} </div>
+)}</>)} </div>
   );
 }
 const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
