@@ -564,7 +564,7 @@ async function submitWithdraw() {
   ))}
 </div>
    </div>
-            )} {page === 'Games' && activeGame !== 'snake' && (
+            )} {page === 'Games' && !activeGame && (
   <div className="games-lobby">
     <div className="games-banner">
       <span>🏆 PREMIUM GAME ZONE</span>
