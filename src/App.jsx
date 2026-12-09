@@ -590,6 +590,8 @@ async function submitWithdraw() {
           <p>{game[2]}</p>
           {game[4] === 'snake' ? (
   <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('snake'); }}>▶️ খেলুন</button>
+) : game[4] === 'temple' ? (
+  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('temple'); }}>▶️ খেলুন</button>
 ) : (
   <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
 )}
@@ -605,6 +607,8 @@ async function submitWithdraw() {
   </div>
 )}{page === 'Games' && activeGame === 'snake' && (
 <SnakeGame playerName={profileName || 'Player'} onScore={(s) => { snakeScoreRef.current = s; }} onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
+)}{page === 'Games' && activeGame === 'temple' && (
+<EndlessRunner onBack={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
 )}
 {page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
