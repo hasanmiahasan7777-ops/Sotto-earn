@@ -1074,7 +1074,8 @@ function Bonus({ onWalletUpdated }) {
 function Referral() {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('');const [myRefs, setMyRefs] = useState([]);
+const [refsLoading, setRefsLoading] = useState(true);
 
   const referralLink = code
     ? `${window.location.origin}/?ref=${encodeURIComponent(code)}`
@@ -1097,7 +1098,10 @@ function Referral() {
               data?.[0]?.code ||
               '';
 
-        setCode(myCode);
+        setCode(myCode);supabase.rpc('get_my_referrals').then(({ data }) => {
+  if (data && data.success) setMyRefs(data.referrals || []);
+  setRefsLoading(false);
+}).catch(() => setRefsLoading(false));
       }
 
       setLoading(false);
@@ -1144,7 +1148,24 @@ function Referral() {
         🔗 Referral Link কপি করো
       </button>
 
-      {message && <p>{message}</p>}
+      {message && <p>{message}</p>}<h3>আমার রেফারেল ({myRefs.length})</h3>
+{refsLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : myRefs.length === 0 ? (
+  <p>এখনো কোনো রেফারেল নাই।</p>
+) : (
+  <div>
+    {myRefs.map((r) => (
+      <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '10px 4px', borderBottom: '1px solid #e5e7eb' }}>
+        <span>{r.referred_name}</span>
+        <span>{new Date(r.created_at).toLocaleDateString('bn-BD')}</span>
+        <span style={{ padding: '2px 10px', borderRadius: '999px', color: '#fff', fontSize: '13px', background: r.display_status === 'verified' ? '#16a34a' : r.display_status === 'checking' ? '#3b82f6' : '#f59e0b' }}>
+          {r.display_status === 'verified' ? 'Verified ✅' : r.display_status === 'checking' ? 'Checking' : 'Pending'}
+        </span>
+      </div>
+    ))}
+  </div>
+)}
     </div>
   );
 }
