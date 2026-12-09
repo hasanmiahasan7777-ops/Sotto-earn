@@ -14,7 +14,7 @@ importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
 // ===== PWA cache (SottoEarn) =====
 // Cache-first for same-origin files, network fallback. Supabase API calls
 // (cross-origin) are never cached. Bump CACHE name on big updates.
-const CACHE = 'sottoearn-v1';
+const CACHE = 'sottoearn-v2';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
