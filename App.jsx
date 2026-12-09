@@ -1,0 +1,1978 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';import EndlessRunner from './EndlessRunner.jsx';
+
+async function getDeviceFingerprintHash() {
+  let deviceId = localStorage.getItem('sotto_device_id');
+
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem('sotto_device_id', deviceId);
+  }
+
+  const bytes = new TextEncoder().encode(deviceId);
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+
+  return Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+const menuItems = [
+  { icon: '🏠', title: 'হোম', page: 'Home' },
+  { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
+  { icon: '🛍️', title: 'সার্ভিস কিনুন', page: 'Services' },
+  { icon: '🎮', title: 'গেমস', page: 'Games' },
+  { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
+  { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
+  { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
+  { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
+  { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
+];
+
+export default function App() {
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [checking, setChecking] = useState(true);
+const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
+const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);const [tgFile, setTgFile] = useState(null);
+const [tgMsg, setTgMsg] = useState('');
+const [tgLoading, setTgLoading] = useState(false);
+const [tgDone, setTgDone] = useState(false);
+const [workProof, setWorkProof] = useState('');
+const [workTaskId, setWorkTaskId] = useState(null);
+const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');
+const [profilePhone, setProfilePhone] = useState('');
+const [profileAvatar, setProfileAvatar] = useState('');
+const [profileFile, setProfileFile] = useState(null);
+const [profileMsg, setProfileMsg] = useState('');
+const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
+useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
+useEffect(() => {
+  if (!session) return;
+  supabase.rpc('touch_last_seen');
+  const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 120000);
+  return () => clearInterval(hb);
+}, [session]);async function loadProfile() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (data) {
+    setProfileName(data.full_name || '');
+    setProfilePhone(data.phone || '');
+    setProfileAvatar(data.avatar_url || '');
+  }
+loadNotifs();}
+
+async function saveProfile() {
+  setProfileSaving(true);
+  setProfileMsg('সেভ হচ্ছে...');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { setProfileMsg('লগইন করো'); setProfileSaving(false); return; }
+  let avatarUrl = profileAvatar;
+  if (profileFile) {
+    const path = `${user.id}/${Date.now()}_${profileFile.name}`;
+    const { error: upErr } = await supabase.storage.from('avatars').upload(path, profileFile);
+    if (upErr) { setProfileMsg(upErr.message); setProfileSaving(false); return; }
+    avatarUrl = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  }
+  const { error } = await supabase.from('profiles').upsert({ id: user.id, full_name: profileName.trim(), phone: profilePhone.trim(), avatar_url: avatarUrl, updated_at: new Date().toISOString() });
+  if (error) { setProfileMsg(error.message); }
+  else { setProfileAvatar(avatarUrl); setProfileFile(null); setProfileMsg('প্রোফাইল সেভ হয়েছে! ✅'); setIsEditing(false); }
+  setProfileSaving(false);
+}
+
+async function loadOrderTasks() {
+  const { data } = await supabase.rpc('get_available_order_tasks');
+  if (data?.success) setOrderTasks(data.tasks || []);
+}
+
+async function submitOrderWork(id) {
+  if (!workProof.trim()) { setWorkMsg('প্রমাণ লিখো'); return; }
+  let proofUrl = '';
+  if (workFile) {
+    setWorkMsg('স্ক্রিনশট আপলোড হচ্ছে...');
+    const { data: { user: authUser } } = await supabase.auth.getUser();
+    const path = `${authUser.id}/${Date.now()}_${workFile.name}`;
+    const { error: upErr } = await supabase.storage.from('proofs').upload(path, workFile);
+    if (upErr) { setWorkMsg(upErr.message); return; }
+    proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
+  }
+  const { data, error } = await supabase.rpc('submit_order_work', { p_order_id: id, p_proof: workProof.trim(), p_proof_url: proofUrl });
+  if (error) { setWorkMsg(error.message); return; }
+  if (data?.success) {
+    setWorkMsg('কাজ জমা হয়েছে! ✅');
+    setWorkProof('');
+    setWorkFile(null);
+    setWorkTaskId(null);
+    await loadOrderTasks();
+  } else {
+    setWorkMsg(data?.message || 'জমা হয়নি');
+  }
+}
+
+useEffect(() => {
+  if (page === 'Tasks') loadOrderTasks();
+}, [page]);
+useEffect(() => {
+  async function loadRole() {
+    if (!session?.user?.id) { setUserRole(''); return; }
+    const { data } = await supabase.rpc('get_my_role');
+    setUserRole(data || '');
+  }
+  loadRole();
+}, [session?.user?.id]);useEffect(() => {
+  const ref = new URLSearchParams(window.location.search).get('ref');
+  if (ref) localStorage.setItem('sotto_pending_referral', ref.trim().toUpperCase());
+}, []);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setChecking(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, newSession) => {
+        setSession(newSession);
+        setChecking(false);
+      }
+    );
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+useEffect(() => {
+  async function loadWallet() {
+    if (!session?.user?.id) {
+      setWalletCoins(0);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('wallets')
+      .select('coin_balance')
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Wallet loading error:', error);
+      return;
+    }
+
+    setWalletCoins(Number(data?.coin_balance || 0));
+  const { data: txns } = await supabase
+  .from('transactions')
+  .select('coins_delta, created_at')
+  .eq('user_id', session.user.id);
+
+if (txns) {
+  let total = 0;
+  let today = 0;
+  const todayStr = new Date().toDateString();
+  txns.forEach(t => {
+    const c = Number(t.coins_delta || 0);
+    if (c > 0) {
+      total += c;
+      if (new Date(t.created_at).toDateString() === todayStr) today += c;
+    }
+  });
+  setTotalCoins(total);
+  setTodayCoins(today);
+}
+  }
+  loadWallet();
+}, [session?.user?.id]);
+useEffect(() => {
+  if (!session?.user?.id) return;
+
+  async function trackReferralLogin() {
+    try {
+      const fingerprint = await getDeviceFingerprintHash();
+
+      const pendingCode = localStorage.getItem(
+        'sotto_pending_referral'
+      );
+
+      if (pendingCode) {
+        const { data, error } = await supabase.rpc(
+          'apply_referral_code',
+          {
+            p_code: pendingCode,
+            p_fingerprint_hash: fingerprint
+          }
+        );
+
+        if (!error && data?.success !== false) {
+          localStorage.removeItem('sotto_pending_referral');
+        } else if (error) {
+          console.error('Referral apply error:', error);
+        }
+      }
+
+      const { error } = await supabase.rpc(
+        'record_referral_login',
+        {
+          p_fingerprint_hash: fingerprint
+        }
+      );
+
+      if (error) {
+        console.error('Referral login error:', error);
+      }
+    } catch (error) {
+      console.error('Referral tracking error:', error);
+    }
+  }
+
+  trackReferralLogin();
+}, [session?.user?.id]);
+async function refreshWallet() {
+  if (!session?.user?.id) return;
+
+  const { data, error } = await supabase
+    .from('wallets')
+    .select('coin_balance')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (!error) {
+    setWalletCoins(Number(data?.coin_balance || 0));
+
+}if (!error) {
+  setWalletCoins(Number(data?.coin_balance || 0));
+}
+}
+async function loadNotifs() {
+  const { data } = await supabase.rpc('get_my_notifications');
+  if (data?.success) {
+    setNotifs(data.notifications || []);
+    setUnreadCount(data.unread || 0);
+  }
+}
+
+async function toggleNotifs() {
+  if (!showNotifs) {
+    await loadNotifs();
+    await supabase.rpc('mark_notifications_read');
+    setUnreadCount(0);
+  }
+  setShowNotifs(!showNotifs);
+}
+async function loadMyWds() {
+  const { data } = await supabase.rpc('get_my_withdrawals');
+  if (data?.success) setMyWds(data.withdrawals || []);
+}
+
+async function submitWithdraw() {
+  const amt = parseInt(wdAmount, 10);
+  if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }if (amt > 10000) { setWdMsg('Sorboccho ৳১০,০০০ তুলতে পারবে'); return; }
+  if (!wdNumber || wdNumber.trim().length < 11) { setWdMsg('Sothik number dao'); return; }
+  setWdLoading(true);
+  setWdMsg('');
+  const { data, error } = await supabase.rpc('request_withdrawal', { p_amount_taka: amt, p_method: wdMethod, p_number: wdNumber.trim() });
+  setWdLoading(false);
+  if (error) { setWdMsg(error.message); return; }
+  if (data?.success) {
+    setWdMsg(`✅ Request pathano hoise! ${data.coins_spent} কয়েন কাটা হয়েছে।`);
+    setWdAmount('');
+    setWdNumber('');
+    await refreshWallet();
+    await loadMyWds();
+  } else {
+    setWdMsg(data?.message || 'Request hoy nai');
+  }
+}
+  async function handleVideoAd() { if (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
+  setVideoAd({ status: 'waiting', secs: 15 });
+  let s = 15;
+  const timer = setInterval(async () => {
+    s -= 1;
+    if (s <= 0) {
+      clearInterval(timer);
+      setVideoAd({ status: 'claiming', secs: 0 });
+      const { data } = await supabase.rpc('claim_video_ad_reward');
+      if (data && data.success) {
+        await refreshWallet();
+        setVideoAd({ status: 'done', secs: 0 });
+        setTimeout(() => setVideoAd({ status: 'idle', secs: 0 }), 4000);
+      } else {
+        alert(data?.message || 'আবার চেষ্টা করো');
+        setVideoAd({ status: 'idle', secs: 0 });
+      }
+    } else {
+      setVideoAd({ status: 'waiting', secs: s });
+    }
+  }, 1000);
+}async function submitTelegramJoin() {
+  if (!tgFile) { setTgMsg('স্ক্রিনশট দাও'); return; }
+  setTgLoading(true);
+  setTgMsg('স্ক্রিনশট আপলোড হচ্ছে...');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { setTgMsg('লগইন করো'); setTgLoading(false); return; }
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').in('status', ['pending', 'approved']);
+  if (existing && existing.length > 0) { setTgMsg('তুমি আগেই জমা দিয়েছো ✅'); setTgLoading(false); return; }
+  const path = `${user.id}/${Date.now()}_${tgFile.name}`;
+  const { error: upErr } = await supabase.storage.from('proofs').upload(path, tgFile);
+  if (upErr) { setTgMsg(upErr.message); setTgLoading(false); return; }
+  const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
+  const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: '930d9c52-60a6-4597-9c94-d3ee4c6dbd19', proof: proofUrl, status: 'pending' });
+  setTgLoading(false);
+  if (error) { setTgMsg(error.message); return; }
+  setTgMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।');
+  setTgFile(null);
+  setTgDone(true);
+  }
+  async function logout() {
+    await supabase.auth.signOut();
+    setPage('Home');
+    setMenuOpen(false);
+  }
+
+  if (checking) {
+    return <div className="login-page">SottoEarn লোড হচ্ছে...</div>;
+  }
+
+  if (!session) return <Login />;
+
+  const currentItem = menuItems.find(item => item.page === page);
+
+  return (
+    <div className="earn-app">
+      <header className="earn-header">
+        <button
+          className="menu-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="মেনু খুলুন"
+       >
+          ☰
+        </button>
+
+        <div>
+          <div className="brand">🪙 SottoEarn</div>
+          <small>আবার স্বাগতম!</small>
+        </div>
+<button className="notif-bell" onClick={toggleNotifs}>🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
+<button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
+        </button>
+      </header>
+{showNotifs && (
+  <div className="notif-drop">
+    <h3>🔔 নোটিফিকেশন</h3>
+    {notifs.length === 0 ? <p>কোনো নোটিফিকেশন নাই।</p> : notifs.map((n) => (
+      <div key={n.id} className="notif-item" onClick={() => { setOpenNotif(n); setShowNotifs(false); setPage('NotifDetail'); }}>
+        <strong>{n.title}</strong>
+        <p>{n.message}</p>
+        <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
+      </div>
+    ))}
+  </div>
+)}
+      {menuOpen && (
+        <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
+          <aside className="side-menu" onClick={e => e.stopPropagation()}>
+            <div className="menu-heading">
+              <strong>🪙 SottoEarn</strong>
+              <button onClick={() => setMenuOpen(false)}>✕</button>
+            </div>
+
+            <div className="menu-user">
+              <div className="menu-avatar">👤</div>
+              <div>
+                <strong>{profileName || 'আমার অ্যাকাউন্ট'}</strong>
+                <small>{session.user.email}</small>
+              </div>
+            </div>
+
+            <nav className="menu-list">
+              {menuItems.filter(item => item.page !== 'Admin' || userRole === 'admin' || userRole === 'moderator').map(item => (
+                <button
+                  key={item.page}
+                  className={page === item.page ? 'selected' : ''}
+                  onClick={() => {
+                    setPage(item.page);
+                    setMenuOpen(false);
+                  }}
+                >
+                  <span>{item.icon}</span>
+                  {item.title}
+                  <span className="menu-arrow">›</span>
+                </button>
+              ))}
+            </nav>
+
+            <button className="menu-logout" onClick={logout}>
+              🚪 লগআউট
+            </button>
+          </aside>
+        </div>
+      )}
+
+      <main className="earn-content">
+        {page === 'Home' ? (
+          <>
+            <section className="welcome">
+              <h2>হ্যালো, আর্নার! 👋</h2>
+              <p>আজই পুরস্কার আয় শুরু করুন।</p>
+            </section>
+
+            <section className="wallet-card">
+              <span>মোট ব্যালেন্স</span>
+              <h1>
+  ৳ {(walletCoins / 10).toFixed(2)}
+</h1>
+              <p>{walletCoins} কয়েন</p>
+              <small>১০ কয়েন = ৳১</small>
+              <button onClick={() => setPage('Withdraw')}>
+                এখন উত্তোলন করুন →
+              </button>
+            </section>
+
+            <div className="earning-stats">
+              <div>
+                <span>আজকের আয়</span>
+                <h3>{todayCoins} কয়েন</h3>
+              </div>
+              <div>
+                <span>মোট আয়</span>
+                <h3>{totalCoins} কয়েন</h3>
+              </div>
+            </div>
+
+            <div className="section-heading">
+              <h3>আরও কয়েন আয় করুন</h3>
+              <span>দেখুন</span>
+            </div>
+
+            <div className="feature-grid">
+              {menuItems.filter(item => item.page !== 'Admin' || userRole === 'admin' || userRole === 'moderator').slice(1, 7).map(item => (
+                <button
+                  className="feature-card"
+                  key={item.page}
+                  onClick={() => setPage(item.page)}
+                >
+                  <span className="feature-icon">{item.icon}</span>
+                  <strong>{item.title}</strong>
+                  <small>এখন দেখুন</small>
+                </button>))}
+</div>
+ 
+                      <section className="notice-card">
+              <h3>📢 ঘোষণা</h3>
+              <p>SottoEarn-এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে।</p>
+            </section>
+          </>
+        ) : (
+          <section className="page-card">
+            <button className="back-btn" onClick={() => setPage('Home')}>
+              ← হোমে ফিরুন
+            </button>
+            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (currentItem?.icon || '👤'))}</div>
+            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (currentItem?.title || page)}</h2>
+            <p>
+              {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
+              {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
+              {page === 'Games' && 'গেম খেলুন এবং পুরস্কার সংগ্রহ করুন।'}
+              {page === 'Spin' && 'চাকা ঘুরিয়ে কয়েন জেতার সুযোগ নিন।'}
+              {page === 'Bonus' && 'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে।'}
+              {page === 'Referral' && 'বন্ধুদের আমন্ত্রণ জানান এবং রেফারেল পুরস্কার আয় করুন।'}
+              {page === 'Withdraw' && 'আপনার উপলব্ধ ব্যালেন্স উত্তোলন করুন।'}
+             {page === 'Wallet' && 'ব্যালেন্স দেখো, টাকা জমা করো বা উত্তোলন করো।'}
+{page === 'Deposit' && 'বিকাশ / নগদ Transaction ID দিয়ে টাকা জমা করো।'} {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
+              {page === 'Profile' && session.user.email}
+              {page === 'NotifDetail' && 'নোটিফিকেশনের পুরো বিবরণ।'}
+            </p>
+
+            {page === 'Tasks' && (
+            <div>
+  <h2>টাকা আয় করুন - টাস্ক</h2>
+  <p>টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন!</p>
+
+  <div className="task-list">
+
+    <div className="task-item">
+      <div>
+        <h3>📺 ভিডিও বিজ্ঞাপন দেখুন</h3>
+        <p>বিজ্ঞাপন দেখুন এবং পুরস্কার আয় করুন।</p>
+        <strong>+১ কয়েন</strong>
+      </div>
+      <button onClick={handleVideoAd} disabled={videoAd.status !== 'idle'}>
+  {videoAd.status === 'idle' ? '▶ ভিডিও দেখুন' : videoAd.status === 'waiting' ? `⏳ ${videoAd.secs} সেকেন্ড...` : videoAd.status === 'claiming' ? '⏳...' : '✅ ১ কয়েন পেলে!'}
+</button>
+</div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+  <div>
+    <h3>✈️ টেলিগ্রাম জয়েন</h3>
+    <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
+    <strong>+১ কয়েন</strong>
+  </div>
+<div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+    <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
+      ✈️ টেলিগ্রাম জয়েন করো
+    </button>
+    <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
+      {tgFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
+      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => setTgFile(e.target.files?.[0] || null)} />
+    </label>
+    <button onClick={submitTelegramJoin} disabled={tgLoading || tgDone}>
+      {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
+    </button>
+    {tgMsg && <p>{tgMsg}</p>}
+  </div>
+</div>
+
+    <div className="task-item">
+      <div>
+        <h3>📱 অ্যাপ ইনস্টল</h3>
+        <p>অ্যাপ ইনস্টল করুন এবং প্রয়োজনীয় টাস্ক সম্পূর্ণ করুন।</p>
+        <strong>+৫০ কয়েন</strong>
+      </div>
+      <button disabled>শীঘ্রই আসছে</button>
+    </div>
+
+    <div className="task-item">
+      <div>
+        <h3>📝 সার্ভে সম্পূর্ণ করুন</h3>
+        <p>সার্ভের উত্তর দিন এবং কয়েন আয় করুন।</p>
+        <strong>+৩০ কয়েন</strong>
+      </div>
+      <button disabled>শীঘ্রই আসছে</button>
+    </div>
+
+    <div className="task-item">
+      <div>
+        <h3>🎯 দৈনিক চ্যালেঞ্জ</h3>
+        <p>দৈনিক চ্যালেঞ্জ সম্পূর্ণ করুন।</p>
+        <strong>+২০ কয়েন</strong>
+      </div>
+      <button disabled>শীঘ্রই আসছে</button>
+    </div>
+
+  </div>
+<div className="order-tasks">
+  <h3 className="order-tasks-title">🛍️ অর্ডার টাস্ক — কাজ করে কয়েন আয় করুন</h3>
+  {workMsg && <p>{workMsg}</p>}
+  {orderTasks.length === 0 && <p>এখন কোনো অর্ডার টাস্ক নাই।</p>}
+  {orderTasks.map((t) => (
+    <div className="order-task-item" key={t.id}>
+      <strong>{t.platform} {t.service} — {t.worker_reward} কয়েন</strong>
+      <p>🔗 <a href={t.link} target="_blank" rel="noreferrer">{t.link}</a></p>
+      {t.social_name && <p>📛 {t.social_name}</p>}
+      <p>বাকি: {t.remaining} টি</p><p>✅ হয়েছে: {t.units_done}/{t.quantity} টি</p>
+<div style={{ background: 'rgba(255,255,255,.3)', borderRadius: '999px', height: '8px', overflow: 'hidden', margin: '6px 0' }}>
+  <div style={{ width: `${t.quantity > 0 ? Math.round((t.units_done / t.quantity) * 100) : 0}%`, background: '#fbbf24', height: '100%', borderRadius: '999px' }}></div>
+</div>
+      <a href={t.link} target="_blank" rel="noreferrer">🔗 লিংক খুলুন</a>
+      {workTaskId === t.id ? (
+        <div>
+          <input value={workProof} onChange={(e) => setWorkProof(e.target.value)} placeholder="প্রমাণ লিখো (যেমন: Done)" /><input type="file" accept="image/*" onChange={(e) => setWorkFile(e.target.files[0] || null)} />
+          <button onClick={() => submitOrderWork(t.id)}>✅ জমা দিন</button>
+        </div>
+      ) : (
+      <button onClick={() => { setWorkTaskId(t.id); setWorkProof(''); setWorkFile(null); }}>✅ কাজ করবো</button>
+      )}
+    </div>
+  ))}
+</div>
+   </div>
+            )} {page === 'Games' && !activeGame && (
+  <div className="games-lobby">
+    <div className="games-banner">
+      <span>🏆 PREMIUM GAME ZONE</span>
+      <h2>Play & Win!</h2>
+      <p>🪙 1 মিনিট গেম খেললে 1 কয়েন</p>
+      <div className="games-banner-icon">🎮</div>
+    </div>
+
+    <div className="games-heading">
+      <h3>🎮 All Games</h3>
+      <span>2টি গেম</span>
+    </div>
+
+    <div className="games-grid">
+      {[
+['🐍', 'Snake.io 3D', 'সাপকে বড় করুন, খাবার খান', '3D', 'snake'],
+['🏃', 'Temple Run', 'দৌড়ে বাধা পার হন, কয়েন নিন', 'RUN', 'temple'],
+      ].map((game, index) => (
+        <div className={`game-card game-color-${index % 5}`} key={game[1]}>
+          <div className="game-tag">{game[3]}</div>
+          <div className="game-3d-icon">{game[0]}</div>
+          <h3>{game[1]}</h3>
+          <p>{game[2]}</p>
+          {game[4] === 'snake' ? (
+  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('snake'); }}>▶️ খেলুন</button>
+) : game[4] === 'temple' ? (
+  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('temple'); }}>▶️ খেলুন</button>
+) : (
+  <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
+)}
+        </div>
+      ))}
+    </div>
+
+    <div className="game-footer">
+      <span>⭐</span>
+      <strong>More Games Coming Soon!</strong>
+      <p>নতুন নতুন গেম যোগ করা হবে।</p>
+    </div>
+  </div>
+)}{page === 'Games' && activeGame === 'snake' && (
+<SnakeGame playerName={profileName || 'Player'} onScore={(s) => { snakeScoreRef.current = s; }} onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
+)}{page === 'Games' && activeGame === 'temple' && (
+<EndlessRunner onBack={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
+)}
+{page === 'Spin' && (
+  <LuckySpin onWalletUpdated={refreshWallet} />
+)}{page === 'Bonus' && (
+  <Bonus onWalletUpdated={refreshWallet} />
+)}{page === 'Referral' && (
+  <Referral />
+)}{page === 'Admin' && (
+  <AdminPanel userRole={userRole} />
+)}{page === 'Wallet' && (<>
+  <div className="wallet-card">
+  <span>মোট ব্যালেন্স</span>
+  <h1>৳ {(walletCoins / 10).toFixed(2)}</h1>
+  <p>{walletCoins} কয়েন</p>
+  <small>১০ কয়েন = ৳১</small>
+</div><div className="wallet-options">
+    <button className="wallet-option wallet-option-deposit" onClick={() => setPage('Deposit')}>
+      💰 ডিপোজিট
+      <span>বিকাশ / নগদে টাকা জমা করো</span>
+    </button>
+    <button className="wallet-option wallet-option-withdraw" onClick={() => setPage('Withdraw')}>
+      💸 উত্তোলন
+      <span>ব্যালেন্স উত্তোলন করো</span>
+    </button>
+  </div>
+</>)}{page === 'Deposit' && (
+  <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Withdraw' && (
+  <div className="withdraw-form">
+    <div className="wd-balance">
+      <span>তোমার ব্যালেন্স</span>
+      <h2>৳ {(walletCoins / 10).toFixed(2)}</h2>
+      <p>{walletCoins} কয়েন</p>
+      <small>১০ কয়েন = ৳১ • ফি ২%</small>
+    </div>
+    <h3>মাধ্যম বাছো</h3>
+    <div className="wd-methods">
+      <button className={wdMethod === 'bKash' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('bKash')}>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/BKash_Logo_%28bangla%29.svg/250px-BKash_Logo_%28bangla%29.svg.png" alt="bKash" />
+        <span>bKash</span>
+      </button>
+      <button className={wdMethod === 'Nagad' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('Nagad')}>
+        <img src="https://images.seeklogo.com/logo-png/35/1/nagad-logo-png_seeklogo-355240.png" alt="Nagad" />
+        <span>Nagad</span>
+      </button>
+      <button className={wdMethod === 'Mobile Recharge' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('Mobile Recharge')}>
+        <span className="wd-mobile-icon">📱</span>
+        <span>Mobile Recharge</span>
+      </button>
+    </div>
+    <label>টাকার পরিমাণ (কমপক্ষে ৳২০)</label>
+    <input type="number" min="20" placeholder="২০" value={wdAmount} onChange={(e) => setWdAmount(e.target.value)} />
+    {wdMethod === 'Mobile Recharge' && (
+      <div className="wd-quick">
+        <button onClick={() => setWdAmount('20')}>৳২০</button>
+        <button onClick={() => setWdAmount('50')}>৳৫০</button>
+        <button onClick={() => setWdAmount('100')}>৳১০০</button>
+      </div>
+    )}
+    <label>{wdMethod === 'Mobile Recharge' ? 'মোবাইল নম্বর' : wdMethod + ' নম্বর'}</label>
+    <input type="tel" placeholder="01XXXXXXXXX" value={wdNumber} onChange={(e) => setWdNumber(e.target.value)} />
+    {wdAmount && parseInt(wdAmount, 10) >= 20 && (
+      <p className="wd-fee">মোট কাটবে: {parseInt(wdAmount, 10) * 10 + Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন (ফি ২% — {Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন) • পাবে ৳{wdAmount}</p>
+    )}
+    <button className="wd-submit" onClick={submitWithdraw} disabled={wdLoading}>{wdLoading ? 'পাঠানো হচ্ছে...' : '💸 উত্তোলন করো'}</button>
+    {wdMsg && <p>{wdMsg}</p>}
+    <h3>আমার উত্তোলন</h3>
+    {myWds.length === 0 ? <p>এখনো কোনো উত্তোলন নাই।</p> : myWds.map((w) => (
+      <div key={w.id} className="wd-item">
+        <strong>৳{w.amount_taka} — {w.method}</strong>
+        <p>📱 {w.number}</p>
+        {w.status === 'rejected' ? (<p>❌ Rejected</p>) : (
+  <div className="wd-steps">
+    <div className="wd-step-wrap"><div className="wd-step-dot done">✓</div><span>রিভিউ</span></div>
+    <div className={w.status === 'approved' ? 'wd-step-line done' : 'wd-step-line'} />
+    <div className="wd-step-wrap"><div className={w.status === 'approved' ? 'wd-step-dot done' : 'wd-step-dot'}>{w.status === 'approved' ? '✓' : '2'}</div><span>চলছে</span></div>
+    <div className={w.status === 'approved' ? 'wd-step-line done' : 'wd-step-line'} />
+    <div className="wd-step-wrap"><div className={w.status === 'approved' ? 'wd-step-dot done' : 'wd-step-dot'}>{w.status === 'approved' ? '✓' : '3'}</div><span>পেইড</span></div>
+  </div>
+)}
+        <small>{new Date(w.created_at).toLocaleString('bn-BD')}</small>
+      </div>
+    ))}
+  </div>
+)}{page === 'Services' && (
+  <Services onWalletUpdated={refreshWallet} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
+
+              <span>🚀</span>
+              <strong>শীঘ্রই আসছে</strong>
+              <small>এই ফিচারটি প্রস্তুত করা হচ্ছে।</small>
+            </div>)}
+{page === 'Profile' && (
+  <div className="profile-form">
+  {isEditing ? (
+    <>
+    {profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
+    <label>ছবি</label>
+    <input type="file" accept="image/*" onChange={(e) => setProfileFile(e.target.files[0] || null)} />
+    <label>নাম</label>
+    <input type="text" placeholder="তোমার নাম" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
+    <label>ফোন নম্বর</label>
+    <input type="tel" placeholder="01XXXXXXXXX" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} />
+    <button onClick={saveProfile} disabled={profileSaving}>{profileSaving ? 'সেভ হচ্ছে...' : '💾 সেভ করো'}</button><button className="cancel-btn" onClick={() => setIsEditing(false)}>বাতিল</button>
+    {profileMsg && <p>{profileMsg}</p>}
+</>
+) : (
+<>
+{profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
+<h3 className="profile-view-name">{profileName || 'নাম দেওয়া হয়নি'}</h3>
+<p className="profile-view-phone">📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
+<button onClick={() => setIsEditing(true)}>✏️ এডিট করুন</button>
+{profileMsg && <p>{profileMsg}</p>}
+</>
+)}
+  </div>
+)}
+            {page === 'NotifDetail' && openNotif && (
+              <div className="notif-item" style={{marginTop: '12px'}}>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
+                <p>{openNotif.message}</p>
+                <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
+              </div>
+            )}
+            {page === 'Profile' && (
+              <button className="logout-btn" onClick={logout}>
+                লগআউট
+              </button>
+            )}
+          </section>
+        )}
+      </main>
+
+      <nav className="earn-nav">
+        <button onClick={() => setPage('Home')}>🏠<small>হোম</small></button>
+        <button onClick={() => setPage('Tasks')}>📋<small>টাস্ক</small></button>
+        <button onClick={() => setPage('Games')}>🎮<small>গেমস</small></button>
+        <button onClick={() => setPage('Wallet')}>💳<small>ওয়ালেট</small></button>
+        <button onClick={() => setPage('Profile')}>👤<small>প্রোফাইল</small></button>
+      </nav>
+    </div>
+  );
+}const SERVICES = [
+  { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Share', unit: '১ শেয়ার', price: 8, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'TikTok', service: 'Follow', unit: '১ ফলো', price: 20, logo: 'https://cdn.simpleicons.org/tiktok' },
+  { platform: 'YouTube', service: 'Subscribe', unit: '১ সাবস্ক্রাইব', price: 15, logo: 'https://cdn.simpleicons.org/youtube' },
+{ platform: 'YouTube', service: 'View', unit: '১০০০ ভিউ', price: 2000, logo: 'https://cdn.simpleicons.org/youtube' },
+{ platform: 'YouTube', service: 'Watch Time', unit: '১ মিনিট', price: 10, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'YouTube', service: 'Like', unit: '১ লাইক', price: 10, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'YouTube', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/youtube' },
+  { platform: 'Facebook', service: 'Follow', unit: '১ ফলো', price: 10, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Facebook', service: 'Like', unit: '১ লাইক', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Facebook', service: 'Comment', unit: '১ কমেন্ট', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Facebook', service: 'Share', unit: '১ শেয়ার', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
+];
+function Services({ onWalletUpdated }) {
+  const [selected, setSelected] = useState(null);
+  const [link, setLink] = useState('');const [socialName, setSocialName] = useState('');
+  const [qty, setQty] = useState(1);
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+const [myOrders, setMyOrders] = useState([]);
+
+async function loadMyOrders() {
+  const { data } = await supabase.rpc('get_my_service_orders');
+  if (data?.success) setMyOrders(data.orders || []);
+}
+
+useEffect(() => {
+  loadMyOrders();
+}, []);
+
+  async function handleOrder() {
+    if (!selected) return;
+    if (!link.trim()) { setMessage('লিংক দাও'); return; }
+    if (qty < 1) { setMessage('পরিমাণ ঠিক করো'); return; }
+    setLoading(true);
+    setMessage('');
+    const total = selected.price * qty;
+    const { data } = await supabase.rpc('place_service_order', {
+      p_platform: selected.platform,
+      p_service: selected.service,
+      p_link: link.trim(),
+      p_quantity: qty,
+      p_coins: total,
+p_social_name: socialName.trim()
+    });
+    setLoading(false);
+    if (data && data.success) {
+      setMessage('✅ অর্ডার হয়েছে!');
+      setLink('');setSocialName('');
+      setQty(1);
+      setSelected(null);
+      if (onWalletUpdated) await onWalletUpdated();await loadMyOrders();
+    } else {
+      setMessage(data?.message || 'আবার চেষ্টা করো');
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="services-title">🛍️ সার্ভিস কিনুন</h2>
+<p className="services-sub">কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
+      <div className="service-list">
+        {SERVICES.map((s) => (
+          <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); }}>
+            <span className="service-name"><img className="service-logo" src={s.logo} alt={s.platform} />{s.platform} {s.service}</span>
+            <span>{s.unit} — {s.price} কয়েন</span>
+          </button>
+        ))}
+      </div>
+      {selected && (
+        <div className="service-order-form">
+          <p><img className="service-logo" src={selected.logo} alt={selected.platform} />{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
+          <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
+<input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />
+          <input type="number" min="1" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
+          <p>মোট: {selected.price * qty} কয়েন</p>
+          <button onClick={handleOrder} disabled={loading}>{loading ? 'অর্ডার হচ্ছে...' : 'অর্ডার করো'}</button>
+        </div>
+      )}
+      {message && <p>{message}</p>}
+{myOrders.length > 0 && (
+  <div className="my-orders">
+    <h3 className="my-orders-title">📋 আমার অর্ডার</h3>
+    {myOrders.map((o) => (
+      <div className={`my-order-item status-border-${o.status}`} key={o.id}>
+        <strong>{o.platform} {o.service} — {o.quantity} টি — {o.coins_spent} কয়েন</strong>
+        <p>🔗 {o.link}</p>
+        {o.social_name && <p>📛 {o.social_name}</p>}
+        <p>🕒 {new Date(o.created_at).toLocaleString('bn-BD')}</p>
+        <span className={`order-status status-${o.status}`}>
+          {o.status === 'pending' ? '⏳ Pending' : o.status === 'completed' ? '✅ Complete' : '❌ Rejected — কয়েন ফেরত দেওয়া হয়েছে'}
+        </span>
+      </div>
+    ))}
+  </div>
+)}
+    </div>
+  );
+}
+function LuckySpin({ onWalletUpdated })  {
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [spinning, setSpinning] = useState(false);
+  const [rotation, setRotation] = useState(0);
+  const [result, setResult] = useState(null);
+  const [message, setMessage] = useState('');
+
+  async function loadStatus() {
+    setLoading(true);
+
+    const { data, error } = await supabase.rpc(
+      'get_lucky_spin_status'
+    );
+
+    if (error) {
+      setMessage(error.message);
+    } else {
+      setStatus(data);
+    }
+
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadStatus();
+  }, []);
+
+  async function handleSpin() {
+    if (spinning || !status?.can_spin) return;
+
+    setSpinning(true);
+    setResult(null);
+    setMessage('');
+
+    const { data, error } = await supabase.rpc(
+      'spin_lucky_wheel'
+    );
+
+    if (error) {
+      setMessage(error.message);
+      setSpinning(false);
+      return;
+    }
+
+    if (!data.success) {
+      setStatus(data);
+      setMessage(data.message);
+      setSpinning(false);
+      return;
+    }
+
+    const segIdx = [0, 1, 2, 3, 5, 10].indexOf(data.reward_coins);
+const target = segIdx < 0 ? Math.floor(Math.random() * 360) : (330 - segIdx * 60 + 360) % 360;
+setRotation(prev => prev + 1800 + ((target - (prev % 360) + 360) % 360));
+await onWalletUpdated?.();
+    setTimeout(() => {
+      setResult(data.reward_coins);
+      setStatus(data);
+      setSpinning(false);
+    }, 1800);
+  }
+
+  return (
+    <div className="lucky-spin">
+      <div className="spin-intro">
+        <h2>🎡 লাকি স্পিন</h2>
+        <p>স্পিন করো আর সর্বোচ্চ ১০ কয়েন জিতে নাও!</p>
+      </div>
+
+      <div className="spin-rules">
+        <div>
+          <strong>{status?.spins_remaining ?? '—'}</strong>
+          <span>বাকি স্পিন</span>
+        </div>
+        <div>
+          <strong>৩</strong>
+          <span>প্রতি ২৪ ঘণ্টায়</span>
+        </div>
+        <div>
+          <strong>১০</strong>
+          <span>সর্বোচ্চ কয়েন</span>
+        </div>
+      </div>
+
+      <div className="spin-wheel-area">
+        <div className="spin-pointer">▼</div>
+
+        <div
+          className="spin-wheel"
+          style={{
+            transform: `rotate(${rotation}deg)`,
+            transition: spinning
+              ? 'transform 1.8s cubic-bezier(.15,.75,.2,1)'
+              : 'none'
+          }}
+        >
+          <div className="spin-wheel-label">0</div>
+          <div className="spin-wheel-label">1</div>
+          <div className="spin-wheel-label">2</div>
+          <div className="spin-wheel-label">3</div>
+          <div className="spin-wheel-label">5</div>
+          <div className="spin-wheel-label">10</div>
+        </div>
+
+        <div className="spin-center">স্পিন</div>
+      </div>
+
+      <button
+        className="spin-action"
+        onClick={handleSpin}
+        disabled={loading || spinning || !status?.can_spin}
+      >
+        {loading
+          ? 'লোড হচ্ছে...'
+          : spinning
+          ? 'ঘুরছে...'
+          : status?.can_spin
+          ? '🎡 স্পিন করো'
+          : '২৪ ঘণ্টার স্পিন শেষ'}
+      </button>
+
+      {result !== null && (
+        <div className="spin-result">
+          🎉 তুমি পেয়েছো {result} কয়েন!
+        </div>
+      )}
+
+      {message && (
+        <div className="spin-result">
+          {message}
+        </div>
+      )}
+
+      {status?.next_spin_at && (
+        <p className="spin-rules">
+          আবার স্পিন করতে পারবে: {' '}
+          {new Date(status.next_spin_at).toLocaleString()}
+        </p>
+      )}
+
+      <button
+        className="spin-action"
+        onClick={loadStatus}
+        disabled={loading || spinning}
+      >
+        স্ট্যাটাস আপডেট করো
+      </button>
+    </div>
+  );
+          }
+function Bonus({ onWalletUpdated }) {
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [claiming, setClaiming] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const now = new Date();
+  const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  async function loadStatus() {
+    setLoading(true);
+    setMessage('');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setLoading(false); return; }
+    const { data, error } = await supabase
+      .from('daily_checkins')
+      .select('id, checkin_date, reward_coins, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      setMessage(error.message);
+    } else if (data) {
+      const nextTime = new Date(data.created_at).getTime() + 24 * 60 * 60 * 1000;
+      const canClaim = Date.now() >= nextTime;
+      setStatus({ claimed: !canClaim, reward: data.reward_coins, next_claim_at: new Date(nextTime).toISOString() });
+    } else {
+      setStatus({ claimed: false });
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => { loadStatus(); }, []);
+
+  async function claimBonus() {
+    if (claiming || status?.claimed) return;
+    setClaiming(true);
+    setMessage('');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setClaiming(false); return; }
+
+    const { error: insertError } = await supabase
+      .from('daily_checkins')
+      .insert({ user_id: user.id, checkin_date: todayStr, reward_coins: 10 });
+    if (insertError) {
+      setMessage(insertError.message);
+      setClaiming(false);
+      return;
+    }
+
+    const { data: wallet } = await supabase
+      .from('wallets')
+      .select('coin_balance')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    const newBalance = Number(wallet?.coin_balance || 0) + 10;
+    await supabase
+      .from('wallets')
+      .upsert({ user_id: user.id, coin_balance: newBalance }, { onConflict: 'user_id' });
+
+    await supabase.from('transactions').insert({
+      user_id: user.id,
+      coins_delta: 10,
+      source_type: 'daily_bonus',
+      description: 'দৈনিক বোনাস',
+      status: 'completed'
+    });
+
+    await onWalletUpdated?.();
+    setStatus({ claimed: true, reward: 10, next_claim_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() });
+    setMessage('🎉 তুমি পেয়েছো ১০ কয়েন!');
+    setClaiming(false);
+  }
+
+  return (
+    <div className="daily-bonus">
+      <div className="bonus-intro">
+        <h2>🎁 দৈনিক বোনাস</h2>
+        <p>প্রতি ২৪ ঘণ্টায় ১০ কয়েন ক্লেইম করো!</p>
+      </div>
+
+      <button
+        className="bonus-claim"
+        onClick={claimBonus}
+        disabled={loading || claiming || status?.claimed}
+      >
+        {loading
+          ? 'লোড হচ্ছে...'
+          : claiming
+          ? 'ক্লেইম হচ্ছে...'
+          : status?.claimed
+          ? '২৪ ঘণ্টার বোনাস নেওয়া হয়েছে'
+          : '🎁 ১০ কয়েন ক্লেইম করো'}
+      </button>
+
+      {message && (
+        <div className="spin-result">
+          {message}
+        </div>
+      )}
+
+      {status?.next_claim_at && (
+        <p className="spin-rules">
+          আবার ক্লেইম করতে পারবে: {' '}
+          {new Date(status.next_claim_at).toLocaleString()}
+        </p>
+      )}
+
+      <button
+        className="bonus-refresh"
+        onClick={loadStatus}
+        disabled={loading || claiming}
+      >
+        স্ট্যাটাস আপডেট
+      </button>
+    </div>
+  );
+}
+function Referral() {
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');const [myRefs, setMyRefs] = useState([]);
+const [refsLoading, setRefsLoading] = useState(true);
+
+  const referralLink = code
+    ? `${window.location.origin}/?ref=${encodeURIComponent(code)}`
+    : '';
+
+  useEffect(() => {
+    async function loadCode() {
+      const { data, error } = await supabase.rpc(
+        'get_my_referral_code'
+      );
+
+      if (error) {
+        setMessage(error.message);
+      } else {
+        const myCode =
+          typeof data === 'string'
+            ? data
+            : data?.code ||
+              data?.referral_code ||
+              data?.[0]?.code ||
+              '';
+
+        setCode(myCode);supabase.rpc('get_my_referrals').then(({ data }) => {
+  if (data && data.success) setMyRefs(data.referrals || []);
+  setRefsLoading(false);
+}).catch(() => setRefsLoading(false));
+      }
+
+      setLoading(false);
+    }
+
+    loadCode();
+  }, []);
+
+  async function copyLink() {
+    if (!referralLink) return;
+
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      setMessage('রেফারেল লিংক কপি হয়েছে!');
+    } catch {
+      setMessage('লিংক কপি করা যায়নি।');
+    }
+  }
+
+  return (
+    <div className="referral-box">
+      <h2>👥 বন্ধুদের রেফার করো</h2>
+
+      <p>
+        রেফার করলে ৫০ কয়েন পাবে — রেফার Verified হতে হবে।
+      </p>
+
+      <div className="referral-reward">
+        <strong>৫০ কয়েন</strong>
+        <span>প্রতি Verified Referral</span>
+      </div>
+
+      <h3>তোমার Referral Code</h3>
+
+      <div className="referral-code">
+        {loading ? 'লোড হচ্ছে...' : code || 'কোড পাওয়া যায়নি'}
+      </div>
+
+      <button
+        className="referral-copy"
+        onClick={copyLink}
+        disabled={!code}
+      >
+        🔗 Referral Link কপি করো
+      </button>
+
+      {message && <p>{message}</p>}<h3>আমার রেফারেল ({myRefs.length})</h3>
+{refsLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : myRefs.length === 0 ? (
+  <p>এখনো কোনো রেফারেল নাই।</p>
+) : (
+  <div>
+    {myRefs.map((r) => (
+      <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '10px 4px', borderBottom: '1px solid #e5e7eb' }}>
+        <span>{r.referred_name}</span>
+        <span>{new Date(r.created_at).toLocaleDateString('bn-BD')}</span>
+        <span style={{ padding: '2px 10px', borderRadius: '999px', color: '#fff', fontSize: '13px', background: r.display_status === 'verified' ? '#16a34a' : r.display_status === 'checking' ? '#3b82f6' : '#f59e0b' }}>
+          {r.display_status === 'verified' ? 'Verified ✅' : r.display_status === 'checking' ? 'Checking' : 'Pending'}
+        </span>
+      </div>
+    ))}
+  </div>
+)}
+    </div>
+  );
+}
+function AdminPanel({ userRole }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [busyId, setBusyId] = useState(null);
+
+  async function loadPending() {
+    setLoading(true);
+    setMessage('');
+    const { data, error } = await supabase.rpc('get_pending_submissions');
+    if (error) {
+      setMessage(error.message);
+      setItems([]);
+    } else {
+      setItems(data?.submissions || []);
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadPending();
+  }, []);
+
+  async function approve(id) {
+    setBusyId(id);
+    const { data, error } = await supabase.rpc('approve_task_submission', { p_submission_id: id });
+    if (error) {
+      setMessage(error.message);
+    } else if (data?.success) {
+      const item = items.find((x) => x.id === id);
+await loadPending();
+if (item?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: item.user_email, p_title: '✅ টাস্ক Approve হয়েছে!', p_message: `তোমার টাস্ক "${item.task_title}" approve হয়েছে। ${data.reward_coins} কয়েন পেয়েছো।`, p_type: 'task_approved' }); }
+      setMessage(`Approve hoise! ${data.reward_coins} কয়েন দেওয়া হয়েছে।`);
+    } else {
+      setMessage(data?.message || 'Approve hoy nai।');
+    }
+    setBusyId(null);
+  }
+
+  async function reject(id) {
+    setBusyId(id);
+    const { data, error } = await supabase.rpc('reject_task_submission', { p_submission_id: id });
+    if (error) {
+      setMessage(error.message);
+    } else if (data?.success) {
+      const item = items.find((x) => x.id === id);
+await loadPending();
+if (item?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: item.user_email, p_title: '❌ টাস্ক Reject হয়েছে', p_message: `তোমার টাস্ক "${item.task_title}" reject হয়েছে। আবার চেষ্টা করো।`, p_type: 'task_rejected' }); }
+      setMessage('Reject kora hoise।');
+    } else {
+      setMessage(data?.message || 'Reject hoy nai।');
+    }
+    setBusyId(null);
+  }const [workItems, setWorkItems] = useState([]);
+const [workLoading, setWorkLoading] = useState(true);
+
+async function loadPendingWork() {
+  setWorkLoading(true);
+  const { data, error } = await supabase.rpc('get_pending_order_work');
+  if (error) {
+    setMessage(error.message);
+    setWorkItems([]);
+  } else {
+    setWorkItems(data?.work || []);
+  }
+  setWorkLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadPendingWork();
+}, [userRole]);
+
+async function approveWork(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('approve_order_work', { p_work_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const w = workItems.find((x) => x.id === id);
+await loadPendingWork();
+if (w?.worker_email) { await supabase.rpc('notify_user_by_email', { p_email: w.worker_email, p_title: '💰 পেমেন্ট পেয়েছো!', p_message: `তোমার ${w.platform} ${w.service} কাজ approve হয়েছে। ${w.worker_reward} কয়েন পেয়েছো।`, p_type: 'payout' }); }
+    setMessage('কাজ approve হয়েছে! ✅');
+  } else {
+    setMessage(data?.message || 'Approve হয়নি।');
+  }
+  setBusyId(null);
+}
+
+async function rejectWork(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('reject_order_work', { p_work_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const w = workItems.find((x) => x.id === id);
+await loadPendingWork();
+if (w?.worker_email) { await supabase.rpc('notify_user_by_email', { p_email: w.worker_email, p_title: '❌ কাজ Reject হয়েছে', p_message: `তোমার ${w.platform} ${w.service} কাজ reject হয়েছে। আবার চেষ্টা করো।`, p_type: 'work_rejected' }); }
+    setMessage('কাজ reject হয়েছে।');
+  } else {
+    setMessage(data?.message || 'Reject হয়নি।');
+  }
+  setBusyId(null);
+}
+const [deposits, setDeposits] = useState([]);
+const [depLoading, setDepLoading] = useState(true);const [pendingWds, setPendingWds] = useState([]);const [wdResult, setWdResult] = useState('');
+
+async function loadDeposits() {
+  setDepLoading(true);
+  const { data, error } = await supabase.rpc('get_pending_deposits');
+  if (error) {
+    setMessage(error.message);
+    setDeposits([]);
+  } else {
+    setDeposits(data?.deposits || []);
+  }
+  setDepLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadDeposits();
+}, [userRole]);
+
+async function approveDeposit(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('admin_approve_deposit', { p_deposit_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const dep = deposits.find((x) => x.id === id);
+await loadDeposits();
+if (dep?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: dep.user_email, p_title: '💰 Deposit Approve হয়েছে!', p_message: `তোমার ৳${dep.amount_taka} deposit approve হয়েছে। ${data.coins} কয়েন পেয়েছো।`, p_type: 'deposit_approved' }); }
+    setMessage(`Deposit approve hoise! ${data.coins} কয়েন দেওয়া হয়েছে।`);
+  } else {
+    setMessage(data?.message || 'Approve hoy nai।');
+  }
+  setBusyId(null);
+}
+
+async function rejectDeposit(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('admin_reject_deposit', { p_deposit_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const dep = deposits.find((x) => x.id === id);
+await loadDeposits();
+if (dep?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: dep.user_email, p_title: '❌ Deposit Reject হয়েছে', p_message: `তোমার ৳${dep.amount_taka} deposit reject হয়েছে।`, p_type: 'deposit_rejected' }); }
+    setMessage('Deposit reject kora hoise।');
+  } else {
+    setMessage(data?.message || 'Reject hoy nai।');
+  }
+  setBusyId(null);
+}
+
+async function loadPendingWds() {
+  const { data, error } = await supabase.rpc('get_all_withdrawals');
+  if (error) {
+    setMessage(error.message);
+    setPendingWds([]);
+  } else {
+    setPendingWds(data?.withdrawals || []);
+  }
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadPendingWds();
+}, [userRole]);
+
+async function approveWithdrawal(id) {
+  setBusyId(id);
+  setWdResult('⏳ Approve hocche…');
+  try {
+    const { data, error } = await supabase.rpc('admin_approve_withdrawal', { p_id: id });
+    if (error) throw new Error(error.message);
+    if (!data?.success) throw new Error(data?.message || 'Approve hoy nai।');
+    const wd = pendingWds.find((x) => x.id === id);
+    try { await loadPendingWds(); } catch (e) {}
+    try {
+      if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '💸 Withdrawal Approve হয়েছে!', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।`, p_type: 'withdrawal_approved' }); }
+    } catch (e) {}
+    setWdResult('✅ Withdrawal approve hoise!');
+    setMessage('Withdrawal approve hoise!');
+  } catch (e) {
+    setWdResult('❌ ' + (e?.message || 'Approve hoy nai।'));
+    setMessage(e?.message || 'Approve hoy nai।');
+  } finally {
+    setBusyId(null);
+  }
+}
+
+async function rejectWithdrawal(id) {
+  setBusyId(id);
+  setWdResult('⏳ Reject hocche…');
+  try {
+    const { data, error } = await supabase.rpc('admin_reject_withdrawal', { p_id: id });
+    if (error) throw new Error(error.message);
+    if (!data?.success) throw new Error(data?.message || 'Reject hoy nai।');
+    const wd = pendingWds.find((x) => x.id === id);
+    try {
+      await loadPendingWds();
+    } catch (e) {}
+    try {
+      if (wd?.user_email) {
+        await supabase.rpc('notify_user_by_email', {
+          p_email: wd.user_email,
+          p_title: '❌ Withdrawal Reject হয়েছে',
+          p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal reject হয়েছে। ${wd.coins_spent} কয়েন ফেরত দেওয়া হয়েছে।`,
+          p_type: 'withdrawal_rejected'
+        });
+      }
+    } catch (e) {}
+    setWdResult('✅ Withdrawal reject kora hoise, coin ferot dewa hoise।');
+    setMessage('Withdrawal reject kora hoise, coin ferot dewa hoise।');
+  } catch (e) {
+    setWdResult('❌ ' + (e?.message || 'Reject hoy nai।'));
+    setMessage(e?.message || 'Reject hoy nai।');
+  } finally {
+    setBusyId(null);
+  }
+}
+const [orders, setOrders] = useState([]);
+const [ordLoading, setOrdLoading] = useState(true);
+
+async function loadOrders() {
+  setOrdLoading(true);
+  const { data, error } = await supabase.rpc('get_service_orders');
+  if (error) {
+    setMessage(error.message);
+    setOrders([]);
+  } else {
+    setOrders(data?.orders || []);
+  }
+  setOrdLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadOrders();
+}, [userRole]);
+
+async function completeOrder(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('complete_service_order', { p_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const o = orders.find((x) => x.id === id);
+await loadOrders();
+if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.user_email, p_title: '✅ অর্ডার Complete হয়েছে!', p_message: `তোমার ${o.platform} ${o.service} (${o.quantity}টি) অর্ডার complete হয়েছে।`, p_type: 'order_approved' }); }
+    setMessage('অর্ডার complete হয়েছে! ✅');
+  } else {
+    setMessage(data?.message || 'Complete hoy nai।');
+  }
+  setBusyId(null);
+}
+
+async function rejectOrder(id) {
+  setBusyId(id);
+  const { data, error } = await supabase.rpc('reject_service_order', { p_id: id });
+  if (error) {
+    setMessage(error.message);
+  } else if (data?.success) {
+    const o = orders.find((x) => x.id === id);
+await loadOrders();
+if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.user_email, p_title: '❌ অর্ডার বাতিল হয়েছে', p_message: `তোমার ${o.platform} ${o.service} অর্ডার বাতিল হয়েছে। ${o.coins_spent} কয়েন ফেরত দেওয়া হয়েছে।`, p_type: 'order_rejected' }); }
+    setMessage('অর্ডার বাতিল হয়েছে, কয়েন ফেরত দেওয়া হয়েছে।');
+  } else {
+    setMessage(data?.message || 'Reject hoy nai।');
+  }
+  setBusyId(null);
+}
+
+const [stats, setStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
+
+async function loadStats() {
+  const { data, error } = await supabase.rpc('get_admin_stats');
+  if (error) {
+    setMessage(error.message);
+    setStats(null);
+  } else if (data?.success) {
+    setStats(data);
+  } else {
+    setMessage(data?.message || 'Stats load hoy nai।');
+  }
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadStats();
+}, [userRole]);
+const [adminUsers, setAdminUsers] = useState([]);
+const [usersLoading, setUsersLoading] = useState(false);
+const [userSearch, setUserSearch] = useState('');
+
+async function loadAdminUsers() {
+  setUsersLoading(true);
+  const { data, error } = await supabase.rpc('get_admin_users');
+  if (error) {
+    setMessage(error.message);
+    setAdminUsers([]);
+  } else if (data?.success) {
+    setAdminUsers(data.users || []);
+  } else {
+    setMessage(data?.reason || 'লোড হয় নাই');
+    setAdminUsers([]);
+  }
+  setUsersLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin') loadAdminUsers();
+}, [userRole]);
+
+const filteredUsers = adminUsers.filter((u) =>
+  (u.name || '').toLowerCase().includes(userSearch.toLowerCase()) ||
+  (u.email || '').toLowerCase().includes(userSearch.toLowerCase())
+);
+  return (
+    <div className="admin-panel">
+      <h2>🛡️ অ্যাডমিন প্যানেল</h2>
+      <p>Pending task গুলো দেখে Approve বা Reject করো।</p>
+<div className="admin-stats">
+  <div className="admin-stat">
+    <strong>{items.length}</strong>
+    <span>Pending Task</span>
+  </div>
+  <div className="admin-stat admin-stat-ok">
+    <strong>🛡️</strong>
+    <span>Admin Active</span>
+  </div>
+</div>
+<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadOrders(); loadPendingWds(); } }} disabled={loading}>
+        🔄 রিফ্রেশ করো
+      </button>
+
+      {message && <p className="admin-message">{message}</p>}
+
+      {loading ? (
+        <p>লোড হচ্ছে...</p>
+      ) : items.length === 0 ? (
+        <p className="admin-empty">কোনো pending task নাই। 🎉</p>
+      ) : (
+        <div className="admin-list">
+          {items.map((item) => (
+            <div className="admin-item" key={item.id}>
+              <strong>{item.task_title}</strong>
+              <p>👤 {item.user_email}</p>
+              <p>🪙 {item.reward_coins} কয়েন</p>
+              <p>📝 Proof: {item.proof}</p>{item.proof && item.proof.startsWith('http') && <a href={item.proof} target="_blank" rel="noreferrer"><img src={item.proof} alt="প্রমাণ" style={{ maxWidth: '100%', borderRadius: '8px', marginTop: '6px' }} /></a>}
+              <p>🕒 {new Date(item.submitted_at).toLocaleString('bn-BD')}</p>
+              <div className="admin-actions">
+                <button
+                  className="admin-approve"
+                  onClick={() => approve(item.id)}
+                  disabled={busyId === item.id}
+                >
+                  ✅ Approve
+                </button>
+                <button
+                  className="admin-reject"
+                  onClick={() => reject(item.id)}
+                  disabled={busyId === item.id}
+                >
+                  ❌ Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}{userRole === 'admin' && (<><h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
+{stats ? (
+  <>
+    <div className="admin-stats">
+      <div className="admin-stat">
+        <strong>{stats.dep_count}</strong>
+        <span>Approved Deposit</span>
+      </div>
+      <div className="admin-stat">
+        <strong>৳{stats.dep_taka}</strong>
+        <span>মোট জমা</span>
+      </div>
+      <div className="admin-stat admin-stat-ok">
+        <strong>{stats.dep_coins}</strong>
+        <span>মোট কয়েন দেওয়া</span>
+      </div>
+      <div className="admin-stat">
+        <strong>{stats.task_count}</strong>
+        <span>Approved Task</span>
+      </div>
+      <div className="admin-stat admin-stat-ok">
+        <strong>৳{stats.wd_taka}</strong>
+        <span>মোট Withdraw ({stats.wd_count})</span>
+      </div>
+    </div>
+    <h2 style={{ marginTop: '16px', fontSize: '20px' }}>🕒 সাম্প্রতিক Approved Deposit</h2>
+    {stats.recent_deposits && stats.recent_deposits.length === 0 ? (
+      <p className="admin-empty">এখনো কোনো approved deposit নাই।</p>
+    ) : (<>
+      <div className="admin-list">
+        {stats.recent_deposits.slice(0, visibleCount).map((d, i) => (
+          <div className="admin-item" key={i}>
+            <strong>৳{d.amount_taka} — {d.method === 'bkash' ? 'বিকাশ' : 'নগদ'}</strong>
+            <p>👤 {d.user_email}</p>
+            <p>🔑 TrxID: {d.trx_id}</p>
+            <p>📱 Sender: {d.sender_number}</p>
+            <p>🕒 {new Date(d.created_at).toLocaleString('bn-BD')}</p>
+          </div>
+        ))}
+      </div>{stats.recent_deposits.length > visibleCount && (
+  <button className="admin-refresh" onClick={() => setVisibleCount(visibleCount + 20)} style={{ marginTop: '12px' }}>
+    ⬇️ আরও দেখাও ({stats.recent_deposits.length - visibleCount} ta baki)
+  </button>
+)}
+ </>)}
+  </>
+) : (
+  <p>Stats লোড হচ্ছে...</p>
+)}
+   <h2 style={{ marginTop: '24px' }}>💰 Pending Deposit</h2>
+{depLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : deposits.length === 0 ? (
+  <p className="admin-empty">কোনো pending deposit নাই। 🎉</p>
+) : (
+  <div className="admin-list">
+    {deposits.map((dep) => (
+      <div className="admin-item" key={dep.id}>
+        <strong>৳{dep.amount_taka} — {dep.method === 'bkash' ? 'বিকাশ' : 'নগদ'}</strong>
+        <p>👤 {dep.user_email}</p>
+        <p>🔑 TrxID: {dep.trx_id}</p>
+        <p>📱 Sender: {dep.sender_number}</p>
+        <p>🕒 {new Date(dep.created_at).toLocaleString('bn-BD')}</p>
+        <div className="admin-actions">
+          <button
+            className="admin-approve"
+            onClick={() => approveDeposit(dep.id)}
+            disabled={busyId === dep.id}
+          >
+            ✅ Approve
+          </button>
+          <button
+            className="admin-reject"
+            onClick={() => rejectDeposit(dep.id)}
+            disabled={busyId === dep.id}
+          >
+            ❌ Reject
+          </button>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+   <h2 style={{ marginTop: '24px' }}>👷 অর্ডার টাস্কের কাজ</h2>
+{workLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : workItems.length === 0 ? (
+  <p>কোনো কাজ জমা নাই। 🎉</p>
+) : (
+  workItems.map((w) => (
+    <div className="order-work-item" key={w.id}>
+      <strong>{w.platform} {w.service} — {w.worker_reward} কয়েন</strong>
+      <p>👤 {w.worker_email}</p>
+      <p>🔗 <a href={w.link} target="_blank" rel="noreferrer">{w.link}</a></p>
+<p>📝 প্রমাণ: {w.proof}</p>
+{w.proof_url && <a href={w.proof_url} target="_blank" rel="noreferrer"><img src={w.proof_url} alt="প্রমাণ" style={{ maxWidth: '100%', borderRadius: '8px', marginTop: '6px' }} /></a>}
+      <button disabled={busyId === w.id} onClick={() => approveWork(w.id)}>✅ Approve + পেমেন্ট</button>
+      <button disabled={busyId === w.id} onClick={() => rejectWork(w.id)}>❌ Reject</button>
+    </div>
+  ))
+)}<h2 style={{ marginTop: '24px' }}>💸 Withdrawal Requests</h2>
+     {wdResult && <p style={{ margin: '8px 0', fontWeight: 700}}>{wdResult}</p>}
+{pendingWds.length === 0 ? (
+  <p className="admin-empty">কোনো withdrawal request নাই। 🎉</p>
+) : (
+  <div className="admin-list">
+    {pendingWds.map((w) => (
+      <div key={w.id} className="admin-item">
+        <p>👤 {w.user_name || 'নাম নাই'}</p>
+        <p>📧 {w.user_email}</p>
+        <p>💰 উত্তোলন: ৳{w.amount_taka} ({w.method})</p>
+        <p>🪙 কাটা কয়েন: {w.coins_spent} (ফি {w.fee_coins})</p>
+        <p>📱 নম্বর: {w.number}</p>
+        <p>💳 বর্তমান ব্যালেন্স: {w.balance_coins} কয়েন</p>
+        <p>📅 {new Date(w.created_at).toLocaleString('bn-BD')}</p>
+<p>📌 Status: {w.status === 'pending' ? '⏳ In Review' : w.status === 'approved' ? '✅ Paid' : '❌ Rejected'}</p>
+{w.status === 'pending' && (
+  <>
+    <button className="admin-approve" disabled={busyId === w.id} onClick={() => approveWithdrawal(w.id)}>✅ Approve (টাকা পাঠানো হয়েছে)</button>
+    <button className="admin-reject" disabled={busyId === w.id} onClick={() => rejectWithdrawal(w.id)}>❌ Reject + ফেরত</button>
+  </>
+)}
+      </div>
+    ))}
+  </div>
+)}
+<h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
+{ordLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : orders.length === 0 ? (
+  <p className="admin-empty">কোনো service order নাই। 🎉</p>
+) : (
+  <div className="admin-list">
+    {orders.map((o) => (
+      <div className="admin-item" key={o.id}>
+        <strong>{o.platform} {o.service} — {o.quantity} টি — {o.coins_spent} কয়েন</strong>
+        <p>👤 {o.user_email}</p>
+        {o.social_name && <p>📛 {o.social_name}</p>}
+        <p>🔗 {o.link}</p>
+        <p>📌 {o.status}</p><p>✅ হয়েছে: {o.units_done || 0}/{o.quantity} টি</p>
+<div style={{ background: '#e5e7eb', borderRadius: '999px', height: '8px', overflow: 'hidden' }}><div style={{ width: `${o.quantity > 0 ? Math.round(((o.units_done || 0) / o.quantity) * 100) : 0}%`, background: '#fbbf24', height: '100%', borderRadius: '999px' }}></div></div>
+        <p>🕒 {new Date(o.created_at).toLocaleString('bn-BD')}</p>
+        {o.status === 'pending' && (
+          <div className="admin-actions">
+            <button
+              className="admin-approve"
+              onClick={() => completeOrder(o.id)}
+              disabled={busyId === o.id}
+            >
+              ✅ Complete
+            </button>
+            <button
+              className="admin-reject"
+              onClick={() => rejectOrder(o.id)}
+              disabled={busyId === o.id}
+            >
+              ❌ Reject + ফেরত
+            </button>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+)}
+<h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
+<input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
+<button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
+{usersLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : filteredUsers.length === 0 ? (
+  <p className="admin-empty">কোনো ইউজার পাওয়া যায়নি।</p>
+) : (
+  <div className="admin-list">
+    {filteredUsers.map((u) => {
+      const lastSeen = u.last_seen_at ? new Date(u.last_seen_at) : null;
+      const isActive = lastSeen && (Date.now() - lastSeen.getTime()) < 5 * 60 * 1000;
+      const days = Math.floor((Date.now() - new Date(u.joined_at).getTime()) / (1000 * 60 * 60 * 24));
+      return (
+        <div key={u.id} className="admin-item">
+          <p>👤 {u.name || 'নাম নাই'}</p>
+          <p>📧 {u.email}</p>
+          <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
+          <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
+          <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
+        </div>
+      );
+    })}
+  </div>
+)}
+</>)} </div>
+  );
+}
+const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
+
+function Deposit({ onWalletUpdated }) {
+  const [method, setMethod] = useState('bkash');
+  const [amount, setAmount] = useState('');
+  const [trxId, setTrxId] = useState('');
+  const [sender, setSender] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [logoOk, setLogoOk] = useState({ bkash: true, nagad: true });
+
+  const BKASH_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/BKash_Logo_%28bangla%29.svg/250px-BKash_Logo_%28bangla%29.svg.png';
+  const NAGAD_LOGO = 'https://images.seeklogo.com/logo-png/35/1/nagad-logo-png_seeklogo-355240.png';
+
+  async function loadHistory() {
+    const { data, error } = await supabase.rpc('get_my_deposits');
+    if (!error && data?.success) setHistory(data.deposits || []);
+  }
+
+  useEffect(() => { loadHistory(); }, []);
+
+  async function submitDeposit() {
+    const amt = Number(amount);
+    if (!amt || amt < 10) { setMessage('কমপক্ষে ৳১০ জমা করতে হবে।'); return; }
+    if (!trxId.trim()) { setMessage('Transaction ID দাও।'); return; }
+    setLoading(true);
+    setMessage('');
+    const { data, error } = await supabase.rpc('submit_deposit', {
+      p_method: method,
+      p_amount_taka: amt,
+      p_trx_id: trxId.trim(),
+      p_sender_number: sender.trim()
+    });
+    setLoading(false);
+    if (error) { setMessage('ভুল: ' + error.message); return; }
+    if (data?.success && data?.approved) {
+      setMessage('✅ সফল! ৳' + amt + ' জমা হয়েছে — ' + (amt * 10) + ' কয়েন যোগ হয়েছে।');
+      setAmount(''); setTrxId(''); setSender('');
+      await onWalletUpdated?.();
+    } else if (data?.success) {
+      setMessage('⏳ জমা দেওয়া হয়েছে — Transaction ID মিলে নাই, অ্যাডমিন চেক করছে।');
+      setAmount(''); setTrxId(''); setSender('');
+    } else {
+      setMessage(data?.message || 'জমা দেওয়া যায়নি।');
+    }
+    loadHistory();
+  }
+
+  return (
+    <div className="deposit-panel">
+      <h2>💰 ডিপোজিট</h2>
+      <p>বিকাশ / নগদে টাকা পাঠিয়ে Transaction ID দাও — মিলে গেলেই অটো-অ্যাপ্রুভ হবে।</p>
+
+      <div className="deposit-payto">
+        <p>📲 এই নম্বরে টাকা পাঠাও (Send Money):</p>
+        <strong>{OWNER_NUMBER}</strong>
+      </div>
+
+      <div className="deposit-methods">
+        <button className={method === 'bkash' ? 'method-card method-selected' : 'method-card'} onClick={() => setMethod('bkash')}>
+          <div className="method-logo bkash-logo">
+            {logoOk.bkash ? <img src={BKASH_LOGO} alt="bKash" onError={() => setLogoOk({ ...logoOk, bkash: false })} /> : <span>bKash</span>}
+          </div>
+          <strong>বিকাশ</strong>
+          <small>Personal Send Money</small>
+        </button>
+        <button className={method === 'nagad' ? 'method-card method-selected' : 'method-card'} onClick={() => setMethod('nagad')}>
+          <div className="method-logo nagad-logo">
+            {logoOk.nagad ? <img src={NAGAD_LOGO} alt="Nagad" onError={() => setLogoOk({ ...logoOk, nagad: false })} /> : <span>নগদ</span>}
+          </div>
+          <strong>নগদ</strong>
+          <small>Personal Send Money</small>
+        </button>
+      </div>
+
+      <div className="deposit-form">
+        <label>টাকার পরিমাণ (৳)</label>
+        <input type="number" min="10" placeholder="যেমন: 100" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <label>Transaction ID (TrxID)</label>
+        <input type="text" placeholder="যেমন: 9HX7K2M4P1" value={trxId} onChange={(e) => setTrxId(e.target.value)} />
+        <label>তোমার নম্বর (যে নম্বর থেকে পাঠিয়েছো)</label>
+        <input type="tel" placeholder="01XXXXXXXXX" value={sender} onChange={(e) => setSender(e.target.value)} />
+        <button className="deposit-submit" onClick={submitDeposit} disabled={loading}>
+          {loading ? 'চেক করা হচ্ছে...' : '✅ জমা দাও'}
+        </button>
+      </div>
+
+      {message && <p className="deposit-message">{message}</p>}
+
+      <div className="deposit-note">
+        <p>💡 ১০ কয়েন = ৳১ — ৳১০০ জমা করলে ১০০০ কয়েন পাবে।</p>
+        <p>🔒 একটা Transaction ID একবারই ব্যবহার করা যাবে।</p>
+      </div>
+
+      {history.length > 0 && (
+        <div className="deposit-history">
+          <h3>📋 আমার জমার ইতিহাস</h3>
+          {history.map((d) => (
+            <div key={d.id} className="deposit-history-item">
+              <strong>৳{d.amount_taka}</strong>
+              <span>{d.method === 'bkash' ? 'বিকাশ' : 'নগদ'} • {d.trx_id}</span>
+              <span className={d.status === 'approved' ? 'status-approved' : d.status === 'pending' ? 'status-pending' : 'status-rejected'}>
+                {d.status === 'approved' ? '✅ অনুমোদিত' : d.status === 'pending' ? '⏳ চেক হচ্ছে' : '❌ বাতিল'}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+function Login() {
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');const [refCode, setRefCode] = useState(() => localStorage.getItem('sotto_pending_referral') || '');
+  const [loading, setLoading] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    const result = mode === 'signup'
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
+
+    setLoading(false);
+if (!result.error && refCode.trim()) {
+  localStorage.setItem('sotto_pending_referral', refCode.trim().toUpperCase());
+      }
+    if (result.error) {
+      setMessage(result.error.message);
+    } else if (mode === 'signup' && !result.data.session) {
+      setMessage('আপনার অ্যাকাউন্ট যাচাই করতে ইমেইল চেক করুন।');
+    }
+  }
+
+  async function googleLogin() {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin }
+    });
+    if (error) setMessage(error.message);
+  }
+
+  return (
+    <div className="login-page">
+      <div className="login-card">
+        <div className="login-logo">🪙</div>
+        <h1>SottoEarn</h1>
+        <p className="login-subtitle">কয়েন আয় করুন। পুরস্কার পান।</p>
+
+        <div className="login-tabs">
+          <button className={mode === 'login' ? 'active' : ''}
+            onClick={() => setMode('login')}>লগইন</button>
+          <button className={mode === 'signup' ? 'active' : ''}
+            onClick={() => setMode('signup')}>সাইন আপ</button>
+        </div>
+
+        <form onSubmit={submit}>
+          <label>ইমেইল ঠিকানা</label>
+          <input type="email" value={email}
+            onChange={e => setEmail(e.target.value)}
+            placeholder="ইমেইল লিখুন" required />
+          <label>পাসওয়ার্ড</label>
+          <input type="password" value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder="পাসওয়ার্ড লিখুন" minLength={6} required />
+         {mode === 'signup' && (<>
+  <label>রেফারেল কোড (যদি থাকে)</label>
+  <input type="text" value={refCode}
+    onChange={e => setRefCode(e.target.value)}
+    placeholder="যেমন: URHAS3959" />
+</>)} <button className="primary-btn" disabled={loading}>
+            {loading ? 'অনুগ্রহ করে অপেক্ষা করুন...' : mode === 'login' ? 'লগইন' : 'অ্যাকাউন্ট তৈরি করুন'}
+          </button>
+        </form>
+
+        <div className="or-divider">অথবা</div>
+        <button className="google-btn" onClick={googleLogin}>
+          G Google দিয়ে চালিয়ে যান
+        </button>
+        {message && <div className="login-message">{message}</div>}
+      </div>
+    </div>
+  );
+}
