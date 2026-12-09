@@ -1823,7 +1823,8 @@ body, .earn-app {
   color: #b45309;
   padding: 5px 14px;
   font-size: 15px;
-}/* ===== Service Kinun — Premium ===== */
+}/* ===== Service Kinun — Premium ===== */.task-item:nth-child(5) { background: linear-gradient(135deg, #ec4899, #db2777); }
+.task-item:nth-child(5) button { background: linear-gradient(135deg, #be185d, #9d174d); }
 .services-title {
   background: linear-gradient(135deg, #6d28d9, #db2777, #f59e0b);
   color: #fff;
