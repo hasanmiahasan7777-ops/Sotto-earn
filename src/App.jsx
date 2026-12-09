@@ -489,7 +489,7 @@ async function submitWithdraw() {
       <button onClick={handleVideoAd} disabled={videoAd.status !== 'idle'}>
   {videoAd.status === 'idle' ? '▶ ভিডিও দেখুন' : videoAd.status === 'waiting' ? `⏳ ${videoAd.secs} সেকেন্ড...` : videoAd.status === 'claiming' ? '⏳...' : '✅ ১ কয়েন পেলে!'}
 </button>
-</div><div className="task-item"></div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+</div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
     <h3>✈️ Telegram Join</h3>
     <p>Telegram channel join koro, screenshot dao — Admin approve korle 1 coin pabe।</p>
