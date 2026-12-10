@@ -7,6 +7,7 @@ const COLS = 6, ROWS = 9, CELL = 52, GAP = 6, PAD = 9, TOP = 10;
 const BW = COLS * CELL + (COLS - 1) * GAP; // 342
 const BH = ROWS * CELL + (ROWS - 1) * GAP; // 516
 const W = 360, H = TOP + BH + 10; // 536
+const SCALE = 2; // 2x resolution — phone e sharp dekhabe
 const COLORS = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
 const DARK = ['#b91c1c', '#b45309', '#15803d', '#1d4ed8', '#7e22ce'];
 const colorCountForLevel = (lv) => (lv <= 2 ? 3 : lv <= 4 ? 4 : 5);
@@ -27,6 +28,18 @@ export default function BlockPuzzle({ onExit, onScore }) {
   const [hint, setHint] = useState('👆 Column e tap kore block felun — 3 ta ek rong millei clear!');
 
   function emptyGrid() { return Array.from({ length: ROWS }, () => Array(COLS).fill(-1)); }
+  // Shurute nicher 3 row block diye vora thakbe — board rongin lagbe, khali lagbe na
+  function freshGrid(n) {
+    const grid = emptyGrid();
+    for (let r = ROWS - 3; r < ROWS; r++) for (let c = 0; c < COLS; c++) grid[r][c] = randColor(n);
+    // Shurutei kono 3+ match thakle oi cell gula abar roll koro
+    for (let t = 0; t < 20; t++) {
+      const groups = findGroups(grid);
+      if (!groups.length) break;
+      for (const grp of groups) for (const [r, c] of grp) grid[r][c] = randColor(n);
+    }
+    return grid;
+  }
   function randColor(n) { return Math.floor(Math.random() * n); }
   function cellX(c) { return PAD + c * (CELL + GAP); }
   function cellY(r) { return TOP + r * (CELL + GAP); }
@@ -36,7 +49,7 @@ export default function BlockPuzzle({ onExit, onScore }) {
     const nx = randColor(n);
     setNextColor(nx);
     return {
-      grid: emptyGrid(), falling: [], parts: [], floats: [],
+      grid: freshGrid(n), falling: [], parts: [], floats: [],
       score: 0, level: lv, target: targetForLevel(lv),
       started: true, over: false, levelDone: false, next: nx, selCol: 2, colors: n,
     };
@@ -132,8 +145,8 @@ export default function BlockPuzzle({ onExit, onScore }) {
     const lv = S.level + 1;
     S.level = lv; setLevel(lv);
     S.target = targetForLevel(lv); setTarget(S.target);
-    S.grid = emptyGrid();
     S.colors = colorCountForLevel(lv);
+    S.grid = freshGrid(S.colors);
     S.next = randColor(S.colors); setNextColor(S.next);
     S.levelDone = false; setLevelDone(false);
     setHint('🎉 Level ' + lv + ' — target ' + S.target + ' score!');
@@ -167,6 +180,7 @@ export default function BlockPuzzle({ onExit, onScore }) {
     const cv = canvasRef.current;
     if (!cv) return;
     const ctx = cv.getContext('2d');
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); // 2x sharp
     let raf;
     const tick = () => {
       const S = g.current;
@@ -181,12 +195,12 @@ export default function BlockPuzzle({ onExit, onScore }) {
       if (!S) return;
       // empty cells
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
         rr(ctx, cellX(c), cellY(r), CELL, CELL, 10); ctx.fill();
       }
       // selected column highlight
       if (S.started && !S.over && !S.levelDone) {
-        ctx.fillStyle = 'rgba(251,191,36,0.12)';
+        ctx.fillStyle = 'rgba(251,191,36,0.07)';
         rr(ctx, cellX(S.selCol), TOP - 5, CELL, BH + 10, 10); ctx.fill();
         // next-block ghost above the column
         const gx = cellX(S.selCol), gy = TOP - CELL - 4;
@@ -200,11 +214,16 @@ export default function BlockPuzzle({ onExit, onScore }) {
       // locked blocks
       const drawBlock = (x, y, ci) => {
         const grad = ctx.createLinearGradient(x, y, x, y + CELL);
-        grad.addColorStop(0, COLORS[ci]); grad.addColorStop(1, DARK[ci]);
+        grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.25, COLORS[ci]); grad.addColorStop(1, DARK[ci]);
         ctx.fillStyle = grad;
         rr(ctx, x, y, CELL, CELL, 12); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5;
+        rr(ctx, x + 1, y + 1, CELL - 2, CELL - 2, 11); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
         rr(ctx, x + 6, y + 5, CELL - 12, 14, 7); ctx.fill();
+        // choto sparkle
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.arc(x + CELL - 12, y + 12, 3, 0, Math.PI * 2); ctx.fill();
       };
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         if (S.grid[r][c] >= 0) drawBlock(cellX(c), cellY(r), S.grid[r][c]);
@@ -283,8 +302,8 @@ export default function BlockPuzzle({ onExit, onScore }) {
   };
 
   return (
-    <div className="snake-wrap">
-      <div className="snake-top">
+    <div className="snake-wrap" style={{ background: 'linear-gradient(160deg,#042f2e,#0f766e 55%,#064e3b)', border: '2px solid rgba(245,158,11,0.65)' }}>
+      <div className="snake-top" style={{ background: 'linear-gradient(90deg,#78350f,#b45309)', border: '2px solid #fbbf24' }}>
         <span>🏆 {score}</span>
         <span>Level {level} • 🎯 {score}/{target}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -294,7 +313,7 @@ export default function BlockPuzzle({ onExit, onScore }) {
         </span>
       </div>
       <div className="snake-board">
-        <canvas ref={canvasRef} width={W} height={H} onPointerDown={onTap} />
+        <canvas ref={canvasRef} width={W * SCALE} height={H * SCALE} style={{ width: '100%', height: 'auto' }} onPointerDown={onTap} />
         {!started && (
           <div className="snake-start">
             <h3 style={{ color: '#fff', fontSize: 26, margin: 0, textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>🧩 Block Puzzle</h3>
