@@ -155,8 +155,11 @@ export default function Shopping({ userRole }) {
     );
   }
 
-  function statusPill(s) {
-    const map = { pending: ['#fef3c7', '#92400e', '⏳ পেন্ডিং'], confirmed: ['#dbeafe', '#1e40af', '✅ কনফার্ম'], delivered: ['#dcfce7', '#166534', '📦 ডেলিভারড'], cancelled: ['#fee2e2', '#991b1b', '❌ বাতিল'] };
+  function payLabel(m) {
+    return m === 'Cash on Delivery' ? 'ক্যাশ অন ডেলিভারি' : m;
+  }
+
+  function statusPill(s) {    const map = { pending: ['#fef3c7', '#92400e', '⏳ পেন্ডিং'], confirmed: ['#dbeafe', '#1e40af', '✅ কনফার্ম'], delivered: ['#dcfce7', '#166534', '📦 ডেলিভারড'], cancelled: ['#fee2e2', '#991b1b', '❌ বাতিল'] };
     const c = map[s] || map.pending;
     return <span style={{ background: c[0], color: c[1], fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 20 }}>{c[2]}</span>;
   }
@@ -260,7 +263,7 @@ export default function Shopping({ userRole }) {
               <img src={o.image_url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700 }}>{o.product_name} × {o.qty}</div>
-                <div style={{ color: ORANGE, fontWeight: 800 }}>৳{o.total.toLocaleString('en-IN')} • {o.payment_method}</div>
+                <div style={{ color: ORANGE, fontWeight: 800 }}>৳{o.total.toLocaleString('en-IN')} • {payLabel(o.payment_method)}</div>
                 <div style={{ fontSize: 12, color: '#64748b' }}>{new Date(o.created_at).toLocaleString('bn-BD')}</div>
                 <div style={{ marginTop: 4 }}>{statusPill(o.status)}</div>
               </div>
@@ -277,7 +280,7 @@ export default function Shopping({ userRole }) {
               <div style={{ fontWeight: 700 }}>{o.product_name} × {o.qty} — ৳{o.total.toLocaleString('en-IN')}</div>
               <div style={{ fontSize: 13 }}>{o.name} • {o.phone}</div>
               <div style={{ fontSize: 13, color: '#64748b' }}>{o.address}</div>
-              <div style={{ fontSize: 13 }}>{o.payment_method} • Txn: {o.txn_id || '-'} • {o.user_email || ''}</div>
+              <div style={{ fontSize: 13 }}>{payLabel(o.payment_method)} • Txn: {o.txn_id || '-'} • {o.user_email || ''}</div>
               <div style={{ marginTop: 6, display: 'flex', gap: 6, alignItems: 'center' }}>
                 {statusPill(o.status)}
                 {o.status === 'pending' && <button onClick={() => setStatus(o.id, 'confirmed')} style={{ padding: '4px 10px', borderRadius: 6, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Confirm</button>}
@@ -320,7 +323,7 @@ export default function Shopping({ userRole }) {
             <input value={oAddress} onChange={(e) => setOAddress(e.target.value)} placeholder="ঠিকানা (বাসা, রোড, থানা, জেলা)" style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
             <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
               {['bKash', 'Nagad', 'Cash on Delivery'].map((m) => (
-                <button key={m} onClick={() => setOPay(m)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', fontWeight: 800, fontSize: m === 'Cash on Delivery' ? 12 : 14, cursor: 'pointer', background: oPay === m ? (m === 'bKash' ? '#db2777' : m === 'Nagad' ? '#f97316' : '#16a34a') : '#e2e8f0', color: oPay === m ? '#fff' : '#334155' }}>{m === 'Cash on Delivery' ? '💵 COD' : m}</button>
+                <button key={m} onClick={() => setOPay(m)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', fontWeight: 800, fontSize: m === 'Cash on Delivery' ? 11 : 14, cursor: 'pointer', background: oPay === m ? (m === 'bKash' ? '#db2777' : m === 'Nagad' ? '#f97316' : '#16a34a') : '#e2e8f0', color: oPay === m ? '#fff' : '#334155' }}>{m === 'Cash on Delivery' ? 'ক্যাশ অন ডেলিভারি' : m}</button>
               ))}
             </div>
             {oPay !== 'Cash on Delivery' && (
