@@ -65,6 +65,11 @@ export default function Shopping({ userRole }) {
   const [fActive, setFActive] = useState(true);
   const [fMsg, setFMsg] = useState('');
   const [fLoading, setFLoading] = useState(false);
+  const [fGallery, setFGallery] = useState([]);
+  const [gIdx, setGIdx] = useState(0);
+  const [upMain, setUpMain] = useState(false);
+  const [upGal, setUpGal] = useState(false);
+  const formRef = useRef(null);
 
   async function loadProducts() {
     setLoading(true);
@@ -168,6 +173,7 @@ export default function Shopping({ userRole }) {
     setFId(null); setFName(''); setFCat('Dress'); setFPrice(''); setFOld('');
     setFImg(''); setFVideo(''); setFDesc(''); setFColors(''); setFSizes('');
     setFStock('100'); setFTrend(false); setFTop(false); setFFlash(false); setFActive(true);
+    setFGallery([]);
   }
 
   function editProduct(p) {
@@ -175,9 +181,15 @@ export default function Shopping({ userRole }) {
     setFPrice(String(p.price)); setFOld(p.old_price ? String(p.old_price) : '');
     setFImg(p.image_url || ''); setFVideo(p.video_url || ''); setFDesc(p.description || '');
     setFColors((p.colors || []).join(', ')); setFSizes((p.sizes || []).join(', '));
+    setFGallery(p.gallery_urls || []);
     setFStock(String(p.stock ?? 100));
     setFTrend(!!p.is_trending); setFTop(!!p.is_top_sell); setFFlash(!!p.is_flash);
-    setFActive(p.active !== false); setFMsg('');
+    setFActive(p.active !== false);
+    setFMsg('✏️ ' + p.name + ' এডিট করছেন — উপরে ফর্মে change করুন।');
+    setTimeout(() => {
+      if (formRef.current) formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 50);
   }
 
   async function saveProduct() {
@@ -189,7 +201,7 @@ export default function Shopping({ userRole }) {
       p_name: fName.trim(), p_category: fCat, p_price: price,
       p_old_price: parseInt(fOld, 10) || null,
       p_image_url: fImg.trim() || null, p_video_url: fVideo.trim() || null,
-      p_description: fDesc.trim() || null,
+      p_description: fDesc.trim() || null, p_gallery_urls: fGallery,
       p_colors: splitList(fColors), p_sizes: splitList(fSizes),
       p_stock: parseInt(fStock, 10) || 0,
       p_is_trending: fTrend, p_is_top_sell: fTop, p_is_flash: fFlash,
@@ -211,6 +223,7 @@ export default function Shopping({ userRole }) {
       p_id: p.id, p_name: p.name, p_category: p.category, p_price: p.price,
       p_old_price: p.old_price, p_image_url: p.image_url,
       p_video_url: p.video_url || null, p_description: p.description || null,
+      p_gallery_urls: p.gallery_urls || [],
       p_colors: p.colors || [], p_sizes: p.sizes || [],
       p_stock: patch.stock !== undefined ? patch.stock : (p.stock ?? 0),
       p_is_trending: !!p.is_trending, p_is_top_sell: !!p.is_top_sell, p_is_flash: !!p.is_flash,
@@ -226,6 +239,46 @@ export default function Shopping({ userRole }) {
 
   function bumpStock(p, d) {
     updateProductFull(p, { stock: Math.max(0, (p.stock || 0) + d) });
+  }
+
+  // ---- Photo upload (Supabase Storage bucket "product-images") ----
+  async function uploadImage(file) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    const { error } = await supabase.storage.from('product-images').upload(path, file);
+    if (error) throw error;
+    const { data } = supabase.storage.from('product-images').getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  async function onMainPhoto(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setUpMain(true); setFMsg('');
+    try {
+      const url = await uploadImage(file);
+      setFImg(url); setFMsg('✅ ছবি আপলোড হয়েছে!');
+    } catch (err) {
+      setFMsg('ছবি আপলোড হয়নি: ' + err.message);
+    }
+    setUpMain(false);
+    e.target.value = '';
+  }
+
+  async function onGalleryPhotos(e) {
+    const files = Array.from(e.target.files || []).slice(0, 4 - fGallery.length);
+    if (!files.length) return;
+    setUpGal(true); setFMsg('');
+    try {
+      const urls = [];
+      for (const file of files) urls.push(await uploadImage(file));
+      setFGallery([...fGallery, ...urls]);
+      setFMsg('✅ ' + urls.length + 'টি ছবি আপলোড হয়েছে!');
+    } catch (err) {
+      setFMsg('ছবি আপলোড হয়নি: ' + err.message);
+    }
+    setUpGal(false);
+    e.target.value = '';
   }
 
   function videoEmbed(url) {
@@ -259,7 +312,7 @@ export default function Shopping({ userRole }) {
     const d = discount(p);
     return (
       <div key={p.id} style={card}>
-        <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => { setDetail(p); setSelColor(''); setSelSize(''); }}>
+        <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => { setDetail(p); setGIdx(0); setSelColor(''); setSelSize(''); }}>
           <img src={p.image_url} alt={p.name} style={imgStyle} loading="lazy" />
           {d > 0 && (
             <span style={{ position: 'absolute', top: 0, left: 0, background: '#ef4444', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 6px', borderRadius: '0 0 8px 0' }}>
@@ -270,7 +323,7 @@ export default function Shopping({ userRole }) {
             <span style={{ position: 'absolute', bottom: 6, right: 6, background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 7px', borderRadius: 20 }}>▶ ভিডিও</span>
           )}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, minHeight: 32, lineHeight: 1.25, cursor: 'pointer' }} onClick={() => { setDetail(p); setSelColor(''); setSelSize(''); }}>{p.name}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, minHeight: 32, lineHeight: 1.25, cursor: 'pointer' }} onClick={() => { setDetail(p); setGIdx(0); setSelColor(''); setSelSize(''); }}>{p.name}</div>
         <div style={priceStyle}>৳{p.price.toLocaleString('en-IN')}</div>
         {p.old_price > p.price && (
           <div style={{ fontSize: 11, color: '#94a3b8', textDecoration: 'line-through' }}>৳{p.old_price.toLocaleString('en-IN')}</div>
@@ -290,6 +343,8 @@ export default function Shopping({ userRole }) {
   }
 
   const f = flash[flashIdx];
+  const detailImgs = detail ? [detail.image_url, ...(detail.gallery_urls || [])].filter(Boolean) : [];
+  const detailCur = detailImgs[Math.min(gIdx, Math.max(0, detailImgs.length - 1))] || (detail && detail.image_url);
   const tabBtn = (active) => ({
     flex: 1, padding: '8px 2px', borderRadius: 8, border: 'none', fontWeight: 800,
     fontSize: 12, cursor: 'pointer', background: active ? ORANGE : '#e2e8f0',
@@ -430,7 +485,7 @@ export default function Shopping({ userRole }) {
       {/* Admin — Product Add / Edit / Delete / Stock */}
       {tab === 'manage' && userRole === 'admin' && (
         <div style={{ marginTop: 12 }}>
-          <div style={{ background: '#fff', borderRadius: 12, padding: 12, border: '1px solid #f1f5f9' }}>
+          <div ref={formRef} style={{ background: '#fff', borderRadius: 12, padding: 12, border: '1px solid #f1f5f9' }}>
             <div style={{ fontWeight: 900, fontSize: 16, marginBottom: 8 }}>{fId ? '✏️ প্রোডাক্ট এডিট করুন' : '➕ নতুন প্রোডাক্ট যোগ করুন'}</div>
             <input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="পণ্যের নাম *" style={inputStyle} />
             <div style={{ display: 'flex', gap: 6 }}>
@@ -444,6 +499,30 @@ export default function Shopping({ userRole }) {
               <input value={fOld} onChange={(e) => setFOld(e.target.value)} placeholder="আগের দাম (৳)" type="number" style={{ ...inputStyle, flex: 1 }} />
             </div>
             <input value={fImg} onChange={(e) => setFImg(e.target.value)} placeholder="ছবির লিংক (image URL)" style={inputStyle} />
+            <div style={{ display: 'flex', gap: 6, marginBottom: 8, alignItems: 'center' }}>
+              <label style={{ flex: 1, padding: 10, borderRadius: 8, border: '1px dashed #cbd5e1', textAlign: 'center', fontWeight: 700, cursor: 'pointer', background: '#f8fafc' }}>
+                📷 {upMain ? 'আপলোড হচ্ছে...' : 'মূল ছবি আপলোড করুন (ফোন থেকে)'}
+                <input type="file" accept="image/*" style={{ display: 'none' }} onChange={onMainPhoto} />
+              </label>
+              {fImg && <img src={fImg} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8 }} />}
+            </div>
+            <div style={{ marginBottom: 8 }}>
+              <label style={{ display: 'block', padding: 10, borderRadius: 8, border: '1px dashed #cbd5e1', textAlign: 'center', fontWeight: 700, cursor: 'pointer', background: '#f8fafc' }}>
+                📷 আরও ছবি যোগ করুন (৩-৪ টা)
+                <input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={onGalleryPhotos} />
+              </label>
+              {upGal && <p style={{ fontSize: 13, color: '#64748b', margin: '4px 0' }}>আপলোড হচ্ছে...</p>}
+              {fGallery.length > 0 && (
+                <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                  {fGallery.map((u, i) => (
+                    <div key={i} style={{ position: 'relative' }}>
+                      <img src={u} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8 }} />
+                      <button onClick={() => setFGallery(fGallery.filter((_, j) => j !== i))} style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: 'none', background: '#ef4444', color: '#fff', fontWeight: 800, cursor: 'pointer', fontSize: 11 }}>×</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
             <input value={fVideo} onChange={(e) => setFVideo(e.target.value)} placeholder="ভিডিও লিংক (YouTube / mp4 URL)" style={inputStyle} />
             <textarea value={fDesc} onChange={(e) => setFDesc(e.target.value)} placeholder="পণ্যের বিবরণ (details)" rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
             <input value={fColors} onChange={(e) => setFColors(e.target.value)} placeholder="কালার — কমা দিয়ে লিখুন (লাল, নীল, কালো)" style={inputStyle} />
@@ -492,7 +571,14 @@ export default function Shopping({ userRole }) {
       {detail && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: 16, width: '100%', maxWidth: 380, maxHeight: '90vh', overflowY: 'auto' }}>
-            <img src={detail.image_url} alt="" style={{ width: '100%', borderRadius: 10, objectFit: 'cover', maxHeight: 260 }} />
+            <img src={detailCur} alt="" style={{ width: '100%', borderRadius: 10, objectFit: 'cover', maxHeight: 260 }} />
+            {detailImgs.length > 1 && (
+              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                {detailImgs.map((u, i) => (
+                  <img key={i} src={u} alt="" onClick={() => setGIdx(i)} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, cursor: 'pointer', border: i === Math.min(gIdx, detailImgs.length - 1) ? '2px solid ' + ORANGE : '1px solid #e2e8f0' }} />
+                ))}
+              </div>
+            )}
             {detail.video_url && videoEmbed(detail.video_url) && (
               <iframe src={videoEmbed(detail.video_url)} title="product video" allowFullScreen style={{ width: '100%', height: 200, border: 'none', borderRadius: 10, marginTop: 8 }} />
             )}
