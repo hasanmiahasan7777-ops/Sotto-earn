@@ -1563,7 +1563,16 @@ async function loadStats() {
 
 const [coinReport, setCoinReport] = useState(null);
 const [coinError, setCoinError] = useState('');
-const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ', service_order_refund: '↩️ অর্ডার রিফান্ড', admin_zero_balance: '🚫 অ্যাডমিন ব্যালেন্স 0' };
+const [userAnalysis, setUserAnalysis] = useState(null);
+
+async function openUserAnalysis(uid) {
+  setUserAnalysis({ loading: true });
+  const { data, error } = await supabase.rpc('get_user_coin_analysis', { p_user_id: uid });
+  if (error) { alert(error.message); setUserAnalysis(null); return; }
+  if (data?.success) setUserAnalysis(data);
+  else { alert(data?.message || 'লোড হয় নাই'); setUserAnalysis(null); }
+}
+const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ', service_order_refund: '↩️ অর্ডার রিফান্ড', admin_zero_balance: '🚫 অ্যাডমিন ব্যালেন্স 0', withdrawal: '💸 উইথড্রয়াল' };
 
 async function loadCoinReport() {
   const { data, error } = await supabase.rpc('get_coin_income_report');
@@ -1716,6 +1725,7 @@ const filteredUsers = adminUsers.filter((u) =>
           <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
           <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
           {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
+          <button onClick={() => openUserAnalysis(u.id)} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: '#0f766e', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6 }}>📊 Analysis — কিভাবে কয়েন আয় করলো</button>
           {limitPick === u.id ? (
             <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
               <button onClick={() => adminLimitUser(u.id, 1)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>1 দিন</button>
@@ -1823,24 +1833,63 @@ const filteredUsers = adminUsers.filter((u) =>
       <div className="admin-list">
         {coinReport.top_users.map((u, i) => (
           <div className="admin-item" key={i}>
-            <strong>#{i + 1} {u.name || u.email || 'নাম নাই'}</strong>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+              <button onClick={() => openUserAnalysis(u.user_id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}><strong>#{i + 1} {u.name || u.email || 'নাম নাই'}</strong></button>
+              <button onClick={() => openUserAnalysis(u.user_id)} style={{ padding: '6px 10px', borderRadius: 8, border: 'none', background: '#0f766e', color: '#fff', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' }}>📊 Analysis</button>
+            </div>
             <p>📧 {u.email}</p>
             <p>🪙 {u.total_coins} কয়েন — ৳{(u.total_coins / 10).toFixed(1)}</p>
-            {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited</p>}
-            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-              {u.is_limited ? (
-                <button onClick={() => adminUnlimitUser(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>✅ Unlimit করো</button>
-              ) : (
-                <button onClick={() => adminLimitUser(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🚫 Limit করো</button>
-              )}
-              <button onClick={() => adminZeroBalance(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>0️⃣ Balance 0 করো</button>
-            </div>
+            {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
+            {limitPick === u.user_id ? (
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <button onClick={() => adminLimitUser(u.user_id, 1)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>1 দিন</button>
+                <button onClick={() => adminLimitUser(u.user_id, 3)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#ea580c', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>3 দিন</button>
+                <button onClick={() => adminLimitUser(u.user_id, null)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>স্থায়ী</button>
+                <button onClick={() => setLimitPick(null)} style={{ padding: 9, borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>✕</button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                {u.is_limited ? (
+                  <button onClick={() => adminUnlimitUser(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>✅ Unlimit করো</button>
+                ) : (
+                  <button onClick={() => setLimitPick(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🚫 Limit করো</button>
+                )}
+                <button onClick={() => adminZeroBalance(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>0️⃣ Balance 0 করো</button>
+              </div>
+            )}
           </div>
         ))}
       </div>
     )}
   </>) : coinError ? <p style={{ color: '#dc2626', fontWeight: 700 }}>হয়নি: {coinError} — SQL file ta run koro।</p> : <p>লোড হচ্ছে...</p>}
 </>)}
+{userAnalysis && (
+  <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setUserAnalysis(null)}>
+    <div style={{ background: '#fff', borderRadius: 16, padding: 16, width: '100%', maxWidth: 480, maxHeight: '85vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+      {userAnalysis.loading ? (
+        <p>লোড হচ্ছে...</p>
+      ) : (<>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3 style={{ margin: 0 }}>📊 {userAnalysis.name || userAnalysis.email || 'ইউজার'}</h3>
+          <button onClick={() => setUserAnalysis(null)} style={{ border: 'none', background: '#e2e8f0', borderRadius: 8, padding: '6px 10px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
+        </div>
+        <p style={{ color: '#64748b' }}>📧 {userAnalysis.email}</p>
+        <h4 style={{ margin: '14px 0 6px' }}>📊 সব সময় — কিভাবে কত কয়েন</h4>
+        {userAnalysis.sources.length === 0 ? <p>এখনো কোনো কয়েন আয় নাই।</p> : userAnalysis.sources.map((s, i) => (
+          <p key={i} style={{ margin: '4px 0' }}>{srcName[s.source_type] || s.source_type}: <strong>{s.total_coins} কয়েন</strong> ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
+        ))}
+        <h4 style={{ margin: '14px 0 6px' }}>🕒 গত ১ দিন</h4>
+        {userAnalysis.last1.length === 0 ? <p>গত ১ দিনে কোনো কয়েন আয় নাই।</p> : userAnalysis.last1.map((s, i) => (
+          <p key={i} style={{ margin: '4px 0' }}>{srcName[s.source_type] || s.source_type}: <strong>{s.total_coins} কয়েন</strong> ({s.times} বার)</p>
+        ))}
+        <h4 style={{ margin: '14px 0 6px' }}>🕒 সাম্প্রতিক লেনদেন (২০ টা)</h4>
+        {userAnalysis.recent.length === 0 ? <p>কোনো লেনদেন নাই।</p> : userAnalysis.recent.map((t, i) => (
+          <p key={i} style={{ margin: '4px 0', fontSize: 13 }}>{new Date(t.created_at).toLocaleString('bn-BD')} — {srcName[t.source_type] || t.source_type}: <strong style={{ color: t.coins_delta > 0 ? '#16a34a' : '#dc2626' }}>{t.coins_delta > 0 ? '+' : ''}{t.coins_delta} কয়েন</strong>{t.description ? ' — ' + t.description : ''}</p>
+        ))}
+      </>)}
+    </div>
+  </div>
+)}
 {adminTab === 'deposits' && (<>
    <h2 style={{ marginTop: '24px' }}>💰 Pending Deposit</h2>
 {depLoading ? (
