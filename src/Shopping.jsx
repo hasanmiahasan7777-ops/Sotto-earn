@@ -8,22 +8,22 @@ import { supabase } from './supabase.js';
 // Admin Product Manage: upore "➕ প্রোডাক্ট" tab — notun product add, edit, delete, stock update.
 // Product Details: card-e tap korle details khulbe — colour, size, stock, video, description.
 const PAY_NUMBER = '01602315674';
-const CATS = ['সব', 'Beauty', 'Cosmetics', 'Smart Phone', 'Watch', 'Money Bag', 'Dress', 'Shirt', 'Women', 'Baby', 'Kids Dress', 'Cable', 'Earbuds', 'Back Cover', 'Sound System', 'Grocery', 'Belt', 'Baby Car', 'Remote Car', 'Baby Beauty'];
+const CATS = ['সব', 'বিউটি', 'কসমেটিকস', 'স্মার্টফোন', 'ঘড়ি', 'ব্যাগ', 'ড্রেস', 'শার্ট', 'মহিলা', 'বেবি', 'বাচ্চাদের ড্রেস', 'কেবল', 'ইয়ারবাডস', 'ব্যাক কভার', 'সাউন্ড সিস্টেম', 'গ্রোসারি', 'বেল্ট', 'বেবি গাড়ি', 'রিমোট গাড়ি', 'বেবি বিউটি'];
 const SHORTCUTS = [
   { icon: '🎁', label: 'ফ্রি গিফট', cat: 'সব' },
   { icon: '💰', label: 'লো প্রাইস', cat: 'সব' },
   { icon: '🚀', label: 'ফাস্ট ডেলিভারি', cat: 'সব' },
-  { icon: '💄', label: 'Beauty', cat: 'Beauty' },
-  { icon: '📱', label: 'Mobile', cat: 'Smart Phone' },
-  { icon: '⌚', label: 'Watch', cat: 'Watch' },
-  { icon: '👜', label: 'Bag', cat: 'Money Bag' },
-  { icon: '👗', label: 'Dress', cat: 'Dress' },
-  { icon: '👶', label: 'Baby', cat: 'Baby' },
-  { icon: '🎧', label: 'Earbuds', cat: 'Earbuds' },
-  { icon: '🔌', label: 'Cable', cat: 'Cable' },
-  { icon: '🔊', label: 'Sound', cat: 'Sound System' },
-  { icon: '🛒', label: 'Grocery', cat: 'Grocery' },
-  { icon: '🧒', label: 'Kids', cat: 'Kids Dress' },
+  { icon: '💄', label: 'বিউটি', cat: 'বিউটি' },
+  { icon: '📱', label: 'মোবাইল', cat: 'স্মার্টফোন' },
+  { icon: '⌚', label: 'ঘড়ি', cat: 'ঘড়ি' },
+  { icon: '👜', label: 'ব্যাগ', cat: 'ব্যাগ' },
+  { icon: '👗', label: 'ড্রেস', cat: 'ড্রেস' },
+  { icon: '👶', label: 'বেবি', cat: 'বেবি' },
+  { icon: '🎧', label: 'ইয়ারবাডস', cat: 'ইয়ারবাডস' },
+  { icon: '🔌', label: 'কেবল', cat: 'কেবল' },
+  { icon: '🔊', label: 'সাউন্ড', cat: 'সাউন্ড সিস্টেম' },
+  { icon: '🛒', label: 'গ্রোসারি', cat: 'গ্রোসারি' },
+  { icon: '🧒', label: 'বাচ্চা', cat: 'বাচ্চাদের ড্রেস' },
 ];
 
 const ORANGE = '#f85606';
@@ -55,7 +55,7 @@ export default function Shopping({ userRole }) {
   const [adminProducts, setAdminProducts] = useState([]);
   const [fId, setFId] = useState(null);
   const [fName, setFName] = useState('');
-  const [fCat, setFCat] = useState('Dress');
+  const [fCat, setFCat] = useState('ড্রেস');
   const [fPrice, setFPrice] = useState('');
   const [fOld, setFOld] = useState('');
   const [fImg, setFImg] = useState('');
@@ -76,6 +76,18 @@ export default function Shopping({ userRole }) {
   const [upGal, setUpGal] = useState(false);
   const [upVideo, setUpVideo] = useState(false);
   const formRef = useRef(null);
+
+  // ---- Reviews ----
+  const [reviews, setReviews] = useState([]);
+  const [avgRating, setAvgRating] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [myRating, setMyRating] = useState(5);
+  const [myReview, setMyReview] = useState('');
+  const [revMsg, setRevMsg] = useState('');
+  const [revLoading, setRevLoading] = useState(false);
+  const [ratings, setRatings] = useState({});
+  const [revImages, setRevImages] = useState([]);
+  const [upRev, setUpRev] = useState(false);
 
   async function loadProducts() {
     setLoading(true);
@@ -101,7 +113,67 @@ export default function Shopping({ userRole }) {
     if (data) setAdminProducts(data);
   }
 
-  useEffect(() => { loadProducts(); loadMyOrders(); }, []);
+  // ---- Reviews ----
+  function stars(n) {
+    const full = Math.max(0, Math.min(5, Math.round(n || 0)));
+    return '★'.repeat(full) + '☆'.repeat(5 - full);
+  }
+
+  async function loadRatings() {
+    const { data } = await supabase.rpc('get_shop_ratings');
+    if (data) {
+      const m = {};
+      data.forEach((r) => { m[r.product_id] = r; });
+      setRatings(m);
+    }
+  }
+
+  async function loadReviews(pid) {
+    const { data } = await supabase.rpc('get_shop_reviews', { p_product_id: pid });
+    if (data) {
+      setReviews(data);
+      setReviewCount(data.length);
+      setAvgRating(data.length ? data.reduce((s, r) => s + r.rating, 0) / data.length : 0);
+    }
+  }
+
+  function openDetail(p) {
+    setDetail(p); setGIdx(0); setSelColor(''); setSelSize('');
+    setMyRating(5); setMyReview(''); setRevMsg(''); setRevImages([]);
+    loadReviews(p.id);
+  }
+
+  async function submitReview() {
+    if (!detail) return;
+    if (!myRating) { setRevMsg('স্টার দিন (১-৫)।'); return; }
+    setRevLoading(true); setRevMsg('');
+    const { error } = await supabase.rpc('add_shop_review', {
+      p_product_id: detail.id, p_rating: myRating, p_review: myReview.trim() || null,
+      p_image_urls: revImages,
+    });
+    setRevLoading(false);
+    if (error) { setRevMsg('হয়নি: ' + error.message); return; }
+    setRevMsg('✅ ধন্যবাদ! রিভিউ দেওয়া হয়েছে.');
+    setMyReview(''); setRevImages([]);
+    loadReviews(detail.id); loadRatings();
+  }
+
+  async function onReviewPhotos(e) {
+    const files = Array.from(e.target.files || []).slice(0, 3 - revImages.length);
+    if (!files.length) return;
+    setUpRev(true); setRevMsg('');
+    try {
+      const urls = [];
+      for (const file of files) urls.push(await uploadImage(file, 'review-images'));
+      setRevImages([...revImages, ...urls]);
+    } catch (err) {
+      setRevMsg('ছবি আপলোড হয়নি: ' + err.message);
+    }
+    setUpRev(false);
+    e.target.value = '';
+  }
+
+  useEffect(() => { loadProducts(); loadMyOrders(); loadRatings(); }, []);
   useEffect(() => { if (tab === 'admin') loadAdminOrders(); }, [tab]);
   useEffect(() => { if (tab === 'manage') loadAdminProducts(); }, [tab]);
 
@@ -176,7 +248,7 @@ export default function Shopping({ userRole }) {
   }
 
   function resetForm() {
-    setFId(null); setFName(''); setFCat('Dress'); setFPrice(''); setFOld('');
+    setFId(null); setFName(''); setFCat('ড্রেস'); setFPrice(''); setFOld('');
     setFImg(''); setFVideo(''); setFDesc(''); setFColors(''); setFSizes('');
     setFStock('100'); setFTrend(false); setFTop(false); setFFlash(false); setFActive(true);
     setFGallery([]);
@@ -247,13 +319,13 @@ export default function Shopping({ userRole }) {
     updateProductFull(p, { stock: Math.max(0, (p.stock || 0) + d) });
   }
 
-  // ---- Photo upload (Supabase Storage bucket "product-images") ----
-  async function uploadImage(file) {
+  // ---- Photo upload (Supabase Storage) ----
+  async function uploadImage(file, bucket) {
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-    const { error } = await supabase.storage.from('product-images').upload(path, file);
+    const { error } = await supabase.storage.from(bucket).upload(path, file);
     if (error) throw error;
-    const { data } = supabase.storage.from('product-images').getPublicUrl(path);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
     return data.publicUrl;
   }
 
@@ -262,7 +334,7 @@ export default function Shopping({ userRole }) {
     if (!file) return;
     setUpMain(true); setFMsg('');
     try {
-      const url = await uploadImage(file);
+      const url = await uploadImage(file, 'product-images');
       setFImg(url); setFMsg('✅ ছবি আপলোড হয়েছে!');
     } catch (err) {
       setFMsg('ছবি আপলোড হয়নি: ' + err.message);
@@ -277,7 +349,7 @@ export default function Shopping({ userRole }) {
     setUpGal(true); setFMsg('');
     try {
       const urls = [];
-      for (const file of files) urls.push(await uploadImage(file));
+      for (const file of files) urls.push(await uploadImage(file, 'product-images'));
       setFGallery([...fGallery, ...urls]);
       setFMsg('✅ ' + urls.length + 'টি ছবি আপলোড হয়েছে!');
     } catch (err) {
@@ -336,7 +408,7 @@ export default function Shopping({ userRole }) {
     const d = discount(p);
     return (
       <div key={p.id} style={card}>
-        <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => { setDetail(p); setGIdx(0); setSelColor(''); setSelSize(''); }}>
+        <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => openDetail(p)}>
           <img src={p.image_url} alt={p.name} style={imgStyle} loading="lazy" />
           {d > 0 && (
             <span style={{ position: 'absolute', top: 0, left: 0, background: '#ef4444', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 6px', borderRadius: '0 0 8px 0' }}>
@@ -347,8 +419,11 @@ export default function Shopping({ userRole }) {
             <span style={{ position: 'absolute', bottom: 6, right: 6, background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 7px', borderRadius: 20 }}>▶ ভিডিও</span>
           )}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, minHeight: 32, lineHeight: 1.25, cursor: 'pointer' }} onClick={() => { setDetail(p); setGIdx(0); setSelColor(''); setSelSize(''); }}>{p.name}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, minHeight: 32, lineHeight: 1.25, cursor: 'pointer' }} onClick={() => openDetail(p)}>{p.name}</div>
         <div style={priceStyle}>৳{p.price.toLocaleString('en-IN')}</div>
+        {ratings[p.id] && ratings[p.id].review_count > 0 && (
+          <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700 }}>★ {Number(ratings[p.id].avg_rating).toFixed(1)} ({ratings[p.id].review_count} রিভিউ)</div>
+        )}
         {p.old_price > p.price && (
           <div style={{ fontSize: 11, color: '#94a3b8', textDecoration: 'line-through' }}>৳{p.old_price.toLocaleString('en-IN')}</div>
         )}
@@ -384,7 +459,7 @@ export default function Shopping({ userRole }) {
           placeholder="পণ্য, ব্র্যান্ড, ক্যাটাগরি খুঁজুন"
           style={{ flex: 1, padding: '10px 12px', borderRadius: 8, border: '2px solid ' + ORANGE, fontSize: 14, outline: 'none' }}
         />
-        <button onClick={() => setCat('সব')} style={{ background: ORANGE, color: '#fff', border: 'none', borderRadius: 8, padding: '0 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>Search</button>
+        <button onClick={() => setCat('সব')} style={{ background: ORANGE, color: '#fff', border: 'none', borderRadius: 8, padding: '0 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>খুঁজুন</button>
       </div>
 
       {/* Tabs — upore, admin-er jonno Product Add tab */}
@@ -413,7 +488,7 @@ export default function Shopping({ userRole }) {
 
           {/* Sale banner */}
           <div style={{ marginTop: 10, background: 'linear-gradient(90deg,#f97316,#ef4444,#f59e0b)', borderRadius: 12, padding: '14px 12px', color: '#fff', textAlign: 'center' }}>
-            <div style={{ fontSize: 22, fontWeight: 900 }}>🎉 GRAND SALE</div>
+            <div style={{ fontSize: 22, fontWeight: 900 }}>🎉 গ্র্যান্ড সেল</div>
             <div style={{ fontSize: 13 }}>সব পণ্যে ছাড়! এখনই অর্ডার করুন</div>
           </div>
 
@@ -421,7 +496,7 @@ export default function Shopping({ userRole }) {
           {f && (
             <div style={{ marginTop: 12, background: '#fff', borderRadius: 12, padding: 10, border: '1px solid #fee2e2' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 900, fontSize: 17 }}>⚡ Flash Sale</span>
+                <span style={{ fontWeight: 900, fontSize: 17 }}>⚡ ফ্ল্যাশ সেল</span>
                 <span style={{ fontWeight: 800, color: ORANGE, fontSize: 14 }}>{countdown}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
@@ -432,7 +507,7 @@ export default function Shopping({ userRole }) {
                   <div style={{ background: '#fee2e2', borderRadius: 20, height: 16, marginTop: 6, overflow: 'hidden' }}>
                     <div style={{ width: Math.min(95, Math.round((f.sold / 600) * 100)) + '%', background: 'linear-gradient(90deg,#f97316,#ef4444)', height: '100%', borderRadius: 20 }} />
                   </div>
-                  <div style={{ fontSize: 12, color: '#ef4444', fontWeight: 700, marginTop: 2 }}>🔥 {f.sold} Sold</div>
+                  <div style={{ fontSize: 12, color: '#ef4444', fontWeight: 700, marginTop: 2 }}>🔥 {f.sold}টি বিক্রি হয়েছে</div>
                 </div>
               </div>
               <button style={{ ...orderBtn, fontSize: 14, padding: '8px 0' }} onClick={() => openOrder(f)}>এখনই কিনুন</button>
@@ -563,7 +638,7 @@ export default function Shopping({ userRole }) {
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
               <label><input type="checkbox" checked={fTrend} onChange={(e) => setFTrend(e.target.checked)} /> 🔥 ট্রেন্ডিং</label>
               <label><input type="checkbox" checked={fTop} onChange={(e) => setFTop(e.target.checked)} /> 🏆 টপ সেল</label>
-              <label><input type="checkbox" checked={fFlash} onChange={(e) => setFFlash(e.target.checked)} /> ⚡ Flash Sale</label>
+              <label><input type="checkbox" checked={fFlash} onChange={(e) => setFFlash(e.target.checked)} /> ⚡ ফ্ল্যাশ সেল</label>
               {fId && <label><input type="checkbox" checked={fActive} onChange={(e) => setFActive(e.target.checked)} /> ✅ চালু আছে</label>}
             </div>
             {fMsg && <p style={{ color: fMsg.startsWith('✅') ? '#16a34a' : '#dc2626', fontWeight: 700 }}>{fMsg}</p>}
@@ -647,6 +722,53 @@ export default function Shopping({ userRole }) {
                 </div>
               </div>
             )}
+            {/* Reviews — star + comment */}
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontWeight: 800, fontSize: 14 }}>
+                ⭐ রিভিউ {reviewCount > 0 ? '(' + reviewCount + 'টি) — ' + stars(avgRating) + ' ' + avgRating.toFixed(1) : '(এখনো কেউ দেয়নি)'}
+              </div>
+              {reviews.length === 0 && <p style={{ fontSize: 13, color: '#64748b', margin: '6px 0' }}>এখনো কোনো রিভিউ নেই — আপনিই প্রথম রিভিউ দিন!</p>}
+              {reviews.map((r) => (
+                <div key={r.id} style={{ borderTop: '1px solid #f1f5f9', paddingTop: 6, marginTop: 6 }}>
+                  <div style={{ fontWeight: 700, fontSize: 13 }}>{r.reviewer_name} <span style={{ color: '#f59e0b' }}>{stars(r.rating)}</span></div>
+                  {r.review && <div style={{ fontSize: 13, color: '#334155' }}>{r.review}</div>}
+                  {(r.image_urls || []).length > 0 && (
+                    <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                      {r.image_urls.map((u, i) => (
+                        <a key={i} href={u} target="_blank" rel="noreferrer">
+                          <img src={u} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  <div style={{ fontSize: 11, color: '#94a3b8' }}>{new Date(r.created_at).toLocaleDateString('bn-BD')}</div>
+                </div>
+              ))}
+              <div style={{ display: 'flex', gap: 2, marginTop: 8 }}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <button key={s} onClick={() => setMyRating(s)} style={{ fontSize: 28, background: 'none', border: 'none', cursor: 'pointer', color: s <= myRating ? '#f59e0b' : '#cbd5e1', padding: 0 }}>★</button>
+                ))}
+              </div>
+              <textarea value={myReview} onChange={(e) => setMyReview(e.target.value)} placeholder="আপনার মতামত লিখুন (ইচ্ছা হলে)" rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
+              <div style={{ marginBottom: 8 }}>
+                <label style={{ display: 'block', padding: 9, borderRadius: 8, border: '1px dashed #cbd5e1', textAlign: 'center', fontWeight: 700, cursor: 'pointer', background: '#f8fafc', fontSize: 13 }}>
+                  📷 {upRev ? 'আপলোড হচ্ছে...' : 'ছবি যোগ করুন (সর্বোচ্চ ৩ টা)'}
+                  <input type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={onReviewPhotos} />
+                </label>
+                {revImages.length > 0 && (
+                  <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                    {revImages.map((u, i) => (
+                      <div key={i} style={{ position: 'relative' }}>
+                        <img src={u} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8 }} />
+                        <button onClick={() => setRevImages(revImages.filter((_, j) => j !== i))} style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: 'none', background: '#ef4444', color: '#fff', fontWeight: 800, cursor: 'pointer', fontSize: 11 }}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {revMsg && <p style={{ color: revMsg.startsWith('✅') ? '#16a34a' : '#dc2626', fontWeight: 700, fontSize: 13, margin: '4px 0' }}>{revMsg}</p>}
+              <button onClick={submitReview} disabled={revLoading} style={{ width: '100%', padding: 10, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>{revLoading ? 'অপেক্ষা...' : 'রিভিউ দিন'}</button>
+            </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
               <button onClick={() => setDetail(null)} style={{ flex: 1, padding: 11, borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>বন্ধ করুন</button>
               <button onClick={() => { const p = detail; setDetail(null); openOrder(p); }} style={{ flex: 2, padding: 11, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>অর্ডার করুন</button>
