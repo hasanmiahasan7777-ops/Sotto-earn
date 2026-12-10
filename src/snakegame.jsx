@@ -132,24 +132,17 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
         }
         S.bots.forEach((b) => {
           if (b.dead > 0) { b.dead--; return; }
-          const dPlayer = dist(b.path[0], S.path[0]);
-if (S.alive && dPlayer < 220) {
-  const side = (b.design === 'spots' ? 1 : -1);
-  const px = -Math.sin(S.angle), py = Math.cos(S.angle);
-  const tx = S.path[0].x + Math.cos(S.angle) * 70 + px * 45 * side;
-  const ty = S.path[0].y + Math.sin(S.angle) * 70 + py * 45 * side;
-  b.angle = Math.atan2(ty - b.path[0].y, tx - b.path[0].x);
-  const ahead = { x: b.path[0].x + Math.cos(b.angle) * 30, y: b.path[0].y + Math.sin(b.angle) * 30 };
-  for (let s = 0; s < Math.min(S.len, Math.floor(S.path.length / 6)); s++) {
-    if (dist(ahead, S.path[Math.min(s * 6, S.path.length - 1)]) < 18) { b.angle += 0.35 * side; break; }
-  }
-} else {
-  if (S.frame % 50 === 0) b.angle += (Math.random() - 0.5) * 1.2;
-  let near = null, nd = 130;
-  S.food.forEach((f) => { const d = dist(b.path[0], f); if (d < nd) { nd = d; near = f; } });
-  if (near) b.angle = Math.atan2(near.y - b.path[0].y, near.x - b.path[0].x);
-}
-const bSpeed = (S.alive && dPlayer < 220) ? 1.55 : 1.3;
+          // Bot nijer moto cholbe — player er stick/angle copy korbe na
+          if (S.frame % 50 === 0) b.angle += (Math.random() - 0.5) * 1.2;
+          let near = null, nd = 130;
+          S.food.forEach((f) => { const d = dist(b.path[0], f); if (d < nd) { nd = d; near = f; } });
+          if (near) {
+            b.angle = Math.atan2(near.y - b.path[0].y, near.x - b.path[0].x);
+          } else if (S.alive && dist(b.path[0], S.path[0]) < 90) {
+            // khub kache asle player er position er dike jabe — dik (angle) copy korbe na
+            b.angle = Math.atan2(S.path[0].y - b.path[0].y, S.path[0].x - b.path[0].x);
+          }
+          const bSpeed = 1.3;
 const bh = moveSnake(b.path, b.angle, bSpeed * dt, b.len);
           if (bh.x < 10 || bh.x > W - 10 || bh.y < 10 || bh.y > H - 10) b.angle += Math.PI / 2;
           for (let i = S.food.length - 1; i >= 0; i--) {
