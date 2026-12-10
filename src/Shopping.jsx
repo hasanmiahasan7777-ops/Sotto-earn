@@ -194,12 +194,34 @@ export default function Shopping({ userRole }) {
   const flash = useMemo(() => products.filter((p) => p.is_flash), [products]);
   const trending = useMemo(() => products.filter((p) => p.is_trending), [products]);
   const topSell = useMemo(() => products.filter((p) => p.is_top_sell), [products]);
+  // ---- Search: Bangla name/category + English word aliases ----
+  // (user types "phone" / "watch" in English, products are in Bangla)
+  const SEARCH_ALIAS = {
+    'phone': 'স্মার্টফোন', 'smartphone': 'স্মার্টফোন', 'smart phone': 'স্মার্টফোন', 'mobile': 'স্মার্টফোন',
+    'earbuds': 'ইয়ারবাডস', 'earphone': 'ইয়ারবাডস', 'airpods': 'ইয়ারবাডস', 'airpod': 'ইয়ারবাডস',
+    'watch': 'ঘড়ি', 'shoe': 'জুতা', 'shoes': 'জুতা', 'sneaker': 'স্নিকার্স',
+    'dress': 'ড্রেস', 'shirt': 'শার্ট', 'tshirt': 'শার্ট', 't-shirt': 'শার্ট',
+    'bag': 'ব্যাগ', 'handbag': 'হ্যান্ডব্যাগ', 'purse': 'পার্স',
+    'beauty': 'বিউটি', 'cosmetic': 'কসমেটিকস', 'lipstick': 'লিপস্টিক', 'perfume': 'পারফিউম',
+    'cream': 'ক্রিম', 'cable': 'কেবল', 'charger': 'কেবল', 'cover': 'কভার',
+    'speaker': 'স্পিকার', 'sound': 'সাউন্ড', 'headphone': 'হেডফোন',
+    'grocery': 'গ্রোসারি', 'rice': 'চাল', 'belt': 'বেল্ট',
+    'baby': 'বেবি', 'kid': 'বাচ্চা', 'kids': 'বাচ্চা', 'car': 'গাড়ি',
+    'saree': 'শাড়ি', 'sari': 'শাড়ি', 'hijab': 'হিজাব', 'kurti': 'কুর্তি',
+  };
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) =>
-      (cat === 'সব' || p.category === cat) &&
-      (!q || p.name.toLowerCase().includes(q))
-    );
+    const aliasKey = q ? Object.keys(SEARCH_ALIAS).find((k) => q.includes(k)) : null;
+    const qBn = aliasKey ? SEARCH_ALIAS[aliasKey] : '';
+    return products.filter((p) => {
+      if (cat !== 'সব' && p.category !== cat) return false;
+      if (!q) return true;
+      const name = (p.name || '').toLowerCase();
+      const category = (p.category || '').toLowerCase();
+      return name.includes(q) || category.includes(q) ||
+        (qBn && (p.name.includes(qBn) || (p.category || '').includes(qBn)));
+    });
   }, [products, cat, search]);
 
   // Flash Sale auto-scroll
@@ -462,6 +484,13 @@ export default function Shopping({ userRole }) {
         <button onClick={() => setCat('সব')} style={{ background: ORANGE, color: '#fff', border: 'none', borderRadius: 8, padding: '0 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>খুঁজুন</button>
       </div>
 
+      {/* Sob category — search bar er niche */}
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+        {CATS.map((c) => (
+          <button key={c} onClick={() => { setCat(c); setTab('shop'); }} style={{ padding: '6px 12px', borderRadius: 20, border: 'none', fontWeight: 700, cursor: 'pointer', background: cat === c && tab === 'shop' ? ORANGE : '#e2e8f0', color: cat === c && tab === 'shop' ? '#fff' : '#334155' }}>{c}</button>
+        ))}
+      </div>
+
       {/* Tabs — upore, admin-er jonno Product Add tab */}
       <div style={{ display: 'flex', gap: 4, marginTop: 10 }}>
         <button onClick={() => setTab('shop')} style={tabBtn(tab === 'shop')}>🛍️ দোকান</button>
@@ -528,13 +557,6 @@ export default function Shopping({ userRole }) {
             {topSell.map(productCard)}
           </div>
 
-          {/* Categories */}
-          <h3 style={{ margin: '14px 0 6px', fontSize: 17 }}>📂 ক্যাটাগরি</h3>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {CATS.map((c) => (
-              <button key={c} onClick={() => setCat(c)} style={{ padding: '6px 12px', borderRadius: 20, border: 'none', fontWeight: 700, cursor: 'pointer', background: cat === c ? ORANGE : '#e2e8f0', color: cat === c ? '#fff' : '#334155' }}>{c}</button>
-            ))}
-          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 8 }}>
             {filtered.map(productCard)}
           </div>
