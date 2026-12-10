@@ -61,6 +61,7 @@ export default function Shopping({ userRole }) {
   const [fImg, setFImg] = useState('');
   const [fVideo, setFVideo] = useState('');
   const [fDesc, setFDesc] = useState('');
+  const [fSpecs, setFSpecs] = useState('');
   const [fColors, setFColors] = useState('');
   const [fSizes, setFSizes] = useState('');
   const [fStock, setFStock] = useState('100');
@@ -88,6 +89,7 @@ export default function Shopping({ userRole }) {
   const [ratings, setRatings] = useState({});
   const [revImages, setRevImages] = useState([]);
   const [upRev, setUpRev] = useState(false);
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
 
   async function loadProducts() {
     setLoading(true);
@@ -140,7 +142,18 @@ export default function Shopping({ userRole }) {
   function openDetail(p) {
     setDetail(p); setGIdx(0); setSelColor(''); setSelSize('');
     setMyRating(5); setMyReview(''); setRevMsg(''); setRevImages([]);
+    setShowAllPhotos(false);
     loadReviews(p.id);
+  }
+
+  // ---- Specs: "Storage: 64 GB, RAM: 4 GB" -> [{label, value}] ----
+  function parseSpecs(s) {
+    if (!s) return [];
+    return s.split(',').map((part) => {
+      const i = part.indexOf(':');
+      if (i < 0) return { label: part.trim(), value: '' };
+      return { label: part.slice(0, i).trim(), value: part.slice(i + 1).trim() };
+    }).filter((sp) => sp.label);
   }
 
   async function submitReview() {
@@ -271,7 +284,7 @@ export default function Shopping({ userRole }) {
 
   function resetForm() {
     setFId(null); setFName(''); setFCat('ড্রেস'); setFPrice(''); setFOld('');
-    setFImg(''); setFVideo(''); setFDesc(''); setFColors(''); setFSizes('');
+    setFImg(''); setFVideo(''); setFDesc(''); setFSpecs(''); setFColors(''); setFSizes('');
     setFStock('100'); setFTrend(false); setFTop(false); setFFlash(false); setFActive(true);
     setFGallery([]);
   }
@@ -280,6 +293,7 @@ export default function Shopping({ userRole }) {
     setFId(p.id); setFName(p.name); setFCat(p.category);
     setFPrice(String(p.price)); setFOld(p.old_price ? String(p.old_price) : '');
     setFImg(p.image_url || ''); setFVideo(p.video_url || ''); setFDesc(p.description || '');
+    setFSpecs(p.specs || '');
     setFColors((p.colors || []).join(', ')); setFSizes((p.sizes || []).join(', '));
     setFGallery(p.gallery_urls || []);
     setFStock(String(p.stock ?? 100));
@@ -302,6 +316,7 @@ export default function Shopping({ userRole }) {
       p_old_price: parseInt(fOld, 10) || null,
       p_image_url: fImg.trim() || null, p_video_url: fVideo.trim() || null,
       p_description: fDesc.trim() || null, p_gallery_urls: fGallery,
+      p_specs: fSpecs.trim() || null,
       p_colors: splitList(fColors), p_sizes: splitList(fSizes),
       p_stock: parseInt(fStock, 10) || 0,
       p_is_trending: fTrend, p_is_top_sell: fTop, p_is_flash: fFlash,
@@ -324,6 +339,7 @@ export default function Shopping({ userRole }) {
       p_old_price: p.old_price, p_image_url: p.image_url,
       p_video_url: p.video_url || null, p_description: p.description || null,
       p_gallery_urls: p.gallery_urls || [],
+      p_specs: p.specs || null,
       p_colors: p.colors || [], p_sizes: p.sizes || [],
       p_stock: patch.stock !== undefined ? patch.stock : (p.stock ?? 0),
       p_is_trending: !!p.is_trending, p_is_top_sell: !!p.is_top_sell, p_is_flash: !!p.is_flash,
@@ -655,6 +671,8 @@ export default function Shopping({ userRole }) {
               <video src={fVideo} controls style={{ width: '100%', borderRadius: 10, marginBottom: 8, maxHeight: 200 }} />
             )}
             <textarea value={fDesc} onChange={(e) => setFDesc(e.target.value)} placeholder="পণ্যের বিবরণ (details)" rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
+            <textarea value={fSpecs} onChange={(e) => setFSpecs(e.target.value)} placeholder="স্পেসিফিকেশন — যেমন: Storage: 64 GB, RAM: 4 GB, Battery: 5000 mAh" rows={2} style={{ ...inputStyle, resize: 'vertical' }} />
+            <div style={{ fontSize: 11, color: '#64748b', margin: '-4px 0 8px' }}>কমা দিয়ে আলাদা করুন — প্রতিটা এভাবে লিখুন: নাম: মান</div>
             <input value={fColors} onChange={(e) => setFColors(e.target.value)} placeholder="কালার — কমা দিয়ে লিখুন (লাল, নীল, কালো)" style={inputStyle} />
             <input value={fSizes} onChange={(e) => setFSizes(e.target.value)} placeholder="সাইজ — কমা দিয়ে লিখুন (S, M, L, XL)" style={inputStyle} />
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
@@ -703,11 +721,21 @@ export default function Shopping({ userRole }) {
           <div style={{ background: '#fff', borderRadius: 14, padding: 16, width: '100%', maxWidth: 380, maxHeight: '90vh', overflowY: 'auto' }}>
             <img src={detailCur} alt="" style={{ width: '100%', borderRadius: 10, objectFit: 'cover', maxHeight: 260 }} />
             {detailImgs.length > 1 && (
-              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                {detailImgs.map((u, i) => (
-                  <img key={i} src={u} alt="" onClick={() => setGIdx(i)} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, cursor: 'pointer', border: i === Math.min(gIdx, detailImgs.length - 1) ? '2px solid ' + ORANGE : '1px solid #e2e8f0' }} />
-                ))}
-              </div>
+              <>
+                <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                  {detailImgs.map((u, i) => (
+                    <img key={i} src={u} alt="" onClick={() => setGIdx(i)} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, cursor: 'pointer', border: i === Math.min(gIdx, detailImgs.length - 1) ? '2px solid ' + ORANGE : '1px solid #e2e8f0' }} />
+                  ))}
+                </div>
+                <button onClick={() => setShowAllPhotos(!showAllPhotos)} style={{ marginTop: 8, padding: '8px 14px', borderRadius: 20, border: '1px solid ' + ORANGE, background: '#fff', color: ORANGE, fontWeight: 800, cursor: 'pointer' }}>🖼️ {showAllPhotos ? 'ছবি লুকান' : 'সব ছবি দেখুন (' + detailImgs.length + ')'}</button>
+                {showAllPhotos && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6, marginTop: 8 }}>
+                    {detailImgs.map((u, i) => (
+                      <img key={i} src={u} alt="" onClick={() => { setGIdx(i); setShowAllPhotos(false); }} style={{ width: '100%', borderRadius: 8, cursor: 'pointer', objectFit: 'cover', maxHeight: 160 }} />
+                    ))}
+                  </div>
+                )}
+              </>
             )}
             {detail.video_url && videoEmbed(detail.video_url) && (
               <iframe src={videoEmbed(detail.video_url)} title="product video" allowFullScreen style={{ width: '100%', height: 200, border: 'none', borderRadius: 10, marginTop: 8 }} />
@@ -724,6 +752,18 @@ export default function Shopping({ userRole }) {
               {(detail.stock ?? 0) > 0 ? '✅ স্টকে আছে (' + detail.stock + 'টি)' : '❌ স্টক শেষ'}
             </div>
             {detail.description && <p style={{ fontSize: 14, color: '#334155', margin: '8px 0' }}>{detail.description}</p>}
+            {/* Key Specs — sundor table */}
+            {parseSpecs(detail.specs).length > 0 && (
+              <div style={{ marginTop: 12, background: '#fff', borderRadius: 12, border: '1px solid #f1f5f9', overflow: 'hidden' }}>
+                <div style={{ fontWeight: 900, fontSize: 16, color: '#7c2d12', padding: '10px 12px', borderBottom: '1px dashed #e2e8f0', background: '#fff7ed' }}>📋 মূল স্পেসিফিকেশন</div>
+                {parseSpecs(detail.specs).map((sp, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '9px 12px', borderBottom: i === parseSpecs(detail.specs).length - 1 ? 'none' : '1px solid #f1f5f9', background: i % 2 ? '#fafafa' : '#fff' }}>
+                    <span style={{ color: '#64748b', fontSize: 13 }}>{sp.label}</span>
+                    <span style={{ fontWeight: 700, fontSize: 13, textAlign: 'right', color: '#1e293b' }}>{sp.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             {(detail.colors || []).length > 0 && (
               <div style={{ marginTop: 8 }}>
                 <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>🎨 কালার:</div>
