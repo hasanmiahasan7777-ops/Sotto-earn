@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';import EndlessRunner from './EndlessRunner.jsx';
+import BlockPuzzle from './BlockPuzzle.jsx';
 
 async function getDeviceFingerprintHash() {
   let deviceId = localStorage.getItem('sotto_device_id');
@@ -582,13 +583,14 @@ async function submitWithdraw() {
 
     <div className="games-heading">
       <h3>🎮 All Games</h3>
-      <span>2টি গেম</span>
+      <span>3টি গেম</span>
     </div>
 
     <div className="games-grid">
       {[
 ['🐍', 'Snake.io 3D', 'সাপকে বড় করুন, খাবার খান', '3D', 'snake'],
 ['🏃', 'Temple Run', 'দৌড়ে বাধা পার হন, কয়েন নিন', 'RUN', 'temple'],
+['🧩', 'Block Puzzle', 'উপর থেকে ব্লক ফেলে মিলান', 'PUZZLE', 'block'],
       ].map((game, index) => (
         <div className={`game-card game-color-${index % 5}`} key={game[1]}>
           <div className="game-tag">{game[3]}</div>
@@ -599,6 +601,8 @@ async function submitWithdraw() {
   <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('snake'); }}>▶️ খেলুন</button>
 ) : game[4] === 'temple' ? (
   <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('temple'); }}>▶️ খেলুন</button>
+) : game[4] === 'block' ? (
+  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('block'); }}>▶️ খেলুন</button>
 ) : (
   <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
 )}
@@ -616,6 +620,8 @@ async function submitWithdraw() {
 <SnakeGame playerName={profileName || 'Player'} onScore={(s) => { snakeScoreRef.current = s; }} onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
 )}{page === 'Games' && activeGame === 'temple' && (
 <EndlessRunner onBack={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
+)}{page === 'Games' && activeGame === 'block' && (
+<BlockPuzzle onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
 )}
 {page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
