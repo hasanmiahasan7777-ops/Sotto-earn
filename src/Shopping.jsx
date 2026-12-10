@@ -8,7 +8,7 @@ import { supabase } from './supabase.js';
 // Admin Product Manage: upore "➕ প্রোডাক্ট" tab — notun product add, edit, delete, stock update.
 // Product Details: card-e tap korle details khulbe — colour, size, stock, video, description.
 const PAY_NUMBER = '01602315674';
-const CATS = ['সব', 'Beauty', 'Smart Phone', 'Watch', 'Money Bag', 'Dress', 'Shirt', 'Women', 'Baby'];
+const CATS = ['সব', 'Beauty', 'Cosmetics', 'Smart Phone', 'Watch', 'Money Bag', 'Dress', 'Shirt', 'Women', 'Baby', 'Kids Dress', 'Cable', 'Earbuds', 'Back Cover', 'Sound System', 'Grocery', 'Belt', 'Baby Car', 'Remote Car', 'Baby Beauty'];
 const SHORTCUTS = [
   { icon: '🎁', label: 'ফ্রি গিফট', cat: 'সব' },
   { icon: '💰', label: 'লো প্রাইস', cat: 'সব' },
@@ -19,6 +19,11 @@ const SHORTCUTS = [
   { icon: '👜', label: 'Bag', cat: 'Money Bag' },
   { icon: '👗', label: 'Dress', cat: 'Dress' },
   { icon: '👶', label: 'Baby', cat: 'Baby' },
+  { icon: '🎧', label: 'Earbuds', cat: 'Earbuds' },
+  { icon: '🔌', label: 'Cable', cat: 'Cable' },
+  { icon: '🔊', label: 'Sound', cat: 'Sound System' },
+  { icon: '🛒', label: 'Grocery', cat: 'Grocery' },
+  { icon: '🧒', label: 'Kids', cat: 'Kids Dress' },
 ];
 
 const ORANGE = '#f85606';
@@ -69,6 +74,7 @@ export default function Shopping({ userRole }) {
   const [gIdx, setGIdx] = useState(0);
   const [upMain, setUpMain] = useState(false);
   const [upGal, setUpGal] = useState(false);
+  const [upVideo, setUpVideo] = useState(false);
   const formRef = useRef(null);
 
   async function loadProducts() {
@@ -278,6 +284,24 @@ export default function Shopping({ userRole }) {
       setFMsg('ছবি আপলোড হয়নি: ' + err.message);
     }
     setUpGal(false);
+    e.target.value = '';
+  }
+
+  async function onVideoUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setUpVideo(true); setFMsg('');
+    try {
+      const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+      const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      const { error } = await supabase.storage.from('product-videos').upload(path, file);
+      if (error) throw error;
+      const { data } = supabase.storage.from('product-videos').getPublicUrl(path);
+      setFVideo(data.publicUrl); setFMsg('✅ ভিডিও আপলোড হয়েছে!');
+    } catch (err) {
+      setFMsg('ভিডিও আপলোড হয়নি: ' + err.message);
+    }
+    setUpVideo(false);
     e.target.value = '';
   }
 
@@ -524,6 +548,15 @@ export default function Shopping({ userRole }) {
               )}
             </div>
             <input value={fVideo} onChange={(e) => setFVideo(e.target.value)} placeholder="ভিডিও লিংক (YouTube / mp4 URL)" style={inputStyle} />
+            <div style={{ display: 'flex', gap: 6, marginBottom: 8, alignItems: 'center' }}>
+              <label style={{ flex: 1, padding: 10, borderRadius: 8, border: '1px dashed #cbd5e1', textAlign: 'center', fontWeight: 700, cursor: 'pointer', background: '#f8fafc' }}>
+                🎥 {upVideo ? 'আপলোড হচ্ছে...' : 'ভিডিও আপলোড করুন (ফোন থেকে)'}
+                <input type="file" accept="video/*" style={{ display: 'none' }} onChange={onVideoUpload} />
+              </label>
+            </div>
+            {fVideo && !videoEmbed(fVideo) && (
+              <video src={fVideo} controls style={{ width: '100%', borderRadius: 10, marginBottom: 8, maxHeight: 200 }} />
+            )}
             <textarea value={fDesc} onChange={(e) => setFDesc(e.target.value)} placeholder="পণ্যের বিবরণ (details)" rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
             <input value={fColors} onChange={(e) => setFColors(e.target.value)} placeholder="কালার — কমা দিয়ে লিখুন (লাল, নীল, কালো)" style={inputStyle} />
             <input value={fSizes} onChange={(e) => setFSizes(e.target.value)} placeholder="সাইজ — কমা দিয়ে লিখুন (S, M, L, XL)" style={inputStyle} />
