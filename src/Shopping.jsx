@@ -90,6 +90,7 @@ export default function Shopping({ userRole }) {
   const [revImages, setRevImages] = useState([]);
   const [upRev, setUpRev] = useState(false);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const [detailTab, setDetailTab] = useState('overview');
 
   async function loadProducts() {
     setLoading(true);
@@ -142,7 +143,7 @@ export default function Shopping({ userRole }) {
   function openDetail(p) {
     setDetail(p); setGIdx(0); setSelColor(''); setSelSize('');
     setMyRating(5); setMyReview(''); setRevMsg(''); setRevImages([]);
-    setShowAllPhotos(false);
+    setShowAllPhotos(false); setDetailTab('overview');
     loadReviews(p.id);
   }
 
@@ -482,6 +483,7 @@ export default function Shopping({ userRole }) {
   const f = flash[flashIdx];
   const detailImgs = detail ? [detail.image_url, ...(detail.gallery_urls || [])].filter(Boolean) : [];
   const detailCur = detailImgs[Math.min(gIdx, Math.max(0, detailImgs.length - 1))] || (detail && detail.image_url);
+  const similar = detail ? products.filter((p) => p.category === detail.category && p.id !== detail.id).slice(0, 4) : [];
   const tabBtn = (active) => ({
     flex: 1, padding: '8px 2px', borderRadius: 8, border: 'none', fontWeight: 800,
     fontSize: 12, cursor: 'pointer', background: active ? ORANGE : '#e2e8f0',
@@ -747,43 +749,85 @@ export default function Shopping({ userRole }) {
             <div style={{ marginTop: 2 }}>
               <span style={{ color: ORANGE, fontWeight: 900, fontSize: 20 }}>৳{detail.price.toLocaleString('en-IN')}</span>
               {detail.old_price > detail.price && <span style={{ color: '#94a3b8', textDecoration: 'line-through', marginLeft: 8 }}>৳{detail.old_price.toLocaleString('en-IN')}</span>}
+              {detail.old_price > detail.price && <span style={{ background: '#fee2e2', color: '#dc2626', fontWeight: 800, fontSize: 12, borderRadius: 6, padding: '2px 6px', marginLeft: 8 }}>-{Math.round((1 - detail.price / detail.old_price) * 100)}%</span>}
             </div>
+            {reviewCount > 0 && <div style={{ fontSize: 13, marginTop: 2 }}>{stars(avgRating)} <b>{avgRating.toFixed(1)}</b> ({reviewCount}টি রিভিউ)</div>}
             <div style={{ fontSize: 13, marginTop: 4, color: (detail.stock ?? 0) > 0 ? '#16a34a' : '#dc2626', fontWeight: 700 }}>
               {(detail.stock ?? 0) > 0 ? '✅ স্টকে আছে (' + detail.stock + 'টি)' : '❌ স্টক শেষ'}
             </div>
-            {detail.description && <p style={{ fontSize: 14, color: '#334155', margin: '8px 0' }}>{detail.description}</p>}
-            {/* Key Specs — sundor table */}
-            {parseSpecs(detail.specs).length > 0 && (
-              <div style={{ marginTop: 12, background: '#fff', borderRadius: 12, border: '1px solid #f1f5f9', overflow: 'hidden' }}>
-                <div style={{ fontWeight: 900, fontSize: 16, color: '#7c2d12', padding: '10px 12px', borderBottom: '1px dashed #e2e8f0', background: '#fff7ed' }}>📋 মূল স্পেসিফিকেশন</div>
-                {parseSpecs(detail.specs).map((sp, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '9px 12px', borderBottom: i === parseSpecs(detail.specs).length - 1 ? 'none' : '1px solid #f1f5f9', background: i % 2 ? '#fafafa' : '#fff' }}>
-                    <span style={{ color: '#64748b', fontSize: 13 }}>{sp.label}</span>
-                    <span style={{ fontWeight: 700, fontSize: 13, textAlign: 'right', color: '#1e293b' }}>{sp.value}</span>
-                  </div>
+            {/* Daraz-style tabs: বিবরণ / স্পেসিফিকেশন / রিভিউ / আরও পণ্য */}
+            <div style={{ display: 'flex', marginTop: 12, borderBottom: '2px solid #f1f5f9' }}>
+              {[['overview', 'বিবরণ'], ['details', 'স্পেসিফিকেশন'], ['reviews', 'রিভিউ' + (reviewCount > 0 ? ' (' + reviewCount + ')' : '')], ['similar', 'আরও পণ্য']].map(([k, label]) => (
+                <button key={k} onClick={() => setDetailTab(k)} style={{ flex: 1, padding: '9px 2px', border: 'none', background: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', color: detailTab === k ? ORANGE : '#64748b', borderBottom: detailTab === k ? '2px solid ' + ORANGE : '2px solid transparent', marginBottom: -2 }}>{label}</button>
+              ))}
+            </div>
+            {detailTab === 'overview' && (<>
+              {detail.description && (<>
+                <div style={{ fontWeight: 800, fontSize: 14, marginTop: 10 }}>✨ পণ্যের বৈশিষ্ট্য</div>
+                {detail.description.split(/[।,]/).map((s) => s.trim()).filter(Boolean).slice(0, 6).map((s, i) => (
+                  <div key={i} style={{ fontSize: 13, color: '#334155', marginTop: 4 }}>• {s}</div>
                 ))}
+              </>)}
+              {(detail.colors || []).length > 0 && (
+                <div style={{ marginTop: 10 }}>
+                  <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>🎨 কালার:</div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {detail.colors.map((c) => (
+                      <button key={c} onClick={() => setSelColor(c)} style={chip(selColor === c)}>{c}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {(detail.sizes || []).length > 0 && (
+                <div style={{ marginTop: 10 }}>
+                  <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>📏 সাইজ:</div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {detail.sizes.map((s) => (
+                      <button key={s} onClick={() => setSelSize(s)} style={chip(selSize === s)}>{s}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div style={{ marginTop: 12, borderTop: '1px solid #f1f5f9', paddingTop: 10 }}>
+                <div style={{ fontSize: 13, color: '#334155', marginBottom: 6 }}>🚚 <b>ডেলিভারি:</b> সারাদেশে হোম ডেলিভারি</div>
+                <div style={{ fontSize: 13, color: '#334155', marginBottom: 6 }}>🔄 <b>সার্ভিস:</b> পণ্যে সমস্যা থাকলে জানান — সমাধান করা হবে</div>
+                <div style={{ fontSize: 13, color: '#334155' }}>💬 <b>সাহায্য:</b> অর্ডার নিয়ে কোনো প্রশ্ন থাকলে মেসেজ করুন</div>
               </div>
-            )}
-            {(detail.colors || []).length > 0 && (
-              <div style={{ marginTop: 8 }}>
-                <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>🎨 কালার:</div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {detail.colors.map((c) => (
-                    <button key={c} onClick={() => setSelColor(c)} style={chip(selColor === c)}>{c}</button>
+            </>)}
+            {detailTab === 'details' && (<>
+              {parseSpecs(detail.specs).length > 0 ? (
+                <div style={{ marginTop: 12, background: '#fff', borderRadius: 12, border: '1px solid #f1f5f9', overflow: 'hidden' }}>
+                  <div style={{ fontWeight: 900, fontSize: 16, color: '#7c2d12', padding: '10px 12px', borderBottom: '1px dashed #e2e8f0', background: '#fff7ed' }}>📋 মূল স্পেসিফিকেশন</div>
+                  {parseSpecs(detail.specs).map((sp, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '9px 12px', borderBottom: i === parseSpecs(detail.specs).length - 1 ? 'none' : '1px solid #f1f5f9', background: i % 2 ? '#fafafa' : '#fff' }}>
+                      <span style={{ color: '#64748b', fontSize: 13 }}>{sp.label}</span>
+                      <span style={{ fontWeight: 700, fontSize: 13, textAlign: 'right', color: '#1e293b' }}>{sp.value}</span>
+                    </div>
                   ))}
                 </div>
-              </div>
-            )}
-            {(detail.sizes || []).length > 0 && (
-              <div style={{ marginTop: 8 }}>
-                <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>📏 সাইজ:</div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {detail.sizes.map((s) => (
-                    <button key={s} onClick={() => setSelSize(s)} style={chip(selSize === s)}>{s}</button>
+              ) : (
+                <p style={{ fontSize: 13, color: '#64748b', marginTop: 10 }}>এই পণ্যের স্পেসিফিকেশন এখনো দেওয়া হয়নি।</p>
+              )}
+            </>)}
+            {detailTab === 'similar' && (<>
+              <div style={{ fontWeight: 800, fontSize: 14, marginTop: 10 }}>🛍️ আপনিও পছন্দ করতে পারেন</div>
+              {similar.length === 0 ? (
+                <p style={{ fontSize: 13, color: '#64748b', marginTop: 6 }}>এই ক্যাটাগরিতে আর কোনো পণ্য নাই।</p>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginTop: 8 }}>
+                  {similar.map((p) => (
+                    <div key={p.id} onClick={() => openDetail(p)} style={{ border: '1px solid #f1f5f9', borderRadius: 10, overflow: 'hidden', cursor: 'pointer' }}>
+                      <img src={p.image_url} alt="" style={{ width: '100%', height: 120, objectFit: 'cover' }} />
+                      <div style={{ padding: 8 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700 }}>{p.name}</div>
+                        <div style={{ color: ORANGE, fontWeight: 900, marginTop: 2 }}>৳{p.price.toLocaleString('en-IN')}</div>
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </>)}
+            {detailTab === 'reviews' && (<>
             {/* Reviews — star + comment */}
             <div style={{ marginTop: 12 }}>
               <div style={{ fontWeight: 800, fontSize: 14 }}>
@@ -831,9 +875,10 @@ export default function Shopping({ userRole }) {
               {revMsg && <p style={{ color: revMsg.startsWith('✅') ? '#16a34a' : '#dc2626', fontWeight: 700, fontSize: 13, margin: '4px 0' }}>{revMsg}</p>}
               <button onClick={submitReview} disabled={revLoading} style={{ width: '100%', padding: 10, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>{revLoading ? 'অপেক্ষা...' : 'রিভিউ দিন'}</button>
             </div>
+            </>)}
             <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
               <button onClick={() => setDetail(null)} style={{ flex: 1, padding: 11, borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>বন্ধ করুন</button>
-              <button onClick={() => { const p = detail; setDetail(null); openOrder(p); }} style={{ flex: 2, padding: 11, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>অর্ডার করুন</button>
+              <button onClick={() => { const p = detail; setDetail(null); openOrder(p); }} style={{ flex: 2, padding: 11, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🛒 এখনই কিনুন</button>
             </div>
           </div>
         </div>
