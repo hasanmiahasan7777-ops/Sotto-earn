@@ -1529,6 +1529,7 @@ if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.use
 }
 
 const [stats, setStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
+const [adminTab, setAdminTab] = useState('tasks');
 
 async function loadStats() {
   const { data, error } = await supabase.rpc('get_admin_stats');
@@ -1543,11 +1544,14 @@ async function loadStats() {
 }
 
 const [coinReport, setCoinReport] = useState(null);
+const [coinError, setCoinError] = useState('');
 const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ' };
 
 async function loadCoinReport() {
   const { data, error } = await supabase.rpc('get_coin_income_report');
-  if (!error && data?.success) setCoinReport(data);
+  if (error) { setCoinError(error.message); return; }
+  if (data?.success) { setCoinReport(data); setCoinError(''); }
+  else setCoinError(data?.message || 'লোড হয় নাই');
 }
 
 useEffect(() => {
@@ -1583,7 +1587,7 @@ const filteredUsers = adminUsers.filter((u) =>
   return (
     <div className="admin-panel">
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
-      <p>Pending task গুলো দেখে Approve বা Reject করো।</p>
+      <p>উপরের মেনু থেকে সেকশন বেছে নাও।</p>
 <div className="admin-stats">
   <div className="admin-stat">
     <strong>{items.length}</strong>
@@ -1597,10 +1601,19 @@ const filteredUsers = adminUsers.filter((u) =>
 <button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
+      {/* Admin top menu — professional tabs */}
+      <div style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '10px 0', marginTop: 10 }}>
+        {[
+          ['tasks', '📋 টাস্ক'],
+          ...(userRole === 'admin' ? [['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
+        ].map(([k, label]) => (
+          <button key={k} onClick={() => setAdminTab(k)} style={{ flex: '0 0 auto', padding: '9px 14px', borderRadius: 20, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: adminTab === k ? '#0f766e' : '#e2e8f0', color: adminTab === k ? '#fff' : '#334155', whiteSpace: 'nowrap' }}>{label}</button>
+        ))}
+      </div>
 
       {message && <p className="admin-message">{message}</p>}
 
-      {loading ? (
+      {adminTab === 'tasks' && (<>{loading ? (
         <p>লোড হচ্ছে...</p>
       ) : items.length === 0 ? (
         <p className="admin-empty">কোনো pending task নাই। 🎉</p>
@@ -1632,8 +1645,8 @@ const filteredUsers = adminUsers.filter((u) =>
             </div>
           ))}
         </div>
-      )}{userRole === 'admin' && (<>
-<h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
+      )}</>)}{userRole === 'admin' && (<>
+{adminTab === 'users' && (<><h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
 <input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
 <button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
 {usersLoading ? (
@@ -1657,8 +1670,8 @@ const filteredUsers = adminUsers.filter((u) =>
       );
     })}
   </div>
-)}
-<h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
+)}</>)}
+{adminTab === 'stats' && (<><h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
 {stats ? (
   <>
     <div className="admin-stats">
@@ -1706,8 +1719,8 @@ const filteredUsers = adminUsers.filter((u) =>
   </>
 ) : (
   <p>Stats লোড হচ্ছে...</p>
-)}
-{userRole === 'admin' && (<>
+)}</>)}
+{adminTab === 'coins' && (<>
   <h2 style={{ marginTop: '24px' }}>💰 কয়েন আয় রিপোর্ট</h2>
   {coinReport ? (<>
     <h3 style={{ fontSize: 16, margin: '12px 0 6px' }}>📊 সব সময় — কোন খাত থেকে কত কয়েন</h3>
@@ -1750,8 +1763,9 @@ const filteredUsers = adminUsers.filter((u) =>
         ))}
       </div>
     )}
-  </>) : <p>লোড হচ্ছে...</p>}
+  </>) : coinError ? <p style={{ color: '#dc2626', fontWeight: 700 }}>হয়নি: {coinError} — SQL file ta run koro।</p> : <p>লোড হচ্ছে...</p>}
 </>)}
+{adminTab === 'deposits' && (<>
    <h2 style={{ marginTop: '24px' }}>💰 Pending Deposit</h2>
 {depLoading ? (
   <p>লোড হচ্ছে...</p>
@@ -1785,7 +1799,8 @@ const filteredUsers = adminUsers.filter((u) =>
       </div>
     ))}
   </div>
-)}
+)}</>)}
+{adminTab === 'work' && (<>
    <h2 style={{ marginTop: '24px' }}>👷 অর্ডার টাস্কের কাজ</h2>
 {workLoading ? (
   <p>লোড হচ্ছে...</p>
@@ -1803,7 +1818,7 @@ const filteredUsers = adminUsers.filter((u) =>
       <button disabled={busyId === w.id} onClick={() => rejectWork(w.id)}>❌ Reject</button>
     </div>
   ))
-)}<h2 style={{ marginTop: '24px' }}>💸 Withdrawal Requests</h2>
+)}</>)}{adminTab === 'withdrawals' && (<><h2 style={{ marginTop: '24px' }}>💸 Withdrawal Requests</h2>
      {wdResult && <p style={{ margin: '8px 0', fontWeight: 700}}>{wdResult}</p>}
 {pendingWds.length === 0 ? (
   <p className="admin-empty">কোনো withdrawal request নাই। 🎉</p>
@@ -1828,8 +1843,8 @@ const filteredUsers = adminUsers.filter((u) =>
       </div>
     ))}
   </div>
-)}
-<h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
+)}</>)}
+{adminTab === 'orders' && (<><h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
 {ordLoading ? (
   <p>লোড হচ্ছে...</p>
 ) : orders.length === 0 ? (
@@ -1866,7 +1881,7 @@ const filteredUsers = adminUsers.filter((u) =>
       </div>
     ))}
   </div>
-)}</>)} </div>
+)}</>)}</>)} </div>
   );
 }
 const OWNER_NUMBER = '01602315674'; // <-- তোমার বিকাশ/নগদ নম্বর এখানে বসাও
