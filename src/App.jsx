@@ -1542,8 +1542,16 @@ async function loadStats() {
   }
 }
 
+const [coinReport, setCoinReport] = useState(null);
+const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ' };
+
+async function loadCoinReport() {
+  const { data, error } = await supabase.rpc('get_coin_income_report');
+  if (!error && data?.success) setCoinReport(data);
+}
+
 useEffect(() => {
-  if (userRole === 'admin') loadStats();
+  if (userRole === 'admin') { loadStats(); loadCoinReport(); }
 }, [userRole]);
 const [adminUsers, setAdminUsers] = useState([]);
 const [usersLoading, setUsersLoading] = useState(false);
@@ -1586,7 +1594,7 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>Admin Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadOrders(); loadPendingWds(); } }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
 
@@ -1699,6 +1707,51 @@ const filteredUsers = adminUsers.filter((u) =>
 ) : (
   <p>Stats লোড হচ্ছে...</p>
 )}
+{userRole === 'admin' && (<>
+  <h2 style={{ marginTop: '24px' }}>💰 কয়েন আয় রিপোর্ট</h2>
+  {coinReport ? (<>
+    <h3 style={{ fontSize: 16, margin: '12px 0 6px' }}>📊 সব সময় — কোন খাত থেকে কত কয়েন</h3>
+    {coinReport.sources.length === 0 ? (
+      <p className="admin-empty">এখনো কোনো কয়েন আয় নাই।</p>
+    ) : (
+      <div className="admin-list">
+        {coinReport.sources.map((s, i) => (
+          <div className="admin-item" key={i}>
+            <strong>{srcName[s.source_type] || s.source_type}</strong>
+            <p>🪙 {s.total_coins} কয়েন ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
+          </div>
+        ))}
+      </div>
+    )}
+    <h3 style={{ fontSize: 16, margin: '16px 0 6px' }}>🕒 গত ৭ দিন</h3>
+    {coinReport.last7.length === 0 ? (
+      <p className="admin-empty">গত ৭ দিনে কোনো কয়েন আয় নাই।</p>
+    ) : (
+      <div className="admin-list">
+        {coinReport.last7.map((s, i) => (
+          <div className="admin-item" key={i}>
+            <strong>{srcName[s.source_type] || s.source_type}</strong>
+            <p>🪙 {s.total_coins} কয়েন ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
+          </div>
+        ))}
+      </div>
+    )}
+    <h3 style={{ fontSize: 16, margin: '16px 0 6px' }}>🏆 সবচেয়ে বেশি আয় করা ইউজার</h3>
+    {coinReport.top_users.length === 0 ? (
+      <p className="admin-empty">এখনো কেউ নাই।</p>
+    ) : (
+      <div className="admin-list">
+        {coinReport.top_users.map((u, i) => (
+          <div className="admin-item" key={i}>
+            <strong>#{i + 1} {u.name || u.email || 'নাম নাই'}</strong>
+            <p>📧 {u.email}</p>
+            <p>🪙 {u.total_coins} কয়েন — ৳{(u.total_coins / 10).toFixed(1)}</p>
+          </div>
+        ))}
+      </div>
+    )}
+  </>) : <p>লোড হচ্ছে...</p>}
+</>)}
    <h2 style={{ marginTop: '24px' }}>💰 Pending Deposit</h2>
 {depLoading ? (
   <p>লোড হচ্ছে...</p>
