@@ -1864,28 +1864,55 @@ const filteredUsers = adminUsers.filter((u) =>
   </>) : coinError ? <p style={{ color: '#dc2626', fontWeight: 700 }}>হয়নি: {coinError} — SQL file ta run koro।</p> : <p>লোড হচ্ছে...</p>}
 </>)}
 {userAnalysis && (
-  <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setUserAnalysis(null)}>
-    <div style={{ background: '#fff', borderRadius: 16, padding: 16, width: '100%', maxWidth: 480, maxHeight: '85vh', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
+  <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setUserAnalysis(null)}>
+    <div style={{ background: '#fff', borderRadius: 18, width: '100%', maxWidth: 480, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }} onClick={(e) => e.stopPropagation()}>
       {userAnalysis.loading ? (
-        <p>লোড হচ্ছে...</p>
+        <p style={{ padding: 20 }}>লোড হচ্ছে...</p>
       ) : (<>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ margin: 0 }}>📊 {userAnalysis.name || userAnalysis.email || 'ইউজার'}</h3>
-          <button onClick={() => setUserAnalysis(null)} style={{ border: 'none', background: '#e2e8f0', borderRadius: 8, padding: '6px 10px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
+        <div style={{ background: 'linear-gradient(135deg, #0f766e, #059669)', padding: '18px 16px', color: '#fff', borderRadius: '18px 18px 0 0' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ margin: 0, fontSize: 20 }}>📊 {userAnalysis.name || userAnalysis.email || 'ইউজার'}</h3>
+            <button onClick={() => setUserAnalysis(null)} style={{ border: 'none', background: 'rgba(255,255,255,0.25)', color: '#fff', borderRadius: 10, padding: '6px 12px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
+          </div>
+          <p style={{ margin: '6px 0 0', opacity: 0.9 }}>📧 {userAnalysis.email}</p>
         </div>
-        <p style={{ color: '#64748b' }}>📧 {userAnalysis.email}</p>
-        <h4 style={{ margin: '14px 0 6px' }}>📊 সব সময় — কিভাবে কত কয়েন</h4>
+        <div style={{ padding: 16 }}>
+        <div style={{ background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: 14, padding: 14, textAlign: 'center' }}>
+          <p style={{ margin: 0, fontSize: 13, color: '#92400e', fontWeight: 700 }}>💰 মোট আয়</p>
+          <p style={{ margin: '4px 0 0', fontSize: 26, fontWeight: 900, color: '#78350f' }}>{userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0)} কয়েন</p>
+          <p style={{ margin: '2px 0 0', fontWeight: 800, color: '#92400e' }}>৳{(userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0) / 10).toFixed(1)}</p>
+        </div>
+        <h4 style={{ margin: '18px 0 8px', background: '#ecfdf5', color: '#065f46', padding: '8px 12px', borderRadius: 10 }}>📊 সব সময় — কিভাবে কত কয়েন</h4>
         {userAnalysis.sources.length === 0 ? <p>এখনো কোনো কয়েন আয় নাই।</p> : userAnalysis.sources.map((s, i) => (
-          <p key={i} style={{ margin: '4px 0' }}>{srcName[s.source_type] || s.source_type}: <strong>{s.total_coins} কয়েন</strong> ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
+          <div key={i} style={{ display: 'flex', gap: 10, padding: '10px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', alignItems: 'center' }}>
+            <span style={{ minWidth: 26, height: 26, borderRadius: 13, background: 'linear-gradient(135deg, #0f766e, #059669)', color: '#fff', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+            <div style={{ flex: 1 }}>
+              <strong>{srcName[s.source_type] || s.source_type}</strong>
+              <p style={{ margin: '2px 0 0', color: '#475569' }}>🪙 {s.total_coins} কয়েন ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
+            </div>
+          </div>
         ))}
-        <h4 style={{ margin: '14px 0 6px' }}>🕒 গত ১ দিন</h4>
+        <h4 style={{ margin: '18px 0 8px', background: '#fff7ed', color: '#9a3412', padding: '8px 12px', borderRadius: 10 }}>🕒 গত ১ দিন</h4>
         {userAnalysis.last1.length === 0 ? <p>গত ১ দিনে কোনো কয়েন আয় নাই।</p> : userAnalysis.last1.map((s, i) => (
-          <p key={i} style={{ margin: '4px 0' }}>{srcName[s.source_type] || s.source_type}: <strong>{s.total_coins} কয়েন</strong> ({s.times} বার)</p>
+          <div key={i} style={{ display: 'flex', gap: 10, padding: '10px', borderRadius: 10, background: i % 2 === 0 ? '#fff7ed' : '#fff', alignItems: 'center' }}>
+            <span style={{ minWidth: 26, height: 26, borderRadius: 13, background: 'linear-gradient(135deg, #ea580c, #f59e0b)', color: '#fff', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+            <div style={{ flex: 1 }}>
+              <strong>{srcName[s.source_type] || s.source_type}</strong>
+              <p style={{ margin: '2px 0 0', color: '#475569' }}>🪙 {s.total_coins} কয়েন ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
+            </div>
+          </div>
         ))}
-        <h4 style={{ margin: '14px 0 6px' }}>🕒 সাম্প্রতিক লেনদেন (২০ টা)</h4>
+        <h4 style={{ margin: '18px 0 8px', background: '#f1f5f9', color: '#334155', padding: '8px 12px', borderRadius: 10 }}>🕒 সাম্প্রতিক লেনদেন (২০ টা)</h4>
         {userAnalysis.recent.length === 0 ? <p>কোনো লেনদেন নাই।</p> : userAnalysis.recent.map((t, i) => (
-          <p key={i} style={{ margin: '4px 0', fontSize: 13 }}>{new Date(t.created_at).toLocaleString('bn-BD')} — {srcName[t.source_type] || t.source_type}: <strong style={{ color: t.coins_delta > 0 ? '#16a34a' : '#dc2626' }}>{t.coins_delta > 0 ? '+' : ''}{t.coins_delta} কয়েন</strong>{t.description ? ' — ' + t.description : ''}</p>
+          <div key={i} style={{ display: 'flex', gap: 10, padding: '10px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', alignItems: 'center' }}>
+            <span style={{ minWidth: 26, height: 26, borderRadius: 13, background: 'linear-gradient(135deg, #334155, #64748b)', color: '#fff', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+            <div style={{ flex: 1, fontSize: 13 }}>
+              <p style={{ margin: 0, color: '#64748b' }}>{new Date(t.created_at).toLocaleString('bn-BD')}</p>
+              <p style={{ margin: '2px 0 0' }}>{srcName[t.source_type] || t.source_type}: <strong style={{ color: t.coins_delta > 0 ? '#16a34a' : '#dc2626' }}>{t.coins_delta > 0 ? '+' : ''}{t.coins_delta} কয়েন</strong>{t.description ? ' — ' + t.description : ''}</p>
+            </div>
+          </div>
         ))}
+        </div>
       </>)}
     </div>
   </div>
