@@ -5,6 +5,8 @@ import { supabase } from './supabase.js';
 // Trending upore, Top Sell, category, compact 3-column grid, Flash Sale countdown.
 // Order: bKash/Nagad 01602315674-e Send Money -> Transaction ID diye order.
 // Admin: sob order dekhe Confirm / Deliver / Cancel korte parbe.
+// Admin Product Manage: upore "➕ প্রোডাক্ট" tab — notun product add, edit, delete, stock update.
+// Product Details: card-e tap korle details khulbe — colour, size, stock, video, description.
 const PAY_NUMBER = '01602315674';
 const CATS = ['সব', 'Beauty', 'Smart Phone', 'Watch', 'Money Bag', 'Dress', 'Shirt', 'Women', 'Baby'];
 const SHORTCUTS = [
@@ -28,6 +30,9 @@ export default function Shopping({ userRole }) {
   const [cat, setCat] = useState('সব');
   const [tab, setTab] = useState('shop');
   const [selected, setSelected] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [selColor, setSelColor] = useState('');
+  const [selSize, setSelSize] = useState('');
   const [qty, setQty] = useState(1);
   const [oName, setOName] = useState('');
   const [oPhone, setOPhone] = useState('');
@@ -40,6 +45,26 @@ export default function Shopping({ userRole }) {
   const [adminOrders, setAdminOrders] = useState([]);
   const [countdown, setCountdown] = useState('');
   const [flashIdx, setFlashIdx] = useState(0);
+
+  // ---- Admin product manage ----
+  const [adminProducts, setAdminProducts] = useState([]);
+  const [fId, setFId] = useState(null);
+  const [fName, setFName] = useState('');
+  const [fCat, setFCat] = useState('Dress');
+  const [fPrice, setFPrice] = useState('');
+  const [fOld, setFOld] = useState('');
+  const [fImg, setFImg] = useState('');
+  const [fVideo, setFVideo] = useState('');
+  const [fDesc, setFDesc] = useState('');
+  const [fColors, setFColors] = useState('');
+  const [fSizes, setFSizes] = useState('');
+  const [fStock, setFStock] = useState('100');
+  const [fTrend, setFTrend] = useState(false);
+  const [fTop, setFTop] = useState(false);
+  const [fFlash, setFFlash] = useState(false);
+  const [fActive, setFActive] = useState(true);
+  const [fMsg, setFMsg] = useState('');
+  const [fLoading, setFLoading] = useState(false);
 
   async function loadProducts() {
     setLoading(true);
@@ -59,8 +84,15 @@ export default function Shopping({ userRole }) {
     if (data) setAdminOrders(data);
   }
 
+  async function loadAdminProducts() {
+    if (userRole !== 'admin') return;
+    const { data } = await supabase.rpc('get_shop_products_admin');
+    if (data) setAdminProducts(data);
+  }
+
   useEffect(() => { loadProducts(); loadMyOrders(); }, []);
   useEffect(() => { if (tab === 'admin') loadAdminOrders(); }, [tab]);
+  useEffect(() => { if (tab === 'manage') loadAdminProducts(); }, [tab]);
 
   // Flash Sale countdown — ajker rat 12 ta porjonto
   useEffect(() => {
@@ -99,6 +131,10 @@ export default function Shopping({ userRole }) {
     return Math.round((1 - p.price / p.old_price) * 100);
   }
 
+  function openOrder(p) {
+    setSelected(p); setQty(1); setOMsg(''); setSelColor(''); setSelSize('');
+  }
+
   async function placeOrder() {
     if (!selected) return;
     if (!oName.trim() || !oPhone.trim() || !oAddress.trim()) { setOMsg('নাম, ফোন ও ঠিকানা দিন।'); return; }
@@ -108,11 +144,12 @@ export default function Shopping({ userRole }) {
     const { error } = await supabase.rpc('place_shop_order', {
       p_product_id: selected.id, p_qty: qty, p_name: oName.trim(), p_phone: oPhone.trim(),
       p_address: oAddress.trim(), p_payment_method: oPay, p_txn_id: isCOD ? 'COD' : oTxn.trim(),
+      p_color: selColor || null, p_size: selSize || null,
     });
     setOLoading(false);
     if (error) { setOMsg('অর্ডার হয়নি: ' + error.message); return; }
     setOMsg('✅ অর্ডার হয়েছে! পেমেন্ট চেক করে ডেলিভারি দেওয়া হবে।');
-    setSelected(null); setQty(1); setOTxn('');
+    setSelected(null); setQty(1); setOTxn(''); setSelColor(''); setSelSize('');
     loadMyOrders();
     setTab('orders');
   }
@@ -120,6 +157,82 @@ export default function Shopping({ userRole }) {
   async function setStatus(orderId, status) {
     const { error } = await supabase.rpc('update_shop_order_status', { p_order_id: orderId, p_status: status });
     if (!error) loadAdminOrders();
+  }
+
+  // ---- Admin product manage ----
+  function splitList(s) {
+    return s.split(',').map((x) => x.trim()).filter(Boolean);
+  }
+
+  function resetForm() {
+    setFId(null); setFName(''); setFCat('Dress'); setFPrice(''); setFOld('');
+    setFImg(''); setFVideo(''); setFDesc(''); setFColors(''); setFSizes('');
+    setFStock('100'); setFTrend(false); setFTop(false); setFFlash(false); setFActive(true);
+  }
+
+  function editProduct(p) {
+    setFId(p.id); setFName(p.name); setFCat(p.category);
+    setFPrice(String(p.price)); setFOld(p.old_price ? String(p.old_price) : '');
+    setFImg(p.image_url || ''); setFVideo(p.video_url || ''); setFDesc(p.description || '');
+    setFColors((p.colors || []).join(', ')); setFSizes((p.sizes || []).join(', '));
+    setFStock(String(p.stock ?? 100));
+    setFTrend(!!p.is_trending); setFTop(!!p.is_top_sell); setFFlash(!!p.is_flash);
+    setFActive(p.active !== false); setFMsg('');
+  }
+
+  async function saveProduct() {
+    if (!fName.trim()) { setFMsg('পণ্যের নাম দিন।'); return; }
+    const price = parseInt(fPrice, 10);
+    if (!price || price <= 0) { setFMsg('সঠিক দাম দিন।'); return; }
+    setFLoading(true); setFMsg('');
+    const args = {
+      p_name: fName.trim(), p_category: fCat, p_price: price,
+      p_old_price: parseInt(fOld, 10) || null,
+      p_image_url: fImg.trim() || null, p_video_url: fVideo.trim() || null,
+      p_description: fDesc.trim() || null,
+      p_colors: splitList(fColors), p_sizes: splitList(fSizes),
+      p_stock: parseInt(fStock, 10) || 0,
+      p_is_trending: fTrend, p_is_top_sell: fTop, p_is_flash: fFlash,
+    };
+    let error;
+    if (fId) {
+      ({ error } = await supabase.rpc('update_shop_product', { p_id: fId, ...args, p_active: fActive }));
+    } else {
+      ({ error } = await supabase.rpc('add_shop_product', args));
+    }
+    setFLoading(false);
+    if (error) { setFMsg('হয়নি: ' + error.message); return; }
+    setFMsg(fId ? '✅ আপডেট হয়েছে!' : '✅ প্রোডাক্ট যোগ হয়েছে!');
+    resetForm(); loadProducts(); loadAdminProducts();
+  }
+
+  async function updateProductFull(p, patch) {
+    const { error } = await supabase.rpc('update_shop_product', {
+      p_id: p.id, p_name: p.name, p_category: p.category, p_price: p.price,
+      p_old_price: p.old_price, p_image_url: p.image_url,
+      p_video_url: p.video_url || null, p_description: p.description || null,
+      p_colors: p.colors || [], p_sizes: p.sizes || [],
+      p_stock: patch.stock !== undefined ? patch.stock : (p.stock ?? 0),
+      p_is_trending: !!p.is_trending, p_is_top_sell: !!p.is_top_sell, p_is_flash: !!p.is_flash,
+      p_active: patch.active !== undefined ? patch.active : (p.active !== false),
+    });
+    if (!error) { loadProducts(); loadAdminProducts(); }
+  }
+
+  async function deleteProduct(p) {
+    const { error } = await supabase.rpc('delete_shop_product', { p_id: p.id });
+    if (!error) { loadProducts(); loadAdminProducts(); }
+  }
+
+  function bumpStock(p, d) {
+    updateProductFull(p, { stock: Math.max(0, (p.stock || 0) + d) });
+  }
+
+  function videoEmbed(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
+    if (m) return 'https://www.youtube.com/embed/' + m[1];
+    return null;
   }
 
   const card = {
@@ -132,25 +245,37 @@ export default function Shopping({ userRole }) {
     background: 'linear-gradient(90deg,#fbbf24,#f59e0b)', color: '#451a03', border: 'none',
     borderRadius: 6, padding: '5px 0', width: '100%', fontWeight: 800, fontSize: 13, marginTop: 5, cursor: 'pointer',
   };
+  const inputStyle = {
+    width: '100%', padding: 10, marginBottom: 8, borderRadius: 8,
+    border: '1px solid #cbd5e1', boxSizing: 'border-box', fontSize: 14,
+  };
+  const chip = (on) => ({
+    padding: '6px 12px', borderRadius: 20, border: '1px solid ' + (on ? ORANGE : '#cbd5e1'),
+    background: on ? '#fff7ed' : '#fff', color: on ? ORANGE : '#334155',
+    fontWeight: 700, cursor: 'pointer',
+  });
 
   function productCard(p) {
     const d = discount(p);
     return (
       <div key={p.id} style={card}>
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => { setDetail(p); setSelColor(''); setSelSize(''); }}>
           <img src={p.image_url} alt={p.name} style={imgStyle} loading="lazy" />
           {d > 0 && (
             <span style={{ position: 'absolute', top: 0, left: 0, background: '#ef4444', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 6px', borderRadius: '0 0 8px 0' }}>
               -{d}%
             </span>
           )}
+          {p.video_url && (
+            <span style={{ position: 'absolute', bottom: 6, right: 6, background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: 11, fontWeight: 800, padding: '2px 7px', borderRadius: 20 }}>▶ ভিডিও</span>
+          )}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, minHeight: 32, lineHeight: 1.25 }}>{p.name}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, marginTop: 4, minHeight: 32, lineHeight: 1.25, cursor: 'pointer' }} onClick={() => { setDetail(p); setSelColor(''); setSelSize(''); }}>{p.name}</div>
         <div style={priceStyle}>৳{p.price.toLocaleString('en-IN')}</div>
         {p.old_price > p.price && (
           <div style={{ fontSize: 11, color: '#94a3b8', textDecoration: 'line-through' }}>৳{p.old_price.toLocaleString('en-IN')}</div>
         )}
-        <button style={orderBtn} onClick={() => { setSelected(p); setQty(1); setOMsg(''); }}>অর্ডার করুন</button>
+        <button style={orderBtn} onClick={() => openOrder(p)}>অর্ডার করুন</button>
       </div>
     );
   }
@@ -165,6 +290,11 @@ export default function Shopping({ userRole }) {
   }
 
   const f = flash[flashIdx];
+  const tabBtn = (active) => ({
+    flex: 1, padding: '8px 2px', borderRadius: 8, border: 'none', fontWeight: 800,
+    fontSize: 12, cursor: 'pointer', background: active ? ORANGE : '#e2e8f0',
+    color: active ? '#fff' : '#334155',
+  });
 
   return (
     <div style={{ padding: '0 2px' }}>
@@ -178,12 +308,15 @@ export default function Shopping({ userRole }) {
         <button onClick={() => setCat('সব')} style={{ background: ORANGE, color: '#fff', border: 'none', borderRadius: 8, padding: '0 18px', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>Search</button>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-        <button onClick={() => setTab('shop')} style={{ flex: 1, padding: 8, borderRadius: 8, border: 'none', fontWeight: 800, cursor: 'pointer', background: tab === 'shop' ? ORANGE : '#e2e8f0', color: tab === 'shop' ? '#fff' : '#334155' }}>🛍️ দোকান</button>
-        <button onClick={() => { setTab('orders'); loadMyOrders(); }} style={{ flex: 1, padding: 8, borderRadius: 8, border: 'none', fontWeight: 800, cursor: 'pointer', background: tab === 'orders' ? ORANGE : '#e2e8f0', color: tab === 'orders' ? '#fff' : '#334155' }}>📦 আমার অর্ডার</button>
+      {/* Tabs — upore, admin-er jonno Product Add tab */}
+      <div style={{ display: 'flex', gap: 4, marginTop: 10 }}>
+        <button onClick={() => setTab('shop')} style={tabBtn(tab === 'shop')}>🛍️ দোকান</button>
+        <button onClick={() => { setTab('orders'); loadMyOrders(); }} style={tabBtn(tab === 'orders')}>📦 আমার অর্ডার</button>
         {userRole === 'admin' && (
-          <button onClick={() => setTab('admin')} style={{ flex: 1, padding: 8, borderRadius: 8, border: 'none', fontWeight: 800, cursor: 'pointer', background: tab === 'admin' ? ORANGE : '#e2e8f0', color: tab === 'admin' ? '#fff' : '#334155' }}>🛡️ অর্ডার তালিকা</button>
+          <button onClick={() => setTab('admin')} style={tabBtn(tab === 'admin')}>🛡️ অর্ডার তালিকা</button>
+        )}
+        {userRole === 'admin' && (
+          <button onClick={() => setTab('manage')} style={tabBtn(tab === 'manage')}>➕ প্রোডাক্ট</button>
         )}
       </div>
 
@@ -223,7 +356,7 @@ export default function Shopping({ userRole }) {
                   <div style={{ fontSize: 12, color: '#ef4444', fontWeight: 700, marginTop: 2 }}>🔥 {f.sold} Sold</div>
                 </div>
               </div>
-              <button style={{ ...orderBtn, fontSize: 14, padding: '8px 0' }} onClick={() => { setSelected(f); setQty(1); setOMsg(''); }}>এখনই কিনুন</button>
+              <button style={{ ...orderBtn, fontSize: 14, padding: '8px 0' }} onClick={() => openOrder(f)}>এখনই কিনুন</button>
             </div>
           )}
 
@@ -263,6 +396,7 @@ export default function Shopping({ userRole }) {
               <img src={o.image_url} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 8 }} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700 }}>{o.product_name} × {o.qty}</div>
+                {(o.color || o.size) && <div style={{ fontSize: 12, color: '#64748b' }}>{o.color || ''}{o.color && o.size ? ' / ' : ''}{o.size || ''}</div>}
                 <div style={{ color: ORANGE, fontWeight: 800 }}>৳{o.total.toLocaleString('en-IN')} • {payLabel(o.payment_method)}</div>
                 <div style={{ fontSize: 12, color: '#64748b' }}>{new Date(o.created_at).toLocaleString('bn-BD')}</div>
                 <div style={{ marginTop: 4 }}>{statusPill(o.status)}</div>
@@ -278,6 +412,7 @@ export default function Shopping({ userRole }) {
           {adminOrders.map((o) => (
             <div key={o.id} style={{ background: '#fff', borderRadius: 10, padding: 10, marginBottom: 8, border: '1px solid #f1f5f9' }}>
               <div style={{ fontWeight: 700 }}>{o.product_name} × {o.qty} — ৳{o.total.toLocaleString('en-IN')}</div>
+              {(o.color || o.size) && <div style={{ fontSize: 13 }}>🎨 {o.color || ''}{o.color && o.size ? ' / ' : ''}{o.size || ''}</div>}
               <div style={{ fontSize: 13 }}>{o.name} • {o.phone}</div>
               <div style={{ fontSize: 13, color: '#64748b' }}>{o.address}</div>
               <div style={{ fontSize: 13 }}>{payLabel(o.payment_method)} • Txn: {o.txn_id || '-'} • {o.user_email || ''}</div>
@@ -292,6 +427,115 @@ export default function Shopping({ userRole }) {
         </div>
       )}
 
+      {/* Admin — Product Add / Edit / Delete / Stock */}
+      {tab === 'manage' && userRole === 'admin' && (
+        <div style={{ marginTop: 12 }}>
+          <div style={{ background: '#fff', borderRadius: 12, padding: 12, border: '1px solid #f1f5f9' }}>
+            <div style={{ fontWeight: 900, fontSize: 16, marginBottom: 8 }}>{fId ? '✏️ প্রোডাক্ট এডিট করুন' : '➕ নতুন প্রোডাক্ট যোগ করুন'}</div>
+            <input value={fName} onChange={(e) => setFName(e.target.value)} placeholder="পণ্যের নাম *" style={inputStyle} />
+            <div style={{ display: 'flex', gap: 6 }}>
+              <select value={fCat} onChange={(e) => setFCat(e.target.value)} style={{ ...inputStyle, flex: 1 }}>
+                {CATS.filter((c) => c !== 'সব').map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <input value={fStock} onChange={(e) => setFStock(e.target.value)} placeholder="স্টক" type="number" style={{ ...inputStyle, flex: 1 }} />
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input value={fPrice} onChange={(e) => setFPrice(e.target.value)} placeholder="দাম (৳) *" type="number" style={{ ...inputStyle, flex: 1 }} />
+              <input value={fOld} onChange={(e) => setFOld(e.target.value)} placeholder="আগের দাম (৳)" type="number" style={{ ...inputStyle, flex: 1 }} />
+            </div>
+            <input value={fImg} onChange={(e) => setFImg(e.target.value)} placeholder="ছবির লিংক (image URL)" style={inputStyle} />
+            <input value={fVideo} onChange={(e) => setFVideo(e.target.value)} placeholder="ভিডিও লিংক (YouTube / mp4 URL)" style={inputStyle} />
+            <textarea value={fDesc} onChange={(e) => setFDesc(e.target.value)} placeholder="পণ্যের বিবরণ (details)" rows={3} style={{ ...inputStyle, resize: 'vertical' }} />
+            <input value={fColors} onChange={(e) => setFColors(e.target.value)} placeholder="কালার — কমা দিয়ে লিখুন (লাল, নীল, কালো)" style={inputStyle} />
+            <input value={fSizes} onChange={(e) => setFSizes(e.target.value)} placeholder="সাইজ — কমা দিয়ে লিখুন (S, M, L, XL)" style={inputStyle} />
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
+              <label><input type="checkbox" checked={fTrend} onChange={(e) => setFTrend(e.target.checked)} /> 🔥 ট্রেন্ডিং</label>
+              <label><input type="checkbox" checked={fTop} onChange={(e) => setFTop(e.target.checked)} /> 🏆 টপ সেল</label>
+              <label><input type="checkbox" checked={fFlash} onChange={(e) => setFFlash(e.target.checked)} /> ⚡ Flash Sale</label>
+              {fId && <label><input type="checkbox" checked={fActive} onChange={(e) => setFActive(e.target.checked)} /> ✅ চালু আছে</label>}
+            </div>
+            {fMsg && <p style={{ color: fMsg.startsWith('✅') ? '#16a34a' : '#dc2626', fontWeight: 700 }}>{fMsg}</p>}
+            <div style={{ display: 'flex', gap: 8 }}>
+              {fId && <button onClick={resetForm} style={{ flex: 1, padding: 11, borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>বাতিল</button>}
+              <button onClick={saveProduct} disabled={fLoading} style={{ flex: 2, padding: 11, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>{fLoading ? 'অপেক্ষা...' : fId ? 'আপডেট করুন' : 'প্রোডাক্ট যোগ করুন'}</button>
+            </div>
+          </div>
+
+          <h3 style={{ margin: '14px 0 6px', fontSize: 16 }}>📦 সব প্রোডাক্ট ({adminProducts.length})</h3>
+          {adminProducts.map((p) => (
+            <div key={p.id} style={{ background: '#fff', borderRadius: 10, padding: 10, marginBottom: 8, border: '1px solid #f1f5f9', display: 'flex', gap: 10 }}>
+              <img src={p.image_url} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8 }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700 }}>{p.name} {p.active === false && <span style={{ color: '#dc2626', fontSize: 12 }}>(বন্ধ)</span>}</div>
+                <div style={{ fontSize: 13, color: ORANGE, fontWeight: 800 }}>৳{p.price.toLocaleString('en-IN')} • {p.category}</div>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4, fontSize: 13 }}>
+                  <span>স্টক: <b>{p.stock ?? 0}</b></span>
+                  <button onClick={() => bumpStock(p, -1)} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #cbd5e1', fontWeight: 800, cursor: 'pointer' }}>−</button>
+                  <button onClick={() => bumpStock(p, 1)} style={{ width: 26, height: 26, borderRadius: 6, border: '1px solid #cbd5e1', fontWeight: 800, cursor: 'pointer' }}>+</button>
+                  <button onClick={() => bumpStock(p, 10)} style={{ padding: '3px 8px', borderRadius: 6, border: '1px solid #cbd5e1', fontWeight: 700, cursor: 'pointer' }}>+10</button>
+                </div>
+                <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                  <button onClick={() => editProduct(p)} style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>✏️ এডিট</button>
+                  {p.active !== false ? (
+                    <button onClick={() => deleteProduct(p)} style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: '#ef4444', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>🗑️ ডিলিট</button>
+                  ) : (
+                    <button onClick={() => updateProductFull(p, { active: true })} style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>✅ চালু করুন</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Product Details modal — colour, size, stock, video */}
+      {detail && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div style={{ background: '#fff', borderRadius: 14, padding: 16, width: '100%', maxWidth: 380, maxHeight: '90vh', overflowY: 'auto' }}>
+            <img src={detail.image_url} alt="" style={{ width: '100%', borderRadius: 10, objectFit: 'cover', maxHeight: 260 }} />
+            {detail.video_url && videoEmbed(detail.video_url) && (
+              <iframe src={videoEmbed(detail.video_url)} title="product video" allowFullScreen style={{ width: '100%', height: 200, border: 'none', borderRadius: 10, marginTop: 8 }} />
+            )}
+            {detail.video_url && !videoEmbed(detail.video_url) && (
+              <video src={detail.video_url} controls style={{ width: '100%', borderRadius: 10, marginTop: 8, maxHeight: 260 }} />
+            )}
+            <div style={{ fontWeight: 900, fontSize: 18, marginTop: 8 }}>{detail.name}</div>
+            <div style={{ marginTop: 2 }}>
+              <span style={{ color: ORANGE, fontWeight: 900, fontSize: 20 }}>৳{detail.price.toLocaleString('en-IN')}</span>
+              {detail.old_price > detail.price && <span style={{ color: '#94a3b8', textDecoration: 'line-through', marginLeft: 8 }}>৳{detail.old_price.toLocaleString('en-IN')}</span>}
+            </div>
+            <div style={{ fontSize: 13, marginTop: 4, color: (detail.stock ?? 0) > 0 ? '#16a34a' : '#dc2626', fontWeight: 700 }}>
+              {(detail.stock ?? 0) > 0 ? '✅ স্টকে আছে (' + detail.stock + 'টি)' : '❌ স্টক শেষ'}
+            </div>
+            {detail.description && <p style={{ fontSize: 14, color: '#334155', margin: '8px 0' }}>{detail.description}</p>}
+            {(detail.colors || []).length > 0 && (
+              <div style={{ marginTop: 8 }}>
+                <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>🎨 কালার:</div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {detail.colors.map((c) => (
+                    <button key={c} onClick={() => setSelColor(c)} style={chip(selColor === c)}>{c}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {(detail.sizes || []).length > 0 && (
+              <div style={{ marginTop: 8 }}>
+                <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>📏 সাইজ:</div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {detail.sizes.map((s) => (
+                    <button key={s} onClick={() => setSelSize(s)} style={chip(selSize === s)}>{s}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+              <button onClick={() => setDetail(null)} style={{ flex: 1, padding: 11, borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>বন্ধ করুন</button>
+              <button onClick={() => { const p = detail; setDetail(null); openOrder(p); }} style={{ flex: 2, padding: 11, borderRadius: 8, border: 'none', background: ORANGE, color: '#fff', fontWeight: 800, cursor: 'pointer' }}>অর্ডার করুন</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Order modal */}
       {selected && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
@@ -300,6 +544,7 @@ export default function Shopping({ userRole }) {
               <img src={selected.image_url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8 }} />
               <div>
                 <div style={{ fontWeight: 800 }}>{selected.name}</div>
+                {(selColor || selSize) && <div style={{ fontSize: 13, color: '#64748b' }}>{selColor || ''}{selColor && selSize ? ' / ' : ''}{selSize || ''}</div>}
                 <div style={{ color: ORANGE, fontWeight: 900, fontSize: 18 }}>৳{selected.price.toLocaleString('en-IN')}</div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }}>
                   <button onClick={() => setQty(Math.max(1, qty - 1))} style={{ width: 28, height: 28, borderRadius: 6, border: '1px solid #cbd5e1', fontWeight: 800, cursor: 'pointer' }}>−</button>
