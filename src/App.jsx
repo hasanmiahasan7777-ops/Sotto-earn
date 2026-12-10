@@ -52,10 +52,20 @@ const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
 const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
+const [myLimit, setMyLimit] = useState(null);
+
+async function loadMyLimit() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const { data } = await supabase.from('profiles').select('is_limited, limited_reason, limited_until').eq('id', user.id).maybeSingle();
+  if (data && data.is_limited && (!data.limited_until || new Date(data.limited_until) > new Date())) setMyLimit(data);
+  else setMyLimit(null);
+}
 useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
 useEffect(() => {
   if (!session) return;
   supabase.rpc('touch_last_seen');
+  loadMyLimit();
   const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 120000);
   return () => clearInterval(hb);
 }, [session]);async function loadProfile() {
@@ -414,6 +424,14 @@ async function submitWithdraw() {
       <main className="earn-content">
         {page === 'Home' ? (
           <>
+            {myLimit && (
+              <section style={{ background: '#fef2f2', border: '2px solid #dc2626', borderRadius: 14, padding: 14, marginBottom: 12 }}>
+                <h3 style={{ color: '#dc2626', margin: '0 0 6px' }}>🚫 তোমার অ্যাকাউন্ট Limited</h3>
+                <p style={{ margin: '4px 0' }}>📌 কারণ: {myLimit.limited_reason || 'Admin decision'}</p>
+                <p style={{ margin: '4px 0' }}>⏳ {myLimit.limited_until ? ('ঠিক হবে: ' + new Date(myLimit.limited_until).toLocaleString('bn-BD') + ' — মেয়াদ শেষ হলে নিজে থেকে ঠিক হয়ে যাবে') : 'স্থায়ী লিমিট — অ্যাডমিন না খুললে ঠিক হবে না'}</p>
+                <p style={{ margin: '4px 0' }}>💸 লিমিট থাকা অবস্থায় Withdraw করা যাবে না।</p>
+              </section>
+            )}
             <section className="welcome">
               <h2>হ্যালো, আর্নার! 👋</h2>
               <p>আজই পুরস্কার আয় শুরু করুন।</p>
@@ -1545,7 +1563,7 @@ async function loadStats() {
 
 const [coinReport, setCoinReport] = useState(null);
 const [coinError, setCoinError] = useState('');
-const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ' };
+const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ', service_order_refund: '↩️ অর্ডার রিফান্ড', admin_zero_balance: '🚫 অ্যাডমিন ব্যালেন্স 0' };
 
 async function loadCoinReport() {
   const { data, error } = await supabase.rpc('get_coin_income_report');
@@ -1554,10 +1572,41 @@ async function loadCoinReport() {
   else setCoinError(data?.message || 'লোড হয় নাই');
 }
 
+async function adminLimitUser(uid, days) {
+  const durText = days == null ? 'স্থায়ী' : days + ' দিন';
+  const reason = prompt(durText + ' limit — karon likho (user ke dekhabe):');
+  if (reason === null) return;
+  const { data, error } = await supabase.rpc('limit_user', { p_user_id: uid, p_reason: reason, p_days: days });
+  if (!error && data?.success) { alert('✅ User ' + durText + ' limited'); setLimitPick(null); loadCoinReport(); loadAdminUsers(); }
+  else alert(data?.message || error?.message || 'Hoy nai');
+}
+
+async function adminUnlimitUser(uid) {
+  const { data, error } = await supabase.rpc('unlimit_user', { p_user_id: uid });
+  if (!error && data?.success) { alert('✅ Limit tule newa hoise'); loadCoinReport(); loadAdminUsers(); }
+  else alert(data?.message || error?.message || 'Hoy nai');
+}
+
+async function adminZeroBalance(uid) {
+  if (!confirm('Sotti balance 0 kore dibo? Ei kaj ferano jabe na!')) return;
+  const { data, error } = await supabase.rpc('zero_user_balance', { p_user_id: uid });
+  if (!error && data?.success) { alert('✅ Balance 0 kora hoise (age chilo ' + (data.old_balance || 0) + ' coin)'); loadCoinReport(); loadAdminUsers(); }
+  else alert(data?.message || error?.message || 'Hoy nai');
+}
+
+function limitLeftText(until) {
+  const ms = new Date(until).getTime() - Date.now();
+  if (ms <= 0) return 'মেয়াদ শেষ';
+  const d = Math.floor(ms / (1000 * 60 * 60 * 24));
+  const h = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  return d > 0 ? d + ' দিন ' + h + ' ঘণ্টা বাকি' : h + ' ঘণ্টা বাকি';
+}
+
 useEffect(() => {
   if (userRole === 'admin') { loadStats(); loadCoinReport(); }
 }, [userRole]);
 const [adminUsers, setAdminUsers] = useState([]);
+const [limitPick, setLimitPick] = useState(null);
 const [usersLoading, setUsersLoading] = useState(false);
 const [userSearch, setUserSearch] = useState('');
 
@@ -1666,6 +1715,24 @@ const filteredUsers = adminUsers.filter((u) =>
           <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
           <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
           <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
+          {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
+          {limitPick === u.id ? (
+            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+              <button onClick={() => adminLimitUser(u.id, 1)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>1 দিন</button>
+              <button onClick={() => adminLimitUser(u.id, 3)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#ea580c', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>3 দিন</button>
+              <button onClick={() => adminLimitUser(u.id, null)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>স্থায়ী</button>
+              <button onClick={() => setLimitPick(null)} style={{ padding: 9, borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>✕</button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+              {u.is_limited ? (
+                <button onClick={() => adminUnlimitUser(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>✅ Unlimit করো</button>
+              ) : (
+                <button onClick={() => setLimitPick(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🚫 Limit করো</button>
+              )}
+              <button onClick={() => adminZeroBalance(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>0️⃣ Balance 0 করো</button>
+            </div>
+          )}
         </div>
       );
     })}
@@ -1736,12 +1803,12 @@ const filteredUsers = adminUsers.filter((u) =>
         ))}
       </div>
     )}
-    <h3 style={{ fontSize: 16, margin: '16px 0 6px' }}>🕒 গত ৭ দিন</h3>
-    {coinReport.last7.length === 0 ? (
-      <p className="admin-empty">গত ৭ দিনে কোনো কয়েন আয় নাই।</p>
+    <h3 style={{ fontSize: 16, margin: '16px 0 6px' }}>🕒 গত ১ দিন (২৪ ঘণ্টা)</h3>
+    {coinReport.last1.length === 0 ? (
+      <p className="admin-empty">গত ১ দিনে কোনো কয়েন আয় নাই।</p>
     ) : (
       <div className="admin-list">
-        {coinReport.last7.map((s, i) => (
+        {coinReport.last1.map((s, i) => (
           <div className="admin-item" key={i}>
             <strong>{srcName[s.source_type] || s.source_type}</strong>
             <p>🪙 {s.total_coins} কয়েন ({s.times} বার) — ৳{(s.total_coins / 10).toFixed(1)}</p>
@@ -1759,6 +1826,15 @@ const filteredUsers = adminUsers.filter((u) =>
             <strong>#{i + 1} {u.name || u.email || 'নাম নাই'}</strong>
             <p>📧 {u.email}</p>
             <p>🪙 {u.total_coins} কয়েন — ৳{(u.total_coins / 10).toFixed(1)}</p>
+            {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited</p>}
+            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+              {u.is_limited ? (
+                <button onClick={() => adminUnlimitUser(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>✅ Unlimit করো</button>
+              ) : (
+                <button onClick={() => adminLimitUser(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🚫 Limit করো</button>
+              )}
+              <button onClick={() => adminZeroBalance(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>0️⃣ Balance 0 করো</button>
+            </div>
           </div>
         ))}
       </div>
