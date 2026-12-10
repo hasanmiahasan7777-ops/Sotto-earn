@@ -102,11 +102,12 @@ export default function Shopping({ userRole }) {
   async function placeOrder() {
     if (!selected) return;
     if (!oName.trim() || !oPhone.trim() || !oAddress.trim()) { setOMsg('নাম, ফোন ও ঠিকানা দিন।'); return; }
-    if (!oTxn.trim()) { setOMsg('Transaction ID দিন (bKash/Nagad Send Money-র)।'); return; }
+    const isCOD = oPay === 'Cash on Delivery';
+    if (!isCOD && !oTxn.trim()) { setOMsg('Transaction ID দিন (bKash/Nagad Send Money-র)।'); return; }
     setOLoading(true); setOMsg('');
     const { error } = await supabase.rpc('place_shop_order', {
       p_product_id: selected.id, p_qty: qty, p_name: oName.trim(), p_phone: oPhone.trim(),
-      p_address: oAddress.trim(), p_payment_method: oPay, p_txn_id: oTxn.trim(),
+      p_address: oAddress.trim(), p_payment_method: oPay, p_txn_id: isCOD ? 'COD' : oTxn.trim(),
     });
     setOLoading(false);
     if (error) { setOMsg('অর্ডার হয়নি: ' + error.message); return; }
@@ -305,18 +306,26 @@ export default function Shopping({ userRole }) {
                 </div>
               </div>
             </div>
-            <p style={{ background: '#fef3c7', padding: 8, borderRadius: 8, fontSize: 13, margin: '12px 0' }}>
-              📱 <b>{PAY_NUMBER}</b> নম্বরে {oPay} Send Money করুন, তারপর Transaction ID দিন।
-            </p>
+            {oPay === 'Cash on Delivery' ? (
+              <p style={{ background: '#dcfce7', padding: 8, borderRadius: 8, fontSize: 13, margin: '12px 0' }}>
+                📦 পণ্য হাতে পেয়ে নগদ টাকা দিবেন। আগে কোনো টাকা দিতে হবে না।
+              </p>
+            ) : (
+              <p style={{ background: '#fef3c7', padding: 8, borderRadius: 8, fontSize: 13, margin: '12px 0' }}>
+                📱 <b>{PAY_NUMBER}</b> নম্বরে {oPay} Send Money করুন, তারপর Transaction ID দিন।
+              </p>
+            )}
             <input value={oName} onChange={(e) => setOName(e.target.value)} placeholder="আপনার নাম" style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
             <input value={oPhone} onChange={(e) => setOPhone(e.target.value)} placeholder="ফোন নম্বর" style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
             <input value={oAddress} onChange={(e) => setOAddress(e.target.value)} placeholder="ঠিকানা (বাসা, রোড, থানা, জেলা)" style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
             <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-              {['bKash', 'Nagad'].map((m) => (
-                <button key={m} onClick={() => setOPay(m)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', fontWeight: 800, cursor: 'pointer', background: oPay === m ? (m === 'bKash' ? '#db2777' : '#f97316') : '#e2e8f0', color: oPay === m ? '#fff' : '#334155' }}>{m}</button>
+              {['bKash', 'Nagad', 'Cash on Delivery'].map((m) => (
+                <button key={m} onClick={() => setOPay(m)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', fontWeight: 800, fontSize: m === 'Cash on Delivery' ? 12 : 14, cursor: 'pointer', background: oPay === m ? (m === 'bKash' ? '#db2777' : m === 'Nagad' ? '#f97316' : '#16a34a') : '#e2e8f0', color: oPay === m ? '#fff' : '#334155' }}>{m === 'Cash on Delivery' ? '💵 COD' : m}</button>
               ))}
             </div>
-            <input value={oTxn} onChange={(e) => setOTxn(e.target.value)} placeholder="Transaction ID" style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+            {oPay !== 'Cash on Delivery' && (
+              <input value={oTxn} onChange={(e) => setOTxn(e.target.value)} placeholder="Transaction ID" style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
+            )}
             {oMsg && <p style={{ color: oMsg.startsWith('✅') ? '#16a34a' : '#dc2626', fontWeight: 700 }}>{oMsg}</p>}
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={() => setSelected(null)} style={{ flex: 1, padding: 11, borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>বাতিল</button>
