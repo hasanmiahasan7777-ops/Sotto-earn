@@ -17,14 +17,20 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   const [leaders, setLeaders] = useState([]);
   const [best, setBest] = useState(() => Number(localStorage.getItem('snake_best') || 0));
   const [started, setStarted] = useState(false);
-  const [dims, setDims] = useState(() => (window.innerWidth > window.innerHeight ? { w: 560, h: 360 } : { w: 360, h: 520 }));
+  const calcDims = () => {
+    if (window.innerWidth <= window.innerHeight) return { w: 360, h: 520 };
+    return {
+      w: Math.min(1000, Math.max(560, window.innerWidth - 60)),
+      h: Math.min(560, Math.max(360, window.innerHeight - 110)),
+    };
+  };
+  const [dims, setDims] = useState(() => calcDims());
   const g = useRef(null);
 
   useEffect(() => {
     const onResize = () => {
-      const land = window.innerWidth > window.innerHeight;
       setDims((d) => {
-        const want = land ? { w: 560, h: 360 } : { w: 360, h: 520 };
+        const want = calcDims();
         return (d.w === want.w && d.h === want.h) ? d : want;
       });
     };
@@ -36,7 +42,8 @@ export default function SnakeGame({ playerName = 'Player', onExit, onScore }) {
   function initState() {
     const W = dims.w, H = dims.h;
     const S = { alive: true, angle: 0, boost: false, len: 8, path: [], food: [], bots: [], parts: [], score: 0, frame: 0, started: false };
-    for (let i = 0; i < 24; i++) S.food.push(randOrb(W, H));
+    const orbCount = Math.max(24, Math.round((W * H) / 8400));
+    for (let i = 0; i < orbCount; i++) S.food.push(randOrb(W, H));
     for (let i = 0; i < 2; i++) {
       const bx = 40 + Math.random() * (W - 80), by = 40 + Math.random() * (H - 80);
       S.bots.push({ name: BOTNAMES[i], color: COLORS[i], design: i === 0 ? 'spots' : 'stripes', angle: Math.random() * Math.PI * 2, len: 10, path: [{ x: bx, y: by }], score: 100 + Math.floor(Math.random() * 200), dead: 0 });
@@ -231,7 +238,7 @@ const bh = moveSnake(b.path, b.angle, bSpeed * dt, b.len);
   const restart = () => { Object.assign(g.current, initState()); setScore(0); setLeaders([]); setOver(false); setStarted(false); };
 
   return (
-    <div className="snake-wrap">
+    <div className="snake-wrap" style={{ maxWidth: '1100px' }}>
       <div className="snake-top"><span>🏆 {score}</span><span>সেরা: {best}</span><button onClick={onExit}>✕</button></div>
       {dims.w > dims.h ? (
       <div className="snake-board">
