@@ -4,6 +4,7 @@ import BlockPuzzle from './BlockPuzzle.jsx';
 import FlappyBird from './FlappyBird.jsx';
 import CarDodge from './CarDodge.jsx';
 import StackTower from './StackTower.jsx';
+import Shopping from './Shopping.jsx';
 
 async function getDeviceFingerprintHash() {
   let deviceId = localStorage.getItem('sotto_device_id');
@@ -24,6 +25,7 @@ const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
   { icon: '🛍️', title: 'সার্ভিস কিনুন', page: 'Services' },
+  { icon: '🛒', title: 'কেনাকাটা', page: 'Shopping' },
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
@@ -473,6 +475,7 @@ async function submitWithdraw() {
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
               {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
+              {page === 'Shopping' && 'টাকা দিয়ে পণ্য কিনুন।'}
               {page === 'Games' && 'গেম খেলুন এবং পুরস্কার সংগ্রহ করুন।'}
               {page === 'Spin' && 'চাকা ঘুরিয়ে কয়েন জেতার সুযোগ নিন।'}
               {page === 'Bonus' && 'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে।'}
@@ -725,7 +728,9 @@ async function submitWithdraw() {
   </div>
 )}{page === 'Services' && (
   <Services onWalletUpdated={refreshWallet} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
+)}{page === 'Shopping' && (
+  <Shopping userRole={userRole} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
