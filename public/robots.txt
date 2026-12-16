@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sotto-earn.hasanmiahasan7777.workers.dev/sitemap.xml
