@@ -5,6 +5,7 @@ import FlappyBird from './FlappyBird.jsx';
 import CarDodge from './CarDodge.jsx';
 import StackTower from './StackTower.jsx';
 import Shopping from './Shopping.jsx';
+import MoreGames from './MoreGames.jsx';
 
 async function getDeviceFingerprintHash() {
   let deviceId = localStorage.getItem('sotto_device_id');
@@ -607,7 +608,7 @@ async function submitWithdraw() {
 
     <div className="games-heading">
       <h3>🎮 All Games</h3>
-      <span>6টি গেম</span>
+      <span>106টি গেম</span>
     </div>
 
     <div className="games-grid">
@@ -618,6 +619,7 @@ async function submitWithdraw() {
 ['🐤', 'Flappy Bird', 'ট্যাপ করে পাখি উড়ান', 'FLY', 'flappy'],
 ['🏎️', 'Car Dodge', 'গাড়ি বাঁচিয়ে কয়েন নিন', 'RACE', 'car'],
 ['🧱', 'Stack Tower', 'ব্লক বসিয়ে টাওয়ার বানান', 'STACK', 'stack'],
+['🎮', 'আরও ১০০টি গেম', 'Gamora-র ১০০টি গেম, ছবি দেখে খেলুন', '100 GAMES', 'more'],
       ].map((game, index) => (
         <div className={`game-card game-color-${index % 5}`} key={game[1]}>
           <div className="game-tag">{game[3]}</div>
@@ -636,6 +638,8 @@ async function submitWithdraw() {
   <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('car'); }}>▶️ খেলুন</button>
 ) : game[4] === 'stack' ? (
   <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('stack'); }}>▶️ খেলুন</button>
+) : game[4] === 'more' ? (
+  <button className="game-play-btn" onClick={() => setActiveGame('more')}>▶️ খেলুন</button>
 ) : (
   <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
 )}
@@ -661,8 +665,9 @@ async function submitWithdraw() {
 <CarDodge onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
 )}{page === 'Games' && activeGame === 'stack' && (
 <StackTower onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}
-{page === 'Spin' && (
+)}{page === 'Games' && activeGame === 'more' && (
+<MoreGames onExit={() => setActiveGame(null)} />
+)}{page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
 )}{page === 'Bonus' && (
   <Bonus onWalletUpdated={refreshWallet} />
