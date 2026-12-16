@@ -370,6 +370,12 @@ async function submitWithdraw() {
 <button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
       </header>
+      <style>{`@keyframes sottoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
+      <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
+        <div style={{ display: 'inline-block', animation: 'sottoTicker 22s linear infinite' }}>
+          <span>🎮 মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১ মিনিট গেম খেললেই ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🔥 ১০০টি নতুন গেম এসেছে, এখনই খেলুন!&nbsp;&nbsp;•&nbsp;&nbsp;🎮 মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১ মিনিট গেম খেললেই ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🔥 ১০০টি নতুন গেম এসেছে, এখনই খেলুন!&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+        </div>
+      </div>
 {showNotifs && (
   <div className="notif-drop">
     <h3>🔔 নোটিফিকেশন</h3>
