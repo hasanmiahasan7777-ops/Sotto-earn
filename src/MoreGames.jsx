@@ -157,11 +157,10 @@ export default function MoreGames({ onExit }) {
 
   return (
     <div style={{ padding: '12px 4px 90px' }}>
-      <button onClick={onExit} style={{ background: '#fff', border: '1px solid #cfe8da', borderRadius: 999, padding: '8px 16px', fontWeight: 700, color: '#065f3a', marginBottom: 12 }}>← হোমে ফিরুন</button>
-      <div style={{ background: 'linear-gradient(135deg,#065f3a,#0aa15f)', borderRadius: 20, padding: '20px 18px', color: '#fff', marginBottom: 14 }}>
-        <div style={{ fontSize: 12, letterSpacing: 2, fontWeight: 700 }}>🏆 100 GAMES</div>
-        <h2 style={{ margin: '6px 0', fontSize: 28 }}>আরও ১০০টি গেম!</h2>
-        <p style={{ margin: 0 }}>🪙 ১ মিনিট গেম খেললে ১ কয়েন</p>
+      <div style={{ background: 'linear-gradient(135deg,#043d26,#065f3a 55%,#0aa15f)', borderRadius: 22, padding: '22px 18px', color: '#fff', border: '2px solid #f5b301', boxShadow: '0 10px 28px rgba(6,95,58,.35)', marginBottom: 14 }}>
+        <div style={{ fontSize: 12, letterSpacing: 3, fontWeight: 800, color: '#ffd54d' }}>🏆 PREMIUM • 100 GAMES</div>
+        <h2 style={{ margin: '6px 0', fontSize: 30, color: '#ffffff', textShadow: '0 2px 10px rgba(0,0,0,.35)' }}>১০০টি প্রিমিয়াম গেম!</h2>
+        <p style={{ margin: 0, color: '#ffe9a8', fontWeight: 700, fontSize: 16 }}>🪙 ১ মিনিট গেম খেললে ১ কয়েন</p>
       </div>
       <input
         value={search}
@@ -185,7 +184,7 @@ export default function MoreGames({ onExit }) {
             <div style={{ padding: '10px 12px 12px' }}>
               <div style={{ fontSize: 11, color: '#0a7a4b', fontWeight: 800 }}>{g.c.toUpperCase()}</div>
               <h3 style={{ margin: '4px 0 10px', fontSize: 15, minHeight: 36 }}>{g.t}</h3>
-              <button onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setPlaying(g); }} style={{ width: '100%', background: 'linear-gradient(135deg,#0a7a4b,#0aa15f)', color: '#fff', border: 'none', borderRadius: 12, padding: '11px 0', fontWeight: 800, fontSize: 15 }}>▶️ খেলুন</button>
+              <button onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setPlaying(g); }} style={{ width: '100%', background: 'linear-gradient(135deg,#f5b301,#ff8a00)', color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,.3)', boxShadow: '0 6px 16px rgba(245,179,1,.45)', border: 'none', borderRadius: 12, padding: '11px 0', fontWeight: 800, fontSize: 15 }}>▶️ খেলুন</button>
             </div>
           </div>
         ))}
