@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { supabase } from './supabase.js';import SnakeGame from './snakegame.jsx';import EndlessRunner from './EndlessRunner.jsx';
-import BlockPuzzle from './BlockPuzzle.jsx';
-import FlappyBird from './FlappyBird.jsx';
-import CarDodge from './CarDodge.jsx';
-import StackTower from './StackTower.jsx';
+import { supabase } from './supabase.js';
+
+
+
+
 import Shopping from './Shopping.jsx';
 import MoreGames from './MoreGames.jsx';
 
@@ -603,76 +603,8 @@ async function submitWithdraw() {
   ))}
 </div>
    </div>
-            )} {page === 'Games' && !activeGame && (
-  <div className="games-lobby">
-    <div className="games-banner">
-      <span>🏆 PREMIUM GAME ZONE</span>
-      <h2>Play & Win!</h2>
-      <p>🪙 1 মিনিট গেম খেললে 1 কয়েন</p>
-      <div className="games-banner-icon">🎮</div>
-    </div>
-
-    <div className="games-heading">
-      <h3>🎮 All Games</h3>
-      <span>106টি গেম</span>
-    </div>
-
-    <div className="games-grid">
-      {[
-['🐍', 'Snake.io 3D', 'সাপকে বড় করুন, খাবার খান', '3D', 'snake'],
-['🏃', 'Temple Run', 'দৌড়ে বাধা পার হন, কয়েন নিন', 'RUN', 'temple'],
-['🧩', 'Block Puzzle', 'উপর থেকে ব্লক ফেলে মিলান', 'PUZZLE', 'block'],
-['🐤', 'Flappy Bird', 'ট্যাপ করে পাখি উড়ান', 'FLY', 'flappy'],
-['🏎️', 'Car Dodge', 'গাড়ি বাঁচিয়ে কয়েন নিন', 'RACE', 'car'],
-['🧱', 'Stack Tower', 'ব্লক বসিয়ে টাওয়ার বানান', 'STACK', 'stack'],
-['🎮', 'আরও ১০০টি গেম', 'Gamora-র ১০০টি গেম, ছবি দেখে খেলুন', '100 GAMES', 'more'],
-      ].map((game, index) => (
-        <div className={`game-card game-color-${index % 5}`} key={game[1]}>
-          <div className="game-tag">{game[3]}</div>
-          <div className="game-3d-icon">{game[0]}</div>
-          <h3>{game[1]}</h3>
-          <p>{game[2]}</p>
-          {game[4] === 'snake' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('snake'); }}>▶️ খেলুন</button>
-) : game[4] === 'temple' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('temple'); }}>▶️ খেলুন</button>
-) : game[4] === 'block' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('block'); }}>▶️ খেলুন</button>
-) : game[4] === 'flappy' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('flappy'); }}>▶️ খেলুন</button>
-) : game[4] === 'car' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('car'); }}>▶️ খেলুন</button>
-) : game[4] === 'stack' ? (
-  <button className="game-play-btn" onClick={() => { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); setActiveGame('stack'); }}>▶️ খেলুন</button>
-) : game[4] === 'more' ? (
-  <button className="game-play-btn" onClick={() => setActiveGame('more')}>▶️ খেলুন</button>
-) : (
-  <button disabled className="game-play-btn">শীঘ্রই খেলুন</button>
-)}
-        </div>
-      ))}
-    </div>
-
-    <div className="game-footer">
-      <span>⭐</span>
-      <strong>More Games Coming Soon!</strong>
-      <p>নতুন নতুন গেম যোগ করা হবে।</p>
-    </div>
-  </div>
-)}{page === 'Games' && activeGame === 'snake' && (
-<SnakeGame playerName={profileName || 'Player'} onScore={(s) => { snakeScoreRef.current = s; }} onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}{page === 'Games' && activeGame === 'temple' && (
-<EndlessRunner onBack={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}{page === 'Games' && activeGame === 'block' && (
-<BlockPuzzle onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}{page === 'Games' && activeGame === 'flappy' && (
-<FlappyBird onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}{page === 'Games' && activeGame === 'car' && (
-<CarDodge onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}{page === 'Games' && activeGame === 'stack' && (
-<StackTower onExit={() => { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); setActiveGame(null); }} />
-)}{page === 'Games' && activeGame === 'more' && (
-<MoreGames onExit={() => setActiveGame(null)} />
+            )} {page === 'Games' && (
+<MoreGames onExit={() => setPage('Home')} />
 )}{page === 'Spin' && (
   <LuckySpin onWalletUpdated={refreshWallet} />
 )}{page === 'Bonus' && (
