@@ -1340,7 +1340,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
             {post.is_verified && <BlueTick size={16} />}
             {post.level === 'Gold' && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>👑 Gold</span>}
             {post.level === 'Silver' && <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>🥈 Silver</span>}
-            {trendRank > 0 && trendRank <= 3 && Number(post.trend_score || 0) > 0 && (
+            {trendRank > 0 && trendRank <= 10 && (
               <span style={{ background: 'linear-gradient(135deg,#dc2626,#f59e0b)', color: '#fff', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 9px', boxShadow: '0 4px 12px rgba(220,38,38,.4)' }}>🔥 ট্রেন্ডিং #{toBnNum(trendRank)}</span>
             )}
           </div>
@@ -1813,7 +1813,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         <div key={p.feed_id || p.id}>
         <PostCard post={p} userRole={userRole}
           viewSource={filter === 'all' ? 'foryou' : filter}
-          trendRank={filter === 'trending' ? (Number(p.trend_rank || 0) || i + 1) : 0}
+          trendRank={Number(p.trend_rank || 0)}
           onRepostRemoved={(fid) => setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid))}
           onDeleted={(id) => setPosts((prev) => (prev || []).filter((x) => x.id !== id))} />
         {(i + 1) % 3 === 0 && (
