@@ -2277,7 +2277,7 @@ const menuItems = [
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '🎵', title: 'Music', page: 'Music' },
-  { icon: '🤖', title: 'AI Chat', page: 'AiChat' },
+  { icon: '✨', title: 'AI Chat', page: 'AiChat' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
   { icon: '❓', title: 'সাহায্য ও সাধারণ প্রশ্ন', page: 'Faq' },
@@ -2847,7 +2847,7 @@ async function submitWithdraw() {
           <span>{(() => { const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে' }; const items = liveActs.length > 0 ? liveActs.map(a => `🔥 একজন ইউজার ${srcBn[a.source_type] || '🪙 ইনকাম করে'} +${a.coins_delta} কয়েন পেলেন`) : ['💡 কিভাবে ইনকাম করবেন: 🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন', '📋 টাস্ক করুন — কাজ শেষে কয়েন', '🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন', '🎁 প্রতিদিন ডেইলি বোনাস নিন', '🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন', '👥 বন্ধুকে রেফার করুন — বোনাস পান', '🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
         </div>
       </div>
-{page !== 'AiChat' && (<button onClick={() => setPage('AiChat')} title="AI Chat" style={{ position: 'fixed', right: 16, bottom: 92, width: 60, height: 60, borderRadius: '50%', border: '2px solid #facc15', background: 'linear-gradient(135deg,#065f46,#34d399)', color: '#fff', fontSize: 28, cursor: 'pointer', zIndex: 80, boxShadow: '0 10px 26px rgba(6,95,70,.55), 0 0 18px rgba(250,204,21,.45)' }}>🤖</button>)}
+{page !== 'AiChat' && (<AiFloatBtn onOpen={() => setPage('AiChat')} />)}
 {showLevelPopup && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '32px 24px', textAlign: 'center', maxWidth: 340, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
@@ -4164,6 +4164,28 @@ const supportBubbleStyle = (mine) => ({
 const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, marginTop: 3 };
 
 
+
+
+function AiFloatBtn({ onOpen }) {
+  const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem('sottoearn-ai-pos')) || { x: null, y: null }; } catch (e) { return { x: null, y: null }; } });
+  const dragRef = useRef(null);
+  function down(e) { const t = e.touches ? e.touches[0] : e; dragRef.current = { sx: t.clientX, sy: t.clientY, moved: false }; }
+  function move(e) {
+    if (!dragRef.current) return;
+    const t = e.touches ? e.touches[0] : e;
+    if (Math.abs(t.clientX - dragRef.current.sx) + Math.abs(t.clientY - dragRef.current.sy) > 8) dragRef.current.moved = true;
+    if (dragRef.current.moved) setPos({ x: Math.max(4, Math.min(window.innerWidth - 64, t.clientX - 30)), y: Math.max(4, Math.min(window.innerHeight - 64, t.clientY - 30)) });
+  }
+  function up() {
+    if (dragRef.current && !dragRef.current.moved) onOpen();
+    else { try { localStorage.setItem('sottoearn-ai-pos', JSON.stringify(pos)); } catch (e) {} }
+    dragRef.current = null;
+  }
+  return (
+    <button title="AI Chat" onMouseDown={down} onMouseMove={move} onMouseUp={up} onTouchStart={down} onTouchMove={move} onTouchEnd={up}
+      style={{ position: 'fixed', left: pos.x === null ? 'auto' : pos.x, top: pos.y === null ? 'auto' : pos.y, right: pos.x === null ? 16 : 'auto', bottom: pos.y === null ? 92 : 'auto', width: 60, height: 60, borderRadius: '50%', border: '2px solid #facc15', background: 'linear-gradient(135deg,#7c3aed,#db2777 60%,#f59e0b)', color: '#fff', fontSize: 26, cursor: 'grab', zIndex: 80, boxShadow: '0 10px 26px rgba(124,58,237,.55), 0 0 18px rgba(250,204,21,.5)', touchAction: 'none' }}>✨</button>
+  );
+}
 
 function MusicPage() {
   const [q, setQ] = useState('');
