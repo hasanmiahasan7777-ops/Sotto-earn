@@ -3423,10 +3423,13 @@ async function submitWithdraw() {
 </>
 ) : (
 <>
-<div style={{ display: 'flex', justifyContent: 'center', margin: '22px auto 18px' }}><AvatarFrame src={profileAvatar} name={profileName} size={112} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div>
-<h3 className="profile-view-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={20} label />}</h3>
-<p className="profile-view-phone">📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
-<button onClick={() => setIsEditing(true)}>✏️ এডিট করুন</button>
+<div style={{ position: 'relative', overflow: 'hidden', borderRadius: 28, padding: '34px 20px 24px', textAlign: 'center', background: 'linear-gradient(160deg,#022c22,#064e3b 45%,#065f46 70%,#78350f)', border: '2px solid rgba(250,204,21,.65)', boxShadow: '0 20px 44px rgba(2,44,34,.55), 0 0 36px rgba(250,204,21,.25), inset 0 1px 0 rgba(255,255,255,.25)' }}>
+<div style={{ position: 'absolute', top: -80, left: '50%', transform: 'translateX(-50%)', width: 320, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(250,204,21,.45), transparent 70%)', pointerEvents: 'none' }} />
+<div style={{ display: 'flex', justifyContent: 'center', margin: '6px auto 22px', position: 'relative' }}><AvatarFrame src={profileAvatar} name={profileName} size={132} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div>
+<h3 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', fontSize: 30, fontWeight: 1000, margin: '0 0 12px', textShadow: '0 3px 10px rgba(0,0,0,.45)' }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={22} label />}</h3>
+<p style={{ display: 'inline-block', margin: '0 0 18px', padding: '8px 20px', borderRadius: 999, background: 'rgba(255,255,255,.14)', border: '1px solid rgba(253,230,138,.55)', color: '#fef3c7', fontWeight: 900, fontSize: 16 }}>📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
+<button onClick={() => setIsEditing(true)} style={{ display: 'block', width: '100%', padding: '16px', borderRadius: 999, border: 'none', background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 18, fontWeight: 1000, cursor: 'pointer', boxShadow: '0 10px 26px rgba(245,158,11,.5)' }}>✏️ এডিট করুন</button>
+</div>
 {profileMsg && <p>{profileMsg}</p>}
 </>
 )}
