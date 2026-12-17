@@ -389,6 +389,11 @@ async function submitWithdraw() {
           <span>{(() => { const items = livePays.length > 0 ? livePays.map(p => `💸 ${p.masked_number} — পেমেন্ট সফল ৳${p.amount_taka} (${p.method === 'bkash' || p.method === 'bKash' ? 'বিকাশ' : p.method === 'nagad' || p.method === 'Nagad' ? 'নগদ' : p.method})`) : ['💸 পেমেন্ট সফল হলে এখানে লাইভ দেখাবে', '✅ টাকা তুললেই সবার আগে এখানে নাম উঠবে', '🪙 গেম খেলে, টাস্ক করে কয়েন আয় করুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
         </div>
       </div>
+      <div style={{ background: 'linear-gradient(90deg,#04231a,#065f46,#04231a)', color: '#a7f3d0', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #0aa15f' }}>
+        <div style={{ display: 'inline-block', animation: 'sottoTicker 34s linear infinite' }}>
+          <span>💡 কিভাবে ইনকাম করবেন:&nbsp;&nbsp;•&nbsp;&nbsp;🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;📋 টাস্ক করুন — কাজ শেষে কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎁 প্রতিদিন ডেইলি বোনাস নিন&nbsp;&nbsp;•&nbsp;&nbsp;🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন&nbsp;&nbsp;•&nbsp;&nbsp;👥 বন্ধুকে রেফার করুন — বোনাস পান&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন&nbsp;&nbsp;•&nbsp;&nbsp;💡 কিভাবে ইনকাম করবেন:&nbsp;&nbsp;•&nbsp;&nbsp;🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;📋 টাস্ক করুন — কাজ শেষে কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎁 প্রতিদিন ডেইলি বোনাস নিন&nbsp;&nbsp;•&nbsp;&nbsp;🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন&nbsp;&nbsp;•&nbsp;&nbsp;👥 বন্ধুকে রেফার করুন — বোনাস পান&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+        </div>
+      </div>
 {showNotifs && (
   <div className="notif-drop">
     <h3>🔔 নোটিফিকেশন</h3>
