@@ -1088,7 +1088,26 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const [commentText, setCommentText] = useState('');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
+  const [viewCount, setViewCount] = useState(Number(post.view_count || 0));
+  const [captionText, setCaptionText] = useState(post.caption || '');
+  const [editingCaption, setEditingCaption] = useState(false);
+  const [captionDraft, setCaptionDraft] = useState(post.caption || '');
+  const cardRef = useRef(null);
   const isAdmin = userRole === 'admin' || userRole === 'moderator';
+  useEffect(() => {
+    if (post.is_mine || !cardRef.current) return;
+    let done = false;
+    const ob = new IntersectionObserver((entries) => {
+      if (!done && entries[0] && entries[0].isIntersecting) {
+        done = true; ob.disconnect();
+        supabase.rpc('record_post_view', { p_post_id: post.id }).then(({ data }) => {
+          if (data?.success && typeof data.view_count === 'number') setViewCount(data.view_count);
+        }).catch(() => {});
+      }
+    }, { threshold: 0.5 });
+    ob.observe(cardRef.current);
+    return () => ob.disconnect();
+  }, [post.id]);
 
   useEffect(() => {
     setLiked(!!post.liked_by_me);
@@ -1204,6 +1223,19 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
     setBusy('');
   }
 
+  async function saveCaption() {
+    if (busy) return;
+    setBusy('edit'); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('update_post_caption', { p_post_id: post.id, p_caption: captionDraft.trim() });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setCaptionText(captionDraft.trim());
+      setEditingCaption(false);
+      setMsg('✏️ ক্যাপশন আপডেট হয়েছে!');
+    } catch (e) { setMsg('এডিট হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
   async function deletePost() {
     if (busy) return;
     if (!window.confirm(post.is_mine ? 'এই পোস্টটা মুছে ফেলবে?' : 'অ্যাডমিন হিসেবে এই পোস্টটা মুছে ফেলবে?')) return;
@@ -1247,7 +1279,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   });
 
   return (
-    <article style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 0, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 4px 16px rgba(245,158,11,.35)' : '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12, textAlign: 'left' }}>
+    <article ref={cardRef} style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 0, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 4px 16px rgba(245,158,11,.35)' : '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12, textAlign: 'left' }}>
       {post.is_repost && post.reposted_by && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', background: 'linear-gradient(90deg,#ecfdf5,#fef3c7)', borderBottom: '1px solid #d1fae5' }}>
           <span style={{ fontSize: 15 }}>🔁</span>
@@ -1274,6 +1306,10 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           <small style={{ color: '#6b7280', fontWeight: 700, fontSize: 12 }}>{feedTimeLabel(post.created_at)} · 👥 {toBnNum(post.follower_count || 0)} ফলোয়ার</small>
         </div>
         {!post.is_mine && <FollowButton userId={post.user_id} following={post.is_following} compact />}
+        {post.is_mine && (
+          <button onClick={() => { setCaptionDraft(captionText); setEditingCaption(!editingCaption); }} aria-label="পোস্ট এডিট" title="পোস্ট এডিট"
+            style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1877f2', fontSize: 15, cursor: 'pointer', flexShrink: 0 }}>✏️</button>
+        )}
         {(post.is_mine || isAdmin) && (
           <button onClick={deletePost} disabled={busy === 'delete'} aria-label="পোস্ট মুছো" title="পোস্ট মুছো"
             style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 15, cursor: 'pointer', flexShrink: 0 }}>
@@ -1282,9 +1318,21 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         )}
       </div>
 
-      {post.caption && (
-        <p style={{ margin: '0 14px 10px', color: '#1f2937', fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{post.caption}</p>
-      )}
+      {editingCaption ? (
+        <div style={{ margin: '0 14px 10px' }}>
+          <textarea value={captionDraft} maxLength={1000} rows={3} onChange={(e) => setCaptionDraft(e.target.value)}
+            placeholder="ক্যাপশন লিখো..."
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 12, border: '1px solid #bfdbfe', fontSize: 14.5, boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }} />
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button onClick={saveCaption} disabled={busy === 'edit'}
+              style={{ flex: 1, padding: '10px', borderRadius: 10, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{busy === 'edit' ? '⏳' : 'সেভ করো'}</button>
+            <button onClick={() => setEditingCaption(false)}
+              style={{ flex: 1, padding: '10px', borderRadius: 10, border: '1px solid #e4e6eb', background: '#f0f2f5', color: '#050505', fontWeight: 900, cursor: 'pointer' }}>বাতিল</button>
+          </div>
+        </div>
+      ) : captionText ? (
+        <p style={{ margin: '0 14px 10px', color: '#1f2937', fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{captionText}</p>
+      ) : null}
 
       {post.media_type === 'video'
         ? <FeedVideo src={post.media_url} />
@@ -1294,8 +1342,16 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 14px 7px', color: '#65676b', fontSize: 13.5, fontWeight: 600 }}>
         <span style={{ background: '#1877f2', color: '#fff', borderRadius: '50%', width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>👍</span>
         <span>{toBnNum(likeCount)}</span>
-        <span style={{ marginLeft: 'auto' }}>{toBnNum(commentCount)} কমেন্ট · {toBnNum(shareCount)} শেয়ার · {toBnNum(repostCount)} রিপোস্ট</span>
+        <span style={{ marginLeft: 'auto' }}>👁️ {toBnNum(viewCount)} · {toBnNum(commentCount)} কমেন্ট · {toBnNum(shareCount)} শেয়ার · {toBnNum(repostCount)} রিপোস্ট</span>
       </div>
+      {post.is_mine && (
+        <div style={{ margin: '0 14px 8px', background: 'linear-gradient(90deg,#ecfdf5,#fef3c7)', border: '1px solid #a7f3d0', borderRadius: 10, padding: '8px 12px', color: '#065f46', fontSize: 12.5, fontWeight: 800 }}>
+          💰 মনিটাইজেশন চালু · 👁️ {toBnNum(viewCount)} ভিউ · ১০০০ ভিউ = ১০ কয়েন
+          <div style={{ height: 6, background: '#d1fae5', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: Math.min(100, (viewCount % 1000) / 10) + '%', background: 'linear-gradient(90deg,#059669,#f59e0b)', borderRadius: 999 }} />
+          </div>
+        </div>
+      )}
       <div style={{ display: 'flex', gap: 4, padding: '4px 10px 6px', margin: '0 8px', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
         <button onClick={toggleLike} style={actionBtn(liked)}>👍 লাইক</button>
         <button onClick={toggleComments} style={actionBtn(showComments)}>💬 কমেন্ট</button>
@@ -1548,10 +1604,19 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
           sub={filter === 'following' ? 'কাউকে ফলো করলে তার পোস্ট এখানে আসবে।' : filter === 'trending' ? 'লাইক, কমেন্ট, শেয়ার আর রিপোস্ট বেশি পেলে পোস্ট এখানে আসবে।' : 'প্রথম পোস্টটা তুমিই করো!'}
         />
       ) : posts.map((p, i) => (
-        <PostCard key={p.feed_id || p.id} post={p} userRole={userRole}
+        <div key={p.feed_id || p.id}>
+        <PostCard post={p} userRole={userRole}
           trendRank={filter === 'trending' ? (Number(p.trend_rank || 0) || i + 1) : 0}
           onRepostRemoved={(fid) => setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid))}
           onDeleted={(id) => setPosts((prev) => (prev || []).filter((x) => x.id !== id))} />
+        {(i + 1) % 3 === 0 && (
+          <div style={{ background: '#fff', marginBottom: 12, padding: '14px', textAlign: 'center', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
+            <small style={{ color: '#65676b', fontWeight: 700, fontSize: 11, letterSpacing: 1 }}>SPONSORED · বিজ্ঞাপন</small>
+            <p style={{ margin: '8px 0 2px', color: '#050505', fontWeight: 800, fontSize: 15 }}>🎮 SottoEarn এ গেম খেলে কয়েন আয় করো!</p>
+            <p style={{ margin: 0, color: '#65676b', fontSize: 13 }}>প্রতিদিন চেক-ইন, টাস্ক আর পোস্ট করে আয় করো।</p>
+          </div>
+        )}
+        </div>
       ))}
       <button onClick={() => setShowComposer(true)} aria-label="নতুন পোস্ট"
         style={{ position: 'fixed', right: 18, bottom: 92, width: 60, height: 60, borderRadius: '50%', border: 'none', background: '#1877f2', color: '#fff', fontSize: 34, fontWeight: 300, lineHeight: 1, cursor: 'pointer', boxShadow: '0 8px 24px rgba(24,119,242,.55)', zIndex: 9997 }}>+</button>
@@ -1561,6 +1626,8 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
 
 function MyPostsGrid({ session, userRole }) {
   const [posts, setPosts] = useState(null);
+  const [income, setIncome] = useState(null);
+  useEffect(() => { supabase.rpc('get_my_post_income').then(({ data }) => { if (data?.success) setIncome(data); }).catch(() => {}); }, []);
   const [open, setOpen] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -1575,6 +1642,21 @@ function MyPostsGrid({ session, userRole }) {
 
   return (
     <div style={{ marginTop: 16, textAlign: 'left' }}>
+      <div style={{ background: 'linear-gradient(135deg,#064e3b,#065f46)', border: '1.5px solid rgba(250,204,21,.6)', borderRadius: 16, padding: 14, marginBottom: 14, color: '#fff' }}>
+        <strong style={{ fontSize: 16, color: '#fde68a' }}>💰 পোস্ট মনিটাইজেশন</strong>
+        <p style={{ margin: '6px 0 0', fontSize: 13.5, color: '#d1fae5', fontWeight: 700 }}>তোমার সব পোস্ট মনিটাইজড। ১০০০ ভিউ = ১০ কয়েন, সরাসরি Wallet এ যাবে।</p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+            <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.total_views || 0)}</strong><small>মোট ভিউ</small>
+          </div>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+            <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.coins_earned || 0)} কয়েন</strong><small>পোস্ট থেকে আয়</small>
+          </div>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+            <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.posts || 0)}</strong><small>মোট পোস্ট</small>
+          </div>
+        </div>
+      </div>
       <h3 style={{ color: '#065f46', fontSize: 17, fontWeight: 900, margin: '0 0 10px' }}>
         📸 আমার পোস্ট ও রিপোস্ট{posts && posts.length > 0 ? ` (${toBnNum(posts.length)})` : ''}
       </h3>
@@ -1621,6 +1703,79 @@ function MyPostsGrid({ session, userRole }) {
 }
 
 
+function MonetizationPage() {
+  const [income, setIncome] = useState(null);
+  const [posts, setPosts] = useState(null);
+  useEffect(() => {
+    supabase.rpc('get_my_post_income').then(({ data }) => { if (data?.success) setIncome(data); }).catch(() => {});
+    supabase.rpc('get_user_posts', { p_user_id: null, p_limit: 60 }).then(({ data }) => {
+      setPosts(data?.success && Array.isArray(data.posts) ? data.posts.filter((x) => !x.is_repost) : []);
+    }).catch(() => setPosts([]));
+  }, []);
+  const totalViews = Number(income?.total_views || 0);
+  const coins = Number(income?.coins_earned || 0);
+  const nextIn = 1000 - (totalViews % 1000);
+  return (
+    <div style={{ marginTop: 14, textAlign: 'left' }}>
+      <div style={{ background: 'linear-gradient(150deg,#011a13,#064e3b 70%,#065f46)', border: '1.5px solid rgba(250,204,21,.6)', borderRadius: 20, padding: 18, color: '#fff', boxShadow: '0 16px 38px rgba(1,26,19,.4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <strong style={{ fontSize: 18, color: '#fde68a' }}>💰 Monetization</strong>
+          <span style={{ background: '#22c55e', color: '#052e16', fontWeight: 900, fontSize: 12.5, borderRadius: 999, padding: '5px 12px' }}>● ON · চালু আছে</span>
+        </div>
+        <p style={{ margin: '8px 0 0', color: '#d1fae5', fontSize: 13.5, fontWeight: 700, lineHeight: 1.6 }}>
+          তোমার সব পোস্ট মনিটাইজড। প্রতি ১০০০ ভিউতে ১০ কয়েন সরাসরি Wallet এ যাবে। একই ইউজার দিনে একবারই ভিউ গোনা হয়, নিজের ভিউ গোনা হয় না।
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
+            <strong style={{ fontSize: 20, display: 'block' }}>{toBnNum(totalViews)}</strong><small>মোট ভিউ</small>
+          </div>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
+            <strong style={{ fontSize: 20, display: 'block' }}>{toBnNum(coins)}</strong><small>আয় কয়েন</small>
+          </div>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
+            <strong style={{ fontSize: 20, display: 'block' }}>{toBnNum(income?.posts || 0)}</strong><small>মোট পোস্ট</small>
+          </div>
+        </div>
+        <div style={{ marginTop: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 800, color: '#a7f3d0' }}>
+            <span>পরের ১০ কয়েনের জন্য</span><span>আর {toBnNum(nextIn)} ভিউ</span>
+          </div>
+          <div style={{ height: 9, background: 'rgba(255,255,255,.18)', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: ((totalViews % 1000) / 10) + '%', background: 'linear-gradient(90deg,#22c55e,#facc15)', borderRadius: 999 }} />
+          </div>
+        </div>
+      </div>
+
+      <h3 style={{ color: '#065f46', fontSize: 17, fontWeight: 900, margin: '18px 0 10px' }}>📊 পোস্ট অ্যানালিটিক্স</h3>
+      {posts === null ? (
+        <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800 }}>লোড হচ্ছে...</p>
+      ) : posts.length === 0 ? (
+        <EmptyState icon="📸" title="এখনো কোনো পোস্ট নাই" sub="For You পেজে গিয়ে ছবি পোস্ট করো, ভিউ এলেই এখানে দেখা যাবে।" />
+      ) : posts.map((post) => (
+        <div key={post.id} style={{ display: 'flex', gap: 12, background: '#fff', border: '1px solid #d1fae5', borderRadius: 16, padding: 10, marginBottom: 10, boxShadow: '0 6px 18px rgba(4,35,26,.08)' }}>
+          <img src={post.media_url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 12, flexShrink: 0, background: '#ecfdf5' }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ color: '#064e3b', fontSize: 14, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.caption || 'ক্যাপশন নাই'}</strong>
+            <small style={{ color: '#6b7280', fontWeight: 700 }}>{feedTimeLabel(post.created_at)}</small>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 7, fontSize: 13, fontWeight: 800, color: '#374151' }}>
+              <span>👁️ {toBnNum(post.view_count || 0)} ভিউ</span>
+              <span>👍 {toBnNum(post.like_count || 0)}</span>
+              <span>💬 {toBnNum(post.comment_count || 0)}</span>
+              <span>↗️ {toBnNum(post.share_count || 0)}</span>
+              <span>🔁 {toBnNum(post.repost_count || 0)}</span>
+              <span style={{ color: '#059669' }}>💰 {toBnNum(Math.floor((post.view_count || 0) / 1000) * 10)} কয়েন</span>
+            </div>
+            <div style={{ height: 6, background: '#ecfdf5', borderRadius: 999, marginTop: 8, overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: Math.min(100, ((post.view_count || 0) % 1000) / 10) + '%', background: 'linear-gradient(90deg,#059669,#f59e0b)', borderRadius: 999 }} />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
 const DARK_CSS = `
 html[data-se-theme="dark"] body { background:#04120c !important; }
 html[data-se-theme="dark"] .earn-app { background:linear-gradient(180deg,#04120c,#071a12) !important; color:#ecfdf5 !important; }
@@ -1643,6 +1798,7 @@ html[data-se-theme="dark"] .bottom-nav, html[data-se-theme="dark"] .earn-footer 
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📸', title: 'For You', page: 'Feed' },
+  { icon: '💰', title: 'Monetization', page: 'Monetization' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
   { icon: '🛍️', title: 'সার্ভিস কিনুন', page: 'Services' },
   { icon: '🛒', title: 'কেনাকাটা', page: 'Shopping' },
@@ -2378,6 +2534,7 @@ async function submitWithdraw() {
               {page === 'Faq' && 'সাধারণ প্রশ্নের উত্তর এখানে পাবে।'}
               {page === 'Terms' && 'SottoEarn ব্যবহারের নিয়ম ও গোপনীয়তা নীতি।'}
               {page === 'Leaderboard' && 'সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।'}
+              {page === 'Monetization' && 'পোস্ট মনিটাইজেশন স্ট্যাটাস ও অ্যানালিটিক্স।'}
               
             </p>
 
@@ -2748,13 +2905,15 @@ async function submitWithdraw() {
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
 )}{page === 'Settings' && (
   <SettingsPage session={session} darkMode={darkMode} setDarkMode={setDarkMode} reminderOn={reminderOn} setReminderOn={setReminderOn} />
+ )}{page === 'Monetization' && (
+  <MonetizationPage />
 )}{page === 'Leaderboard' && (
   <WeeklyLeaderboard />
 )}{page === 'Faq' && (
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
