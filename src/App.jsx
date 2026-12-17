@@ -414,6 +414,14 @@ const BN_EN = {
   'সেশ ৭ দিনের আয়': 'Last 7 Days Earning',
   'গ্রাফ লোড হচ্ছে...': 'Loading graph...',
   'এই সপ্তাহে মোট': 'Total this week',
+  'ফলো করো': 'Follow',
+  'ফলো করছো': 'Following',
+  'ফলোয়ার': 'Followers',
+  'ফলোয়িং': 'Following',
+  'ফলোয়ার লোড হচ্ছে...': 'Loading followers...',
+  'এখনো কেউ ফলো করেনি': 'No followers yet',
+  'তুমি কাউকে ফলো করো না': 'You are not following anyone',
+  'নতুন ফলোয়ার': 'New Follower',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -750,6 +758,109 @@ function TermsPage() {
 
 // ===== Weekly leaderboard / achievements / coin graph (2026-12-17) =====
 const darkCard = { position: 'relative', overflow: 'hidden', marginTop: 16, padding: 18, borderRadius: 22, background: 'linear-gradient(155deg,#022c22,#064e3b 60%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', boxShadow: '0 16px 36px rgba(2,44,34,.35), inset 0 1px 0 rgba(255,255,255,.15)', color: '#fff' };
+
+
+// ===== Follow system (2026-12-17) =====
+function FollowButton({ userId, following = false, count = null, compact = false, full = false, onChange = null }) {
+  const [isF, setIsF] = useState(!!following);
+  const [cnt, setCnt] = useState(count == null ? null : Number(count) || 0);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (!busy) { setIsF(!!following); if (count != null) setCnt(Number(count) || 0); } }, [following, count, userId]);
+  if (!userId) return null;
+  async function toggle(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    if (busy) return;
+    const prevF = isF; const prevC = cnt;
+    setBusy(true); setIsF(!prevF);
+    if (cnt != null) setCnt(Math.max(0, cnt + (prevF ? -1 : 1)));
+    try {
+      const { data, error } = await supabase.rpc('toggle_follow', { p_user_id: userId });
+      if (error || !data?.success) throw new Error('follow failed');
+      setIsF(!!data.is_following);
+      if (data.follower_count != null) setCnt(Number(data.follower_count) || 0);
+      if (onChange) onChange(!!data.is_following, Number(data.follower_count) || 0);
+    } catch (err) { setIsF(prevF); setCnt(prevC); }
+    setBusy(false);
+  }
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexShrink: 0, ...(full ? { flex: 1 } : {}) }}>
+      <button onClick={toggle} disabled={busy} style={{
+        ...(full ? { flex: 1 } : {}),
+        padding: compact ? '7px 13px' : '11px 18px', borderRadius: 999, cursor: busy ? 'wait' : 'pointer',
+        fontSize: compact ? 12.5 : 14.5, fontWeight: 900, whiteSpace: 'nowrap', transition: 'all .2s',
+        border: isF ? '1.5px solid rgba(250,204,21,.75)' : '1.5px solid transparent',
+        background: isF ? 'rgba(250,204,21,.14)' : 'linear-gradient(135deg,#f59e0b,#facc15 55%,#fde68a)',
+        color: isF ? '#fde68a' : '#451a03',
+        boxShadow: isF ? 'none' : '0 5px 16px rgba(245,158,11,.45)',
+        opacity: busy ? 0.7 : 1,
+      }}>{isF ? '✓ ফলো করছো' : '➕ ফলো করো'}</button>
+      {cnt != null && <span style={{ color: '#a7f3d0', fontSize: compact ? 12 : 13, fontWeight: 800, whiteSpace: 'nowrap' }}>👥 {toBnNum(cnt)} ফলোয়ার</span>}
+    </span>
+  );
+}
+
+function FollowStats() {
+  const [counts, setCounts] = useState(null);
+  const [open, setOpen] = useState(null); // 'followers' | 'following'
+  const [list, setList] = useState(null);
+  async function loadCounts() {
+    try { const { data } = await supabase.rpc('get_follow_counts', {}); if (data?.success) setCounts(data); } catch (e) {}
+  }
+  useEffect(() => { loadCounts(); }, []);
+  async function openList(type) {
+    setOpen(type); setList(null);
+    try {
+      const { data } = await supabase.rpc('get_follow_list', { p_type: type });
+      setList(data?.success && Array.isArray(data.users) ? data.users : []);
+    } catch (e) { setList([]); }
+  }
+  const statBtn = { flex: 1, padding: '13px 8px', borderRadius: 16, border: '1.5px solid rgba(250,204,21,.5)', background: 'linear-gradient(160deg,#04231a,#065f46)', color: '#fff', cursor: 'pointer', boxShadow: '0 8px 20px rgba(2,44,34,.3)' };
+  return (
+    <div style={{ marginTop: 14 }}>
+      <div style={{ display: 'flex', gap: 10 }}>
+        <button style={statBtn} onClick={() => openList('followers')}>
+          <span style={{ display: 'block', fontSize: 22, fontWeight: 900, color: '#fde68a' }}>{counts ? toBnNum(counts.followers || 0) : '…'}</span>
+          <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: '#a7f3d0', marginTop: 2 }}>👥 ফলোয়ার</span>
+        </button>
+        <button style={statBtn} onClick={() => openList('following')}>
+          <span style={{ display: 'block', fontSize: 22, fontWeight: 900, color: '#fde68a' }}>{counts ? toBnNum(counts.following || 0) : '…'}</span>
+          <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: '#a7f3d0', marginTop: 2 }}>➕ ফলোয়িং</span>
+        </button>
+      </div>
+      {open && (
+        <div onClick={() => setOpen(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(1,20,14,.72)', zIndex: 999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12, boxSizing: 'border-box' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 460, maxHeight: '78vh', overflowY: 'auto', borderRadius: 22, background: 'linear-gradient(165deg,#022c22,#064e3b 65%,#065f46)', border: '1.5px solid rgba(250,204,21,.6)', boxShadow: '0 24px 60px rgba(0,0,0,.55)', padding: '16px 14px 18px', boxSizing: 'border-box' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+              <h3 style={{ margin: 0, color: '#fff', fontSize: 18, fontWeight: 900 }}>{open === 'followers' ? '👥 ফলোয়ার' : '➕ ফলোয়িং'}{list ? ` (${toBnNum(list.length)})` : ''}</h3>
+              <button onClick={() => setOpen(null)} aria-label="Close" style={{ background: 'rgba(255,255,255,.14)', color: '#fff', border: 'none', borderRadius: '50%', width: 30, height: 30, fontSize: 14, cursor: 'pointer', lineHeight: 1 }}>✕</button>
+            </div>
+            {list === null ? (
+              <p style={{ color: '#a7f3d0', fontWeight: 800, textAlign: 'center', margin: '18px 0' }}>ফলোয়ার লোড হচ্ছে...</p>
+            ) : list.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '20px 10px' }}>
+                <div style={{ fontSize: 36 }}>👥</div>
+                <p style={{ color: '#d1fae5', fontWeight: 800, margin: '8px 0 0' }}>{open === 'followers' ? 'এখনো কেউ ফলো করেনি' : 'তুমি কাউকে ফলো করো না'}</p>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {list.map((u) => (
+                  <div key={u.user_id} style={{ display: 'flex', alignItems: 'center', gap: 11, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(110,231,183,.35)', borderRadius: 16, padding: '10px 12px' }}>
+                    <AvatarFrame src={u.avatar} name={u.name} size={46} level={u.level} verified={u.is_verified} />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{u.name}</span>{u.is_verified && <BlueTick />}</span>
+                      <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>👥 {toBnNum(u.follower_count || 0)} ফলোয়ার</span>
+                    </span>
+                    <FollowButton userId={u.user_id} following={u.is_following} compact onChange={() => loadCounts()} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function WeeklyLeaderboard() {
   const [data, setData] = useState(null);
@@ -1635,7 +1746,7 @@ async function submitWithdraw() {
                                 : u.level === 'Silver'
                                 ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
                                 : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{u.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
-                              <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel}</span>
+                              <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel} · 👥 {toBnNum(u.follower_count || 0)} ফলোয়ার</span>
                               <span style={{ display: 'block', color: '#6ee7b7', fontSize: 12, marginTop: 2 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</span>
                             </span>
                             <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800 }}>{isOpen ? '⌄' : '›'}</span>
@@ -1659,13 +1770,18 @@ async function submitWithdraw() {
                                 <div style={{ background: '#2b2d31', borderRadius: 12, padding: '12px 14px' }}>
                                   <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${actLabel}`}</p>
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
-                                  <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{(u.joined_days ?? 0) > 0 ? `📅 ${u.joined_days} দিন আগে join করেছে` : '📅 আজই join করেছে'}</p>
+                                  <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{(u.joined_days ?? 0) > 0 ? `📅 ${u.joined_days} দিন আগে join করেছে` : '📅 আজই join করেছে'} · 👥 {toBnNum(u.follower_count || 0)} ফলোয়ার</p>
                                 </div>
-                                {u.user_id && u.user_id !== session.user.id && (u.messages_enabled === false ? (
-                                  <button disabled style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: '1px solid #4b5563', background: '#374151', color: '#d1d5db', fontSize: 15, fontWeight: 900, cursor: 'not-allowed', opacity: 0.85 }}>🔕 মেসেজ বন্ধ</button>
-                                ) : (
-                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, level: u.level, messages_enabled: u.messages_enabled, is_verified: u.is_verified }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
-                                ))}
+                                {u.user_id && u.user_id !== session.user.id && (
+                                  <div style={{ display: 'flex', gap: 10, marginTop: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                                    <FollowButton userId={u.user_id} following={u.is_following} count={u.follower_count || 0} />
+                                    {u.messages_enabled === false ? (
+                                      <button disabled style={{ flex: 1, minWidth: 140, padding: '11px 16px', borderRadius: 999, border: '1px solid #4b5563', background: '#374151', color: '#d1d5db', fontSize: 14.5, fontWeight: 900, cursor: 'not-allowed', opacity: 0.85 }}>🔕 মেসেজ বন্ধ</button>
+                                    ) : (
+                                      <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, level: u.level, messages_enabled: u.messages_enabled, is_verified: u.is_verified }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ flex: 1, minWidth: 140, padding: '11px 16px', borderRadius: 999, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 14.5, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           )}
@@ -1697,7 +1813,7 @@ async function submitWithdraw() {
                             : e.level === 'Silver'
                             ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
                             : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{e.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
-                          <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>মোট আয় · বিস্তারিত দেখতে ক্লিক করো</span>
+                          <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>👥 {toBnNum(e.follower_count || 0)} ফলোয়ার · মোট আয় · বিস্তারিত দেখতে ক্লিক করো</span>
                         </span>
                         <span style={{ color: '#fde68a', fontSize: 17, fontWeight: 900, flexShrink: 0 }}>{'৳' + (e.total_income_coin / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
                         <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800, flexShrink: 0 }}>{topDetail && topDetail.rank === (e.rank || (i + 1)) ? '⌄' : '›'}</span>
@@ -1722,6 +1838,7 @@ async function submitWithdraw() {
                                 </span>
                                 <button onClick={() => setTopDetail(null)} aria-label="Close" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', borderRadius: '50%', width: 30, height: 30, fontSize: 14, cursor: 'pointer', lineHeight: 1, flexShrink: 0 }}>✕</button>
                               </div>
+                              {topDetail.data.user_id && topDetail.data.user_id !== session.user.id && (<div style={{ marginTop: 12 }}><FollowButton userId={topDetail.data.user_id} following={topDetail.data.is_following} count={topDetail.data.follower_count || 0} /></div>)}
                               <h4 style={{ color: '#fde68a', margin: '16px 0 8px', fontSize: 15 }}>কিভাবে আয় করেছে</h4>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                 {(() => {
@@ -2008,6 +2125,7 @@ async function submitWithdraw() {
 )}
   </div>
 )}
+{page === 'Profile' && <FollowStats />}
 {page === 'Profile' && (
   <div style={{ position: 'relative', overflow: 'hidden', marginTop: 16, padding: 20, borderRadius: 24, background: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%)', border: '2px solid transparent', backgroundImage: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%), linear-gradient(135deg,#b45309,#facc15 30%,#fef08a 50%,#f59e0b 72%,#92400e)', backgroundOrigin: 'border-box', backgroundClip: 'padding-box, border-box', boxShadow: '0 18px 44px rgba(1,26,19,.55), 0 0 32px rgba(250,204,21,.28), inset 0 1px 0 rgba(254,240,138,.35)', color: '#fff', textAlign: 'left' }}>
     <div style={{ position: 'absolute', top: -70, right: -50, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(250,204,21,.30) 0%, rgba(250,204,21,0) 68%)', pointerEvents: 'none' }} />
@@ -2088,7 +2206,7 @@ async function submitWithdraw() {
 {page === 'Profile' && <CoinGraph />}
 {page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
-                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার'})[openNotif.type] || 'নোটিফিকেশন'}</span>
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
                 <p>{openNotif.message}</p>
                 <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
@@ -3155,7 +3273,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {shownUsers.map((u) => (
-            <button
+            <div
               key={u.user_id}
               onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, level: u.level, messages_enabled: u.messages_enabled, is_verified: u.is_verified })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
@@ -3170,10 +3288,11 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
                   {levelBadgeEl(u.level)}
                   {u.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>🔕 মেসেজ বন্ধ</span>}
                 </span>
-                <span style={{ display: 'block', color: u.is_online ? '#4ade80' : '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 3 }}>{lastSeenLabel(u)}</span>
+                <span style={{ display: 'block', color: u.is_online ? '#4ade80' : '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 3 }}>{lastSeenLabel(u)} · 👥 {toBnNum(u.follower_count || 0)} ফলোয়ার</span>
               </span>
+              <FollowButton userId={u.user_id} following={u.is_following} compact />
               <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800, flexShrink: 0 }}>›</span>
-            </button>
+            </div>
           ))}
         </div>
       )}
