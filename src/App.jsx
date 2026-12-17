@@ -750,7 +750,7 @@ function AvatarFrame({ src, name = '', size = 52, level = 'Free', verified = fal
         <span aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'linear-gradient(155deg,rgba(255,255,255,.28),transparent 42%)', pointerEvents: 'none' }} />
       </span>
       {(isGold || isSilver) && size >= 44 && (
-        <span aria-hidden="true" className="sotto-frame-crown" style={{ position: 'absolute', top: -Math.round(size * 0.17), left: '50%', fontSize: Math.round(size * 0.3), lineHeight: 1, filter: isSilver ? 'grayscale(1) brightness(1.55) drop-shadow(0 3px 4px rgba(51,65,85,.6))' : 'drop-shadow(0 3px 5px rgba(120,53,15,.65))', pointerEvents: 'none', zIndex: 2 }}>👑</span>
+        <span aria-hidden="true" className="sotto-frame-crown" style={{ position: 'absolute', top: -Math.round(size * (isCrown ? 0.30 : 0.17)), left: '50%', fontSize: Math.round(size * (isCrown ? 0.52 : 0.3)), lineHeight: 1, filter: isCrown ? 'drop-shadow(0 0 10px rgba(250,204,21,.95)) drop-shadow(0 4px 6px rgba(76,29,149,.8))' : isSilver ? 'grayscale(1) brightness(1.55) drop-shadow(0 3px 4px rgba(51,65,85,.6))' : 'drop-shadow(0 3px 5px rgba(120,53,15,.65))', pointerEvents: 'none', zIndex: 2 }}>👑</span>
       )}
       {sparkles.map((sp, i) => (
         <span key={i} aria-hidden="true" className="sotto-frame-sparkle" style={{ position: 'absolute', top: sp.top, bottom: sp.bottom, left: sp.left, right: sp.right, color: sparkleColor, fontSize: Math.round(size * 0.2 * sp.scale), lineHeight: 1, textShadow: '0 0 7px ' + sparkleColor + ', 0 1px 2px rgba(0,0,0,.35)', animationDelay: sp.delay, pointerEvents: 'none', zIndex: 2 }}>✦</span>
