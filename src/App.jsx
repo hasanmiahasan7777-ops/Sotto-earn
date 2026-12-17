@@ -3447,21 +3447,21 @@ async function submitWithdraw() {
         <h3 style={{ margin: '5px 0 4px', fontSize: 25, lineHeight: 1.15, fontWeight: 900, background: 'linear-gradient(90deg,#fff7d6,#facc15 55%,#f59e0b)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>লেভেল সুবিধা</h3>
         <p style={{ margin: 0, color: '#d1fae5', fontSize: 14, lineHeight: 1.45 }}>Level বাড়লেই নতুন সুবিধা পাবে</p>
       </div>
-      <div style={{ padding: '12px 20px', borderRadius: 999, fontSize: 19, fontWeight: 900, letterSpacing: '.02em', color: myLevel === 'Silver' ? '#111827' : '#451a03', background: myLevel === 'Gold' ? 'linear-gradient(135deg,#92400e,#f59e0b 30%,#fde68a 52%,#facc15 74%,#b45309)' : myLevel === 'Silver' ? 'linear-gradient(135deg,#6b7280,#d1d5db 32%,#ffffff 52%,#e5e7eb 74%,#9ca3af)' : 'linear-gradient(135deg,#065f46,#34d399 38%,#d1fae5 58%,#a7f3d0 80%,#059669)', border: '1px solid rgba(255,255,255,.55)', boxShadow: myLevel === 'Gold' ? '0 8px 26px rgba(250,204,21,.55), inset 0 1px 0 rgba(255,255,255,.8)' : '0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.8)', whiteSpace: 'nowrap' }}>
-        {myLevel === 'Gold' ? '👑 Gold' : myLevel === 'Silver' ? '🥈 Silver' : myLevel === 'Free' ? '✦ Free' : 'লোড হচ্ছে...'}
+      <div style={{ padding: '12px 20px', borderRadius: 999, fontSize: 19, fontWeight: 900, letterSpacing: '.02em', color: myLevel === 'Silver' ? '#111827' : '#451a03', background: myLevel === 'Crown' ? 'linear-gradient(135deg,#7c3aed,#facc15)' : myLevel === 'Gold' ? 'linear-gradient(135deg,#92400e,#f59e0b 30%,#fde68a 52%,#facc15 74%,#b45309)' : myLevel === 'Silver' ? 'linear-gradient(135deg,#6b7280,#d1d5db 32%,#ffffff 52%,#e5e7eb 74%,#9ca3af)' : 'linear-gradient(135deg,#065f46,#34d399 38%,#d1fae5 58%,#a7f3d0 80%,#059669)', border: '1px solid rgba(255,255,255,.55)', boxShadow: myLevel === 'Gold' ? '0 8px 26px rgba(250,204,21,.55), inset 0 1px 0 rgba(255,255,255,.8)' : '0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.8)', whiteSpace: 'nowrap' }}>
+        {myLevel === 'Crown' ? '👑 Crown' : myLevel === 'Gold' ? '👑 Gold' : myLevel === 'Silver' ? '🥈 Silver' : myLevel === 'Free' ? '✦ Free' : 'লোড হচ্ছে...'}
       </div>
     </div>
     <div style={{ position: 'relative', marginTop: 20, padding: '4px 6px 0' }}>
-      <div style={{ position: 'absolute', top: 15, left: '17%', right: '17%', height: 5, borderRadius: 999, background: 'rgba(255,255,255,.16)' }} />
-      <div style={{ position: 'absolute', top: 15, left: '17%', width: myLevel === 'Gold' ? '66%' : myLevel === 'Silver' ? '33%' : '0%', height: 5, borderRadius: 999, background: 'linear-gradient(90deg,#f59e0b,#fde68a,#facc15)', boxShadow: '0 0 12px rgba(250,204,21,.75)', transition: 'width .6s ease' }} />
+      <div style={{ position: 'absolute', top: 15, left: '12%', right: '12%', height: 5, borderRadius: 999, background: 'rgba(255,255,255,.16)' }} />
+      <div style={{ position: 'absolute', top: 15, left: '12%', width: myLevel === 'Crown' ? '75%' : myLevel === 'Gold' ? '50%' : myLevel === 'Silver' ? '25%' : '0%', height: 5, borderRadius: 999, background: 'linear-gradient(90deg,#f59e0b,#fde68a,#facc15)', boxShadow: '0 0 12px rgba(250,204,21,.75)', transition: 'width .6s ease' }} />
       <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between' }}>
-        {[{ key: 'Free', label: 'Free', icon: '✦' }, { key: 'Silver', label: 'Silver', icon: '🥈' }, { key: 'Gold', label: 'Gold', icon: '👑' }].map((st, i) => {
+        {[{ key: 'Free', label: 'Free', icon: '✦' }, { key: 'Silver', label: 'Silver', icon: '🥈' }, { key: 'Gold', label: 'Gold', icon: '🏅' }, { key: 'Crown', label: 'Crown', icon: '👑' }].map((st, i) => {
           const rank = { Free: 0, Silver: 1, Gold: 2, Crown: 3 };
           const cur = rank[myLevel] ?? 0;
           const done = i <= cur;
           const isCur = i === cur;
           return (
-            <div key={st.key} style={{ width: '33.33%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            <div key={st.key} style={{ width: '25%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <div style={{ width: isCur ? 34 : 28, height: isCur ? 34 : 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isCur ? 16 : 13, background: done ? 'linear-gradient(135deg,#f59e0b,#fde68a 55%,#facc15)' : 'rgba(255,255,255,.10)', border: isCur ? '2px solid #fef08a' : '1px solid rgba(255,255,255,.30)', boxShadow: isCur ? '0 0 18px rgba(250,204,21,.85)' : 'none', color: done ? '#451a03' : '#a7f3d0' }}>{st.icon}</div>
               <small style={{ fontWeight: isCur ? 900 : 700, fontSize: 13, color: isCur ? '#fde68a' : done ? '#ecfdf5' : 'rgba(209,250,229,.55)' }}>{st.label}</small>
             </div>
