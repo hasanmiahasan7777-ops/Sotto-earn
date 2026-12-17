@@ -1699,7 +1699,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
   }
 
   const tabBtn = (active) => ({
-    flex: 1, padding: '11px 4px', borderRadius: 999, border: 'none', cursor: 'pointer',
+    flex: '0 0 auto', padding: '11px 14px', borderRadius: 999, border: 'none', cursor: 'pointer',
     fontSize: 12.5, fontWeight: 900, whiteSpace: 'nowrap', minWidth: 0,
     background: active ? '#e7f3ff' : 'transparent',
     color: active ? '#1877f2' : '#65676b',
@@ -1760,7 +1760,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
       </div>
       )}
 
-      <div style={{ display: 'flex', gap: 6, background: '#fff', borderBottom: '1px solid #e4e6eb', padding: '6px 8px 0', marginBottom: 10, position: 'sticky', top: 0, zIndex: 50, boxShadow: '0 1px 4px rgba(0,0,0,.12)' }}>
+      <div style={{ display: 'flex', gap: 8, background: '#fff', borderBottom: '1px solid #e4e6eb', padding: '8px 10px 0', marginBottom: 10, position: 'sticky', top: 0, zIndex: 50, boxShadow: '0 1px 4px rgba(0,0,0,.12)', overflowX: 'auto', scrollbarWidth: 'none' }}>
         <button onClick={() => setFilter('all')} style={tabBtn(filter === 'all')}>📸 For You</button>
         <button onClick={() => setFilter('trending')} style={tabBtn(filter === 'trending')}>🔥 ট্রেন্ডিং</button>
         <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
