@@ -1186,6 +1186,7 @@ async function submitWithdraw() {
   { platform: 'Facebook', service: 'Like', unit: '১ লাইক', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
   { platform: 'Facebook', service: 'Comment', unit: '১ কমেন্ট', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
   { platform: 'Facebook', service: 'Share', unit: '১ শেয়ার', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
+  { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি অ্যাকাউন্ট সেটআপ সাহায্য (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta' },
 ];
 function Services({ onWalletUpdated }) {
   const [selected, setSelected] = useState(null);
