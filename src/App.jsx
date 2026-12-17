@@ -1072,9 +1072,9 @@ async function submitWithdraw() {
             </div>
 
             <div className="menu-user">
-              <div className="menu-avatar">👤</div>
+              <div className="menu-avatar">{profileAvatar ? <img src={profileAvatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', display: 'block' }} /> : '👤'}</div>
               <div>
-                <strong>{profileName || 'আমার অ্যাকাউন্ট'}</strong>
+                <strong style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{profileName || 'আমার অ্যাকাউন্ট'}{profileVerified && <BlueTick size={16} label />}</strong>
                 <small>{session.user.email}</small>
               </div>
             </div>
