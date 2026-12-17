@@ -88,6 +88,16 @@ const BN_EN = {
   'অন্য ইউজারদের সাথে মেসেজ করো।': 'Message other users.',
   'ইনবক্সে ফিরুন': 'Back to Inbox',
   'এখনো কোনো মেসেজ নাই। Online page থেকে কারো প্রোফাইলে গিয়ে মেসেজ পাঠাও।': 'No messages yet. Go to the Online page and message someone from their profile.',
+  'এখনো কোনো মেসেজ নাই। নিচের সব ইউজার থেকে কাউকে বেছে মেসেজ পাঠাও।': 'No messages yet. Pick someone from All Users below and send a message.',
+  'সব ইউজার': 'All Users',
+  'কথোপকথন': 'Conversations',
+  'নাম দিয়ে খুঁজো...': 'Search by name...',
+  'ইউজার লোড হচ্ছে...': 'Loading users...',
+  'ইউজার লোড হয়নি, আবার চেষ্টা করো': 'Users could not load, try again',
+  'কোনো ইউজার পাওয়া যায়নি': 'No user found',
+  'ঘণ্টা আগে active': 'hours ago active',
+  'দিন আগে active': 'days ago active',
+  'কখনো active ছিল না': 'Never active',
   'মেসেজ লোড হচ্ছে...': 'Loading messages...',
   'মেসেজ লোড হয়নি, আবার চেষ্টা করো': 'Messages could not load, try again',
   'মেসেজ লিখো...': 'Write a message...',
@@ -2223,6 +2233,9 @@ function SupportChat({ session }) {
 // Table: public.user_messages, bucket: chat-media (SQL: user-messages.sql)
 function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
   const [convs, setConvs] = useState(null);
+  const [allUsers, setAllUsers] = useState(null);
+  const [usersErr, setUsersErr] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
@@ -2241,6 +2254,16 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
       else setConvs([]);
     } catch (e) { setConvs([]); }
     if (onUnreadChange) onUnreadChange();
+  }
+
+  async function loadAllUsers() {
+    try {
+      const { data, error } = await supabase.rpc('get_message_users');
+      if (!error && data?.success && Array.isArray(data.users)) {
+        setAllUsers(data.users.filter((u) => u.user_id !== uid));
+        setUsersErr(false);
+      } else { setAllUsers([]); setUsersErr(true); }
+    } catch (e) { setAllUsers([]); setUsersErr(true); }
   }
 
   async function loadMsgs() {
@@ -2273,8 +2296,10 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
       return () => clearInterval(t);
     }
     loadConvs();
+    loadAllUsers();
     const t = setInterval(loadConvs, 10000);
-    return () => clearInterval(t);
+    const t2 = setInterval(loadAllUsers, 30000);
+    return () => { clearInterval(t); clearInterval(t2); };
   }, [uid, otherId]);
 
   useEffect(() => {
@@ -2328,6 +2353,23 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
   const avatarEl = (avatar, name, size) => avatar
     ? <img src={avatar} alt={name || ''} style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }} />
     : <span style={{ width: size, height: size, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(size * 0.42), fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(name || 'ই').charAt(0)}</span>;
+
+  const levelBadgeEl = (level) => level === 'Gold'
+    ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>👑 Gold</span>
+    : level === 'Silver'
+    ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>🥈 Silver</span>
+    : <span style={{ background: 'rgba(167,243,208,0.2)', color: '#a7f3d0', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>Free</span>;
+
+  const lastSeenLabel = (u) => {
+    if (u.is_online) return 'Online';
+    if (!u.last_seen_at) return 'Offline • কখনো active ছিল না';
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(u.last_seen_at).getTime()) / 60000));
+    if (mins < 1) return 'Offline • এইমাত্র active';
+    if (mins < 60) return `Offline • ${mins} মিনিট আগে active`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `Offline • ${hrs} ঘণ্টা আগে active`;
+    return `Offline • ${Math.floor(hrs / 24)} দিন আগে active`;
+  };
 
   // ===== Chat view =====
   if (chatTarget) {
@@ -2399,18 +2441,31 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
   }
 
   // ===== Inbox view =====
+  const q = userSearch.trim().toLowerCase();
+  const shownConvs = (convs || []).filter((c) => !q || (c.name || '').toLowerCase().includes(q));
+  const shownUsers = (allUsers || []).filter((u) => !q || (u.name || '').toLowerCase().includes(q));
+  const sectionTitle = { color: '#065f46', fontSize: 16, fontWeight: 900, margin: '18px 0 8px' };
   return (
     <div>
+      <input
+        type="text"
+        placeholder="নাম দিয়ে খুঁজো..."
+        value={userSearch}
+        onChange={(e) => setUserSearch(e.target.value)}
+        style={{ width: '100%', padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14, boxSizing: 'border-box', background: '#ecfdf5' }}
+      />
+
+      <h3 style={sectionTitle}>💬 কথোপকথন</h3>
       {convs === null ? (
         <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14 }}>মেসেজ লোড হচ্ছে...</p>
-      ) : convs.length === 0 ? (
-        <div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '28px 16px', textAlign: 'center' }}>
-          <div style={{ fontSize: 36, marginBottom: 8 }}>📩</div>
-          <p style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 15, margin: 0 }}>এখনো কোনো মেসেজ নাই। Online page থেকে কারো প্রোফাইলে গিয়ে মেসেজ পাঠাও।</p>
+      ) : shownConvs.length === 0 ? (
+        <div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '20px 16px', textAlign: 'center' }}>
+          <div style={{ fontSize: 32, marginBottom: 8 }}>📩</div>
+          <p style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 15, margin: 0 }}>এখনো কোনো মেসেজ নাই। নিচের সব ইউজার থেকে কাউকে বেছে মেসেজ পাঠাও।</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {convs.map((c) => (
+          {shownConvs.map((c) => (
             <button
               key={c.user_id}
               onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar })}
@@ -2425,6 +2480,38 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
               {Number(c.unread_count) > 0 && (
                 <span style={{ background: '#dc2626', color: '#fff', fontSize: 12, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>{c.unread_count}</span>
               )}
+              <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800, flexShrink: 0 }}>›</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <h3 style={sectionTitle}>👥 সব ইউজার</h3>
+      {allUsers === null ? (
+        <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14 }}>ইউজার লোড হচ্ছে...</p>
+      ) : usersErr ? (
+        <p style={{ textAlign: 'center', color: '#dc2626', fontWeight: 800, fontSize: 14 }}>ইউজার লোড হয়নি, আবার চেষ্টা করো</p>
+      ) : shownUsers.length === 0 ? (
+        <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14 }}>কোনো ইউজার পাওয়া যায়নি</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {shownUsers.map((u) => (
+            <button
+              key={u.user_id}
+              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar })}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
+            >
+              <span style={{ position: 'relative', flexShrink: 0, display: 'block' }}>
+                {avatarEl(u.avatar, u.name, 50)}
+                <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: u.is_online ? '#22c55e' : '#9ca3af', border: '2px solid #04231a', boxSizing: 'border-box' }}></span>
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name || 'ইউজার'}</span>
+                  {levelBadgeEl(u.level)}
+                </span>
+                <span style={{ display: 'block', color: u.is_online ? '#4ade80' : '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 3 }}>{lastSeenLabel(u)}</span>
+              </span>
               <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800, flexShrink: 0 }}>›</span>
             </button>
           ))}
