@@ -1315,7 +1315,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const actionBtn = (active) => ({
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
-    background: active ? '#e7f3ff' : 'transparent',
+    background: 'transparent',
     color: active ? '#1877f2' : '#65676b', fontSize: 13, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
   });
 
@@ -1700,7 +1700,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
 
   const tabBtn = (active) => ({
     flex: 1, padding: '11px 4px', borderRadius: 999, border: 'none', cursor: 'pointer',
-    fontSize: 13.5, fontWeight: 900, whiteSpace: 'nowrap', minWidth: 0,
+    fontSize: 12.5, fontWeight: 900, whiteSpace: 'nowrap', minWidth: 0,
     background: active ? '#e7f3ff' : 'transparent',
     color: active ? '#1877f2' : '#65676b',
     boxShadow: 'none', borderBottom: active ? '3px solid #1877f2' : '3px solid transparent', borderRadius: 8,
@@ -1765,7 +1765,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         <button onClick={() => setFilter('trending')} style={tabBtn(filter === 'trending')}>🔥 ট্রেন্ডিং</button>
         <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
         <button onClick={() => setFilter('groups')} style={tabBtn(filter === 'groups')}>👥 Groups</button>
-        <button onClick={() => setFilter('search')} style={tabBtn(filter === 'search')}>🔍 সার্চ</button>
+        <button onClick={() => { setFilter('search'); setPosts([]); setSearchText(''); }} style={tabBtn(filter === 'search')}>🔍 সার্চ</button>
       </div>
       {filter === 'search' && (
         <div style={{ display: 'flex', gap: 8, background: '#fff', padding: '10px 12px', marginBottom: 10 }}>
