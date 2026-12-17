@@ -3493,8 +3493,8 @@ async function submitWithdraw() {
       {[
         { key: 'Free', title: 'Free', icon: '✦', tint: 'linear-gradient(135deg,rgba(52,211,153,.20),rgba(255,255,255,.05))', edge: 'rgba(110,231,183,.45)', benefits: ['কাজ করে কয়েন আয় করো', '২০ টাকা হলেই উত্তোলন করতে পারবে'] },
         { key: 'Silver', title: 'Silver', icon: '🥈', tint: 'linear-gradient(135deg,rgba(209,213,219,.28),rgba(255,255,255,.05))', edge: 'rgba(229,231,235,.55)', benefits: ['প্রথম উত্তোলন অনুমোদিত হলেই Silver', 'বিশ্বাসের ব্যাজ', 'প্রোফাইলে Silver ব্যাজ দেখাবে'] },
-        { key: 'Crown', title: 'Crown', icon: '👑', tint: 'linear-gradient(135deg,rgba(168,85,247,.35),rgba(250,204,21,.15))', edge: 'rgba(192,132,252,.8)', benefits: ['১০,০০০ টাকা deposit অথবা withdraw করলেই Crown', 'সবচেয়ে বড় লেভেল', 'প্রোফাইলে Crown ব্যাজ', 'Priority support — সবার আগে রিপ্লাই'] },
         { key: 'Gold', title: 'Gold', icon: '👑', tint: 'linear-gradient(135deg,rgba(250,204,21,.30),rgba(245,158,11,.10))', edge: 'rgba(250,204,21,.65)', benefits: ['২০ টাকা জমা করলেই Gold', 'প্রোফাইলে Gold ব্যাজ দেখাবে', 'Top ranking-এ Gold ব্যাজ', 'Priority support — সাপোর্ট চ্যাটে আগে রিপ্লাই'] },
+        { key: 'Crown', title: 'Crown', icon: '👑', tint: 'linear-gradient(135deg,rgba(168,85,247,.35),rgba(250,204,21,.15))', edge: 'rgba(192,132,252,.8)', benefits: ['১০,০০০ টাকা deposit অথবা withdraw করলেই Crown', 'সবচেয়ে বড় লেভেল', 'প্রোফাইলে Crown ব্যাজ', 'Priority support — সবার আগে রিপ্লাই'] },
       ].map((lv) => {
         const active = myLevel === lv.key;
         return (
