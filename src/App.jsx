@@ -1394,7 +1394,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         </div>
       )}
       <div style={{ display: 'flex', gap: 4, padding: '4px 10px 6px', margin: '0 8px', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
-        <button onClick={toggleLike} style={actionBtn(liked)}>👍 লাইক</button>
+        <button onClick={toggleLike} style={{ ...actionBtn(liked), background: liked ? '#1877f2' : 'transparent', color: liked ? '#fff' : '#65676b' }}>👍 {liked ? 'Liked' : 'Like'} · {toBnNum(likeCount)}</button>
         <button onClick={toggleComments} style={actionBtn(showComments)}>💬 কমেন্ট</button>
         <button onClick={sharePost} style={actionBtn(false)}>↗️ শেয়ার</button>
         {!post.is_mine && (
