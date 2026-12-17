@@ -1387,7 +1387,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
       </div>
       {post.is_mine && (
         <div style={{ margin: '0 14px 8px', background: 'linear-gradient(90deg,#ecfdf5,#fef3c7)', border: '1px solid #a7f3d0', borderRadius: 10, padding: '8px 12px', color: '#065f46', fontSize: 12.5, fontWeight: 800 }}>
-          💰 মনিটাইজেশন চালু · 👁️ {toBnNum(viewCount)} ভিউ · ১০০০ ভিউ = ১০ কয়েন
+          💰 মনিটাইজেশন চালু · 👁️ {toBnNum(viewCount)} ভিউ
           <div style={{ height: 6, background: '#d1fae5', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
             <div style={{ height: '100%', width: Math.min(100, (viewCount % 1000) / 10) + '%', background: 'linear-gradient(90deg,#059669,#f59e0b)', borderRadius: 999 }} />
           </div>
@@ -1461,6 +1461,150 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   );
 }
 
+function GroupsPanel({ session }) {
+  const uid = session?.user?.id;
+  const [groups, setGroups] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [text, setText] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+  const [gName, setGName] = useState('');
+  const [gDesc, setGDesc] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const chatEndRef = useRef(null);
+
+  async function loadGroups() {
+    try {
+      const { data, error } = await supabase.rpc('get_groups');
+      setGroups(!error && data?.success && Array.isArray(data.groups) ? data.groups : []);
+    } catch (e) { setGroups([]); }
+  }
+  useEffect(() => { loadGroups(); }, []);
+
+  async function loadMessages(gid) {
+    try {
+      const { data, error } = await supabase.rpc('get_group_messages', { p_group_id: gid });
+      if (!error && data?.success && Array.isArray(data.messages)) setMessages(data.messages);
+    } catch (e) {}
+  }
+  useEffect(() => {
+    if (!open) return;
+    loadMessages(open.id);
+    const iv = setInterval(() => loadMessages(open.id), 5000);
+    return () => clearInterval(iv);
+  }, [open?.id]);
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length, open?.id]);
+
+  async function createGroup() {
+    if (busy || gName.trim().length < 2) { setMsg('Group এর নাম দাও'); return; }
+    setBusy(true); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('create_group', { p_name: gName.trim(), p_description: gDesc.trim(), p_cover_url: null });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setGName(''); setGDesc(''); setShowCreate(false);
+      await loadGroups();
+      setMsg('🎉 Group তৈরি হয়েছে!');
+    } catch (e) { setMsg('Group হয়নি: ' + (e.message || 'আবার চেষ্টা করো')); }
+    setBusy(false);
+  }
+
+  async function toggleJoin(g) {
+    try {
+      const { data, error } = await supabase.rpc('toggle_group_join', { p_group_id: g.id });
+      if (error || !data?.success) { setMsg(data?.message || 'হয়নি, আবার চেষ্টা করো'); return; }
+      await loadGroups();
+      if (data.is_member) setOpen({ ...g, is_member: true, member_count: (g.member_count || 0) + 1 });
+    } catch (e) { setMsg('হয়নি, আবার চেষ্টা করো'); }
+  }
+
+  async function sendMsg() {
+    if (!open || !text.trim()) return;
+    const t = text.trim(); setText('');
+    try {
+      const { data, error } = await supabase.rpc('send_group_message', { p_group_id: open.id, p_message: t });
+      if (error || !data?.success) { setMsg(data?.message || 'Message যায়নি'); setText(t); return; }
+      loadMessages(open.id);
+    } catch (e) { setText(t); }
+  }
+
+  if (open) {
+    return (
+      <div style={{ background: '#fff', marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: '1px solid #e4e6eb', position: 'sticky', top: 52, background: '#fff', zIndex: 40 }}>
+          <button onClick={() => setOpen(null)} style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: '#e4e6eb', fontSize: 16, cursor: 'pointer' }}>←</button>
+          <span style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#1877f2,#42b883)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>👥</span>
+          <div style={{ minWidth: 0 }}>
+            <strong style={{ color: '#050505', fontSize: 16, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{open.name}</strong>
+            <small style={{ color: '#65676b', fontWeight: 700 }}>{toBnNum(open.member_count || 0)} members</small>
+          </div>
+        </div>
+        <div style={{ padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 10, minHeight: 320, background: '#f0f2f5' }}>
+          {messages.length === 0 && <p style={{ textAlign: 'center', color: '#65676b', fontWeight: 700 }}>এখনো কোনো message নাই, প্রথম message তুমিই দাও!</p>}
+          {messages.map((m) => (
+            <div key={m.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexDirection: m.is_mine ? 'row-reverse' : 'row' }}>
+              <AvatarFrame src={m.sender_avatar} name={m.sender_name} size={30} level="Free" verified={!!m.is_verified} />
+              <div style={{ maxWidth: '75%' }}>
+                {!m.is_mine && <small style={{ display: 'block', color: '#65676b', fontWeight: 800, fontSize: 12, marginBottom: 2 }}>{m.sender_name}</small>}
+                <div style={{ background: m.is_mine ? '#1877f2' : '#fff', color: m.is_mine ? '#fff' : '#050505', padding: '9px 13px', borderRadius: 18, fontSize: 14.5, boxShadow: '0 1px 3px rgba(0,0,0,.12)', wordBreak: 'break-word' }}>{m.message}</div>
+              </div>
+            </div>
+          ))}
+          <div ref={chatEndRef} />
+        </div>
+        <div style={{ display: 'flex', gap: 8, padding: '10px 12px', borderTop: '1px solid #e4e6eb', background: '#fff', position: 'sticky', bottom: 76 }}>
+          <input type="text" placeholder="Message লেখো..." value={text} maxLength={1000}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') sendMsg(); }}
+            style={{ flex: 1, minWidth: 0, padding: '11px 16px', borderRadius: 999, border: 'none', background: '#f0f2f5', fontSize: 14.5, boxSizing: 'border-box' }} />
+          <button onClick={sendMsg} style={{ width: 44, height: 44, borderRadius: '50%', border: 'none', background: '#1877f2', color: '#fff', fontSize: 18, cursor: 'pointer', flexShrink: 0 }}>➤</button>
+        </div>
+        {msg && <p style={{ padding: '0 14px 10px', color: '#dc2626', fontWeight: 800, fontSize: 13 }}>{msg}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ padding: '0 12px' }}>
+      <div style={{ background: '#fff', borderRadius: 16, padding: 16, marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,.1)' }}>
+        <strong style={{ fontSize: 19, color: '#050505' }}>Groups</strong>
+        <p style={{ margin: '4px 0 12px', color: '#65676b', fontSize: 13.5, fontWeight: 600 }}>তোমার পছন্দের group এ join করে সবাই মিলে message করো।</p>
+        <button onClick={() => setShowCreate(!showCreate)} style={{ width: '100%', padding: '12px', borderRadius: 12, border: 'none', background: '#e7f3ff', color: '#1877f2', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>⊕ Create Group</button>
+        {showCreate && (
+          <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <input type="text" placeholder="Group এর নাম" value={gName} maxLength={60} onChange={(e) => setGName(e.target.value)}
+              style={{ padding: '12px 14px', borderRadius: 12, border: '1px solid #e4e6eb', background: '#f0f2f5', fontSize: 15, boxSizing: 'border-box' }} />
+            <input type="text" placeholder="Group সম্পর্কে কিছু লেখো (ঐচ্ছিক)" value={gDesc} maxLength={300} onChange={(e) => setGDesc(e.target.value)}
+              style={{ padding: '12px 14px', borderRadius: 12, border: '1px solid #e4e6eb', background: '#f0f2f5', fontSize: 15, boxSizing: 'border-box' }} />
+            <button onClick={createGroup} disabled={busy} style={{ padding: '12px', borderRadius: 12, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer', opacity: busy ? 0.6 : 1 }}>{busy ? 'তৈরি হচ্ছে...' : 'Group তৈরি করো'}</button>
+          </div>
+        )}
+        {msg && <p style={{ margin: '10px 0 0', color: '#1877f2', fontWeight: 800, fontSize: 13.5 }}>{msg}</p>}
+      </div>
+
+      {groups === null ? (
+        <p style={{ textAlign: 'center', color: '#65676b', fontWeight: 900, margin: '24px 0' }}>Groups লোড হচ্ছে...</p>
+      ) : groups.length === 0 ? (
+        <EmptyState icon="👥" title="এখনো কোনো group নাই" sub="প্রথম group টা তুমিই তৈরি করো!" />
+      ) : groups.map((g) => (
+        <div key={g.id} style={{ background: '#fff', borderRadius: 16, padding: 14, marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,.1)', display: 'flex', gap: 12, alignItems: 'center' }}>
+          <span style={{ width: 64, height: 64, borderRadius: 16, background: 'linear-gradient(135deg,#1877f2,#42b883)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, flexShrink: 0 }}>👥</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ color: '#050505', fontSize: 16, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name}</strong>
+            <small style={{ color: '#65676b', fontWeight: 700, display: 'block' }}>{toBnNum(g.member_count || 0)} members{g.is_owner ? ' · তুমি Owner' : ''}</small>
+            {g.description && <small style={{ color: '#65676b', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.description}</small>}
+          </div>
+          {g.is_member ? (
+            <button onClick={() => setOpen(g)} style={{ padding: '10px 18px', borderRadius: 10, border: 'none', background: '#e7f3ff', color: '#1877f2', fontWeight: 900, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Open</button>
+          ) : (
+            <button onClick={() => toggleJoin(g)} style={{ padding: '10px 20px', borderRadius: 10, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Join</button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function FeedPage({ session, userRole, profileAvatar, profileName, profileVerified, myLevel }) {
   const uid = session?.user?.id;
   const [filter, setFilter] = useState('all');
@@ -1488,7 +1632,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
     } catch (e) { setPosts([]); setLoadErr(true); }
   }
 
-  useEffect(() => { if (filter !== 'search') { setPosts(null); loadFeed(filter); } }, [filter]);
+  useEffect(() => { if (filter !== 'search' && filter !== 'groups') { setPosts(null); loadFeed(filter); } }, [filter]);
   async function doSearch() {
     if (!searchText.trim()) return;
     setPosts(null);
@@ -1620,6 +1764,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         <button onClick={() => setFilter('all')} style={tabBtn(filter === 'all')}>📸 For You</button>
         <button onClick={() => setFilter('trending')} style={tabBtn(filter === 'trending')}>🔥 ট্রেন্ডিং</button>
         <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
+        <button onClick={() => setFilter('groups')} style={tabBtn(filter === 'groups')}>👥 Groups</button>
         <button onClick={() => setFilter('search')} style={tabBtn(filter === 'search')}>🔍 সার্চ</button>
       </div>
       {filter === 'search' && (
@@ -1654,7 +1799,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         </div>
       )}
 
-      {posts === null ? (
+      {filter === 'groups' ? <GroupsPanel session={session} /> : posts === null ? (
         <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 900, fontSize: 15, margin: '26px 0' }}>📸 ফিড লোড হচ্ছে...</p>
       ) : loadErr ? (
         <EmptyState icon="⚠️" title="ফিড লোড হয়নি" sub="আবার চেষ্টা করো।" />
@@ -1680,8 +1825,8 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         )}
         </div>
       ))}
-      <button onClick={() => setShowComposer(true)} aria-label="নতুন পোস্ট"
-        style={{ position: 'fixed', right: 18, bottom: 92, width: 60, height: 60, borderRadius: '50%', border: 'none', background: '#1877f2', color: '#fff', fontSize: 34, fontWeight: 300, lineHeight: 1, cursor: 'pointer', boxShadow: '0 8px 24px rgba(24,119,242,.55)', zIndex: 9997 }}>+</button>
+      {filter !== 'groups' && <button onClick={() => setShowComposer(true)} aria-label="নতুন পোস্ট"
+        style={{ position: 'fixed', right: 18, bottom: 92, width: 60, height: 60, borderRadius: '50%', border: 'none', background: '#1877f2', color: '#fff', fontSize: 34, fontWeight: 300, lineHeight: 1, cursor: 'pointer', boxShadow: '0 8px 24px rgba(24,119,242,.55)', zIndex: 9997 }}>+</button>}
     </div>
   );
 }
