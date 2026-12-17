@@ -475,6 +475,35 @@ const BN_EN = {
   'এখনো ট্রেন্ডিং পোস্ট নাই': 'No trending posts yet',
   'লাইক, কমেন্ট, শেয়ার আর রিপোস্ট বেশি পেলে পোস্ট এখানে আসবে।': 'Posts with more likes, comments, shares and reposts will appear here.',
   'আমার পোস্ট ও রিপোস্ট': 'My Posts & Reposts',
+  'তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅': 'Monetization is ON for all your posts. No problem, no issue. ✅',
+  'পোস্ট মনিটাইজেশন স্ট্যাটাস ও অ্যানালিটিক্স।': 'Post monetization status and analytics.',
+  '● ON · চালু আছে': '● ON · Active',
+  '⏳ Pending · Admin approval': '⏳ Pending · Admin approval',
+  '○ OFF · Apply করো': '○ OFF · Apply now',
+  'মোট ভিউ': 'Total Views',
+  'আয় কয়েন': 'Coins Earned',
+  'মোট পোস্ট': 'Total Posts',
+  'পরের ১০ কয়েনের জন্য': 'For the next 10 coins',
+  'আর': 'more',
+  'ভিউ': 'views',
+  'Username / নাম দেওয়া আছে': 'Username / Name is added',
+  'Email add করা আছে': 'Email is added',
+  'Phone number add করা আছে': 'Phone number is added',
+  'Profile picture add করা আছে': 'Profile picture is added',
+  'Date of Birth add করা আছে': 'Date of Birth is added',
+  'Account এর বয়স কমপক্ষে ১০ দিন (এখন': 'Account age at least 10 days (now',
+  'দিন)': 'days)',
+  'কিছু বাকি থাকলে Profile এ গিয়ে Edit করে পূরণ করো।': 'If anything is missing, go to Profile and Edit to complete it.',
+  '⏳ Apply করা আছে, Admin approval এর অপেক্ষা করো': '⏳ Applied, please wait for Admin approval',
+  '⏳ Apply হচ্ছে...': '⏳ Applying...',
+  '📊 পোস্ট অ্যানালিটিক্স': '📊 Post Analytics',
+  'ক্যাপশন নাই': 'No caption',
+  'ভিউ কোথা থেকে:': 'Views from:',
+  '🔍 সার্চ': '🔍 Search',
+  'সার্চ': 'Search',
+  '🔍 পোস্ট বা ইউজারের নাম সার্চ করো': '🔍 Search posts or user name',
+  'পোস্ট মনিটাইজেশন': 'Post Monetization',
+  'জন্ম তারিখ (Date of Birth)': 'Date of Birth',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -1760,7 +1789,7 @@ function MonetizationPage() {
   const coins = Number(income?.coins_earned || 0);
   const nextIn = 1000 - (totalViews % 1000);
   return (
-    <div data-no-i18n style={{ marginTop: 14, textAlign: 'left' }}>
+    <div style={{ marginTop: 14, textAlign: 'left' }}>
       <div style={{ background: '#fff', border: '1px solid #e4e6eb', border: '1.5px solid rgba(250,204,21,.6)', borderRadius: 16, padding: 18, color: '#050505', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <strong style={{ fontSize: 18, color: '#050505' }}>💰 Monetization</strong>
