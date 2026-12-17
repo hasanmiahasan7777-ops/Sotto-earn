@@ -1178,11 +1178,11 @@ async function submitWithdraw() {
   );
 }const SERVICES = [
   { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি সেটআপ (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta' },
-  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৯০)', price: 900, logo: '' },
-  { platform: 'PUBG Mobile', service: 'UC Top Up', unit: '৬০ UC (৳১০০)', price: 1000, logo: 'https://cdn.simpleicons.org/pubg' },
-  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১২০)', price: 1200, logo: '' },
+  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৮৫)', price: 850, logo: '' },
+  { platform: 'PUBG Mobile', service: 'UC Top Up', unit: '৬০ UC (৳১৩০)', price: 1300, logo: 'https://cdn.simpleicons.org/pubg' },
+  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১৭৫)', price: 1750, logo: '' },
   { platform: 'Roblox', service: 'Robux Top Up', unit: '৮০ Robux (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/roblox' },
-  { platform: 'eFootball', service: 'Coins Top Up', unit: '৫৫০ কয়েন (৳৪৫০)', price: 4500, logo: 'https://cdn.simpleicons.org/konami' },
+  { platform: 'eFootball', service: 'Coins Top Up', unit: '৫৫০ কয়েন (৳৫৮০)', price: 5800, logo: 'https://cdn.simpleicons.org/konami' },
   { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, logo: 'https://cdn.simpleicons.org/tiktok' },
   { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, logo: 'https://cdn.simpleicons.org/tiktok' },
   { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/tiktok' },
