@@ -91,6 +91,10 @@ const BN_EN = {
   'Off থাকলে কেউ তোমাকে মেসেজ দিতে পারবে না': 'If off, nobody can message you',
   'On থাকলে অন্য ইউজাররা তোমাকে মেসেজ দিতে পারবে': 'If on, other users can message you',
   'মেসেজ বন্ধ': 'Messages Off',
+  'Blue Tick দাও': 'Give Blue Tick',
+  'Blue Tick সরাও': 'Remove Blue Tick',
+  'Blue Tick দেওয়া হয়েছে': 'Blue Tick given',
+  'Blue Tick সরানো হয়েছে': 'Blue Tick removed',
   'মেসেজ চালু': 'Messages On',
   'এই ইউজার মেসেজ বন্ধ রেখেছে': 'This user has turned off messages',
   'সেটিংস লোড হচ্ছে...': 'Loading settings...',
@@ -467,6 +471,13 @@ function applyLang(lang) {
 }
 // ===== /Bangla/English toggle =====
 
+// Blue verification tick — admin panel theke deya hoy (profiles.is_verified)
+function BlueTick({ size = 16 }) {
+  return (
+    <span title="Verified" aria-label="ভেরিফাইড" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, borderRadius: '50%', background: 'linear-gradient(135deg,#0ea5e9,#2563eb)', color: '#fff', fontSize: Math.round(size * 0.62), fontWeight: 900, lineHeight: 1, flexShrink: 0, verticalAlign: '-2px', boxShadow: '0 2px 6px rgba(37,99,235,0.45)' }}>✓</span>
+  );
+}
+
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
@@ -547,7 +558,7 @@ const [tgLoading, setTgLoading] = useState(false);
 const [tgDone, setTgDone] = useState(false);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
-const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');
+const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');const [profileVerified, setProfileVerified] = useState(false);
 const [profilePhone, setProfilePhone] = useState('');
 const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
@@ -605,6 +616,7 @@ useEffect(() => {
     setProfileName(data.full_name || '');
     setProfilePhone(data.phone || '');
     setProfileAvatar(data.avatar_url || '');
+    setProfileVerified(data.is_verified === true);
   }
 loadNotifs();}
 
@@ -1157,7 +1169,7 @@ async function submitWithdraw() {
                               <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: '#22c55e', border: '3px solid #065f46' }}></span>
                             </span>
                             <span style={{ flex: 1, minWidth: 0 }}>
-                              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.level === 'Gold'
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.is_verified && <BlueTick />}{u.level === 'Gold'
                                 ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
                                 : u.level === 'Silver'
                                 ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
@@ -1179,7 +1191,7 @@ async function submitWithdraw() {
                                     : <span style={{ width: 84, height: 84, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, fontWeight: 800, border: '5px solid #1e1f22', boxSizing: 'border-box' }}>{(u.name || 'ই').charAt(0)}</span>}
                                   <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
                                 </span>
-                                <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22 }}>{u.name}</h4>
+                                <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22, display: 'flex', alignItems: 'center', gap: 6 }}>{u.name}{u.is_verified && <BlueTick size={19} />}</h4>
                                 <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: '#22c55e', display: 'inline-block', marginRight: 6 }}></span>Online {u.level === 'Gold'
                                   ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
                                   : u.level === 'Silver'
@@ -1193,7 +1205,7 @@ async function submitWithdraw() {
                                 {u.user_id && u.user_id !== session.user.id && (u.messages_enabled === false ? (
                                   <button disabled style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: '1px solid #4b5563', background: '#374151', color: '#d1d5db', fontSize: 15, fontWeight: 900, cursor: 'not-allowed', opacity: 0.85 }}>🔕 মেসেজ বন্ধ</button>
                                 ) : (
-                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
+                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled, is_verified: u.is_verified }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
                                 ))}
                               </div>
                             </div>
@@ -1223,7 +1235,7 @@ async function submitWithdraw() {
                           ? <span style={{ width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={e.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
                           : <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(e.name || 'ই').charAt(0)}</span>}
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{(e.name || 'ই').charAt(0) + '***'}</span>{e.level === 'Gold'
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{(e.name || 'ই').charAt(0) + '***'}</span>{e.is_verified && <BlueTick />}{e.level === 'Gold'
                             ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
                             : e.level === 'Silver'
                             ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
@@ -1246,7 +1258,7 @@ async function submitWithdraw() {
                                   ? <span style={{ width: 52, height: 52, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={topDetail.data.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
                                   : <span style={{ width: 52, height: 52, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(topDetail.data.name || 'ই').charAt(0)}</span>}
                                 <span style={{ flex: 1, minWidth: 0 }}>
-                                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{(topDetail.data.name || 'ই').charAt(0) + '***'}</span>{topDetail.data.level === 'Gold'
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{(topDetail.data.name || 'ই').charAt(0) + '***'}</span>{topDetail.data.is_verified && <BlueTick size={18} />}{topDetail.data.level === 'Gold'
                                     ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
                                     : topDetail.data.level === 'Silver'
                                     ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
@@ -1518,7 +1530,7 @@ async function submitWithdraw() {
 ) : (
 <>
 {profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
-<h3 className="profile-view-name">{profileName || 'নাম দেওয়া হয়নি'}</h3>
+<h3 className="profile-view-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={20} />}</h3>
 <p className="profile-view-phone">📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
 <button onClick={() => setIsEditing(true)}>✏️ এডিট করুন</button>
 {profileMsg && <p>{profileMsg}</p>}
@@ -2453,7 +2465,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
         <button onClick={() => setChatTarget(null)} style={{ background: 'none', border: 'none', color: '#065f46', fontWeight: 800, fontSize: 14, cursor: 'pointer', padding: '4px 0 10px' }}>← ইনবক্সে ফিরুন</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '10px 14px', marginBottom: 10 }}>
           {avatarEl(chatTarget.avatar, chatTarget.name, 44)}
-          <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>
+          <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>{chatTarget.is_verified && <BlueTick size={18} />}
           {msgOff && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 10px' }}>🔕 মেসেজ বন্ধ</span>}
         </div>
         {msgOff && (
@@ -2550,12 +2562,12 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownConvs.map((c) => (
             <button
               key={c.user_id}
-              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar, messages_enabled: c.messages_enabled })}
+              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar, messages_enabled: c.messages_enabled, is_verified: c.is_verified })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
               {avatarEl(c.avatar, c.name, 50)}
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{c.name || 'ইউজার'}</span>{c.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🔕 মেসেজ বন্ধ</span>}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{c.name || 'ইউজার'}</span>{c.is_verified && <BlueTick />}{c.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🔕 মেসেজ বন্ধ</span>}</span>
                 <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: Number(c.unread_count) > 0 ? 900 : 600, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.last_message || ''}</span>
                 <span style={{ display: 'block', color: '#6ee7b7', fontSize: 11, marginTop: 2 }}>{c.last_at ? new Date(c.last_at).toLocaleString('bn-BD') : ''}</span>
               </span>
@@ -2580,7 +2592,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownUsers.map((u) => (
             <button
               key={u.user_id}
-              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled })}
+              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled, is_verified: u.is_verified })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
               <span style={{ position: 'relative', flexShrink: 0, display: 'block' }}>
@@ -2589,7 +2601,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name || 'ইউজার'}</span>
+                  <span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name || 'ইউজার'}</span>{u.is_verified && <BlueTick />}
                   {levelBadgeEl(u.level)}
                   {u.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>🔕 মেসেজ বন্ধ</span>}
                 </span>
@@ -3133,6 +3145,17 @@ async function adminUnlimitUser(uid) {
   else alert(data?.message || error?.message || 'Hoy nai');
 }
 
+const [verifyBusyId, setVerifyBusyId] = useState(null);
+async function adminToggleVerified(u) {
+  setVerifyBusyId(u.id);
+  const { data, error } = await supabase.rpc('admin_set_verified', { p_user_id: u.id, p_verified: !u.is_verified });
+  setVerifyBusyId(null);
+  if (!error && data?.success) {
+    setAdminUsers((prev) => prev.map((x) => x.id === u.id ? { ...x, is_verified: !u.is_verified } : x));
+    alert(u.is_verified ? 'Blue Tick সরানো হয়েছে' : 'Blue Tick দেওয়া হয়েছে');
+  } else alert(data?.message || error?.message || 'Hoy nai');
+}
+
 async function adminZeroBalance(uid) {
   if (!confirm('Sotti balance 0 kore dibo? Ei kaj ferano jabe na!')) return;
   const { data, error } = await supabase.rpc('zero_user_balance', { p_user_id: uid });
@@ -3313,13 +3336,14 @@ const filteredUsers = adminUsers.filter((u) =>
       const days = Math.floor((Date.now() - new Date(u.joined_at).getTime()) / (1000 * 60 * 60 * 24));
       return (
         <div key={u.id} className="admin-item">
-          <p>👤 {u.name || 'নাম নাই'}</p>
+          <p>👤 {u.name || 'নাম নাই'} {u.is_verified && <BlueTick />}</p>
           <p>📧 {u.email}</p>
           <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
           <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
           <p>{isActive ? '● Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
           {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
           <button onClick={() => openUserAnalysis(u.id)} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: '#0f766e', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6 }}>📊 Analysis — কিভাবে কয়েন আয় করলো</button>
+          <button onClick={() => adminToggleVerified(u)} disabled={verifyBusyId === u.id} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: u.is_verified ? '#6b7280' : 'linear-gradient(135deg,#0ea5e9,#2563eb)', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6, opacity: verifyBusyId === u.id ? 0.6 : 1 }}>{verifyBusyId === u.id ? 'লোড হচ্ছে...' : u.is_verified ? 'Blue Tick সরাও' : '✔️ Blue Tick দাও'}</button>
           {limitPick === u.id ? (
             <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
               <button onClick={() => adminLimitUser(u.id, 1)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>1 দিন</button>
