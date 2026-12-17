@@ -59,6 +59,7 @@ const BN_EN = {
   'রেফার ও আয় করুন': 'Refer & Earn',
   'লাইভ সাপোর্ট': 'Live Support',
   'হ্যালো, আর্নার!': 'Hello, Earner!',
+  'হ্যালো,': 'Hello,',
   'আজই পুরস্কার আয় শুরু করুন': 'Start earning rewards today',
   'এখন উত্তোলন করুন': 'Withdraw Now',
   'আজকের আয়': "Today's Earnings",
@@ -438,6 +439,7 @@ useEffect(() => {
   if (!session) return;
   supabase.rpc('touch_last_seen');
   loadMyLimit();
+  loadProfile();
   const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 120000);
   return () => clearInterval(hb);
 }, [session]);async function loadProfile() {
@@ -838,7 +840,7 @@ async function submitWithdraw() {
               </section>
             )}
             <section className="welcome">
-              <h2>হ্যালো, আর্নার! 👋</h2>
+              <h2>হ্যালো, {profileName ? profileName.trim().split(' ')[0] : 'আর্নার'}! 👋</h2>
               <p>আজই পুরস্কার আয় শুরু করুন।</p>
             </section>
 
