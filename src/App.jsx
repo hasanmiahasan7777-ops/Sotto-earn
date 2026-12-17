@@ -4174,9 +4174,17 @@ function MusicPage() {
     const s = (term ?? q).trim(); if (!s) return;
     setLoading(true);
     try {
-      const r = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(s) + '&media=music&limit=30');
-      const j = await r.json();
-      setSongs((j.results || []).filter((x) => x.previewUrl));
+      const inst = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://invidious.jing.rocks'];
+      let list = [];
+      for (const base of inst) {
+        try {
+          const r = await fetch(base + '/api/v1/search?q=' + encodeURIComponent(s + ' song') + '&type=video');
+          const j = await r.json();
+          list = (j || []).filter((x) => x.videoId).slice(0, 30).map((x) => ({ trackId: x.videoId, trackName: x.title, artistName: x.author, artworkUrl100: 'https://i.ytimg.com/vi/' + x.videoId + '/hqdefault.jpg', previewUrl: null }));
+          if (list.length) break;
+        } catch (e) {}
+      }
+      setSongs(list);
     } catch (e) { setSongs([]); }
     setLoading(false);
   }
@@ -4210,7 +4218,7 @@ function MusicPage() {
         <div style={{ position: 'fixed', left: 10, right: 10, bottom: 84, zIndex: 70, background: 'linear-gradient(135deg,#1e1b4b,#4c1d95)', color: '#fff', borderRadius: 18, padding: 12, boxShadow: '0 14px 34px rgba(76,29,149,.55)' }}>
           <strong style={{ display: 'block', fontSize: 14, marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>🎵 {current.trackName}</strong>
           <small style={{ color: '#c4b5fd', fontWeight: 700 }}>{current.artistName}</small>
-          <audio key={current.trackId} src={current.previewUrl} controls autoPlay style={{ width: '100%', marginTop: 8 }} />
+          <iframe key={current.trackId} src={'https://www.youtube.com/embed/' + current.trackId + '?autoplay=1&rel=0'} allow="autoplay; encrypted-media" allowFullScreen style={{ width: '100%', height: 180, border: 'none', borderRadius: 12, marginTop: 8 }} />
         </div>
       )}
     </div>
