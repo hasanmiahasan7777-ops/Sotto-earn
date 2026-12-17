@@ -1841,14 +1841,6 @@ function MonetizationPage() {
             <strong style={{ fontSize: 20, display: 'block' }}>{toBnNum(income?.posts || 0)}</strong><small>মোট পোস্ট</small>
           </div>
         </div>
-        <div style={{ marginTop: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 800, color: '#a7f3d0' }}>
-            <span>পরের ১০ কয়েনের জন্য</span><span>আর {toBnNum(nextIn)} ভিউ</span>
-          </div>
-          <div style={{ height: 9, background: 'rgba(255,255,255,.18)', borderRadius: 999, marginTop: 6, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: ((totalViews % 1000) / 10) + '%', background: 'linear-gradient(90deg,#22c55e,#facc15)', borderRadius: 999 }} />
-          </div>
-        </div>
       </div>
 
       {mStatus && mStatus.status !== 'approved' && (
