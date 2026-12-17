@@ -525,9 +525,9 @@ function BlueTick({ size = 17, grey = false, label = false }) {
   );
   if (!label) return badge;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, background: grey ? 'rgba(107,114,128,0.14)' : 'rgba(14,165,233,0.14)', border: '1px solid ' + (grey ? 'rgba(107,114,128,0.35)' : 'rgba(56,189,248,0.45)'), borderRadius: 999, padding: '2px 9px 2px 5px', verticalAlign: 'middle', boxShadow: grey ? 'none' : '0 2px 8px rgba(29,155,240,0.18)' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0, background: '#ffffff', border: '1.5px solid ' + (grey ? '#9ca3af' : '#1d9bf0'), borderRadius: 999, padding: '3px 11px 3px 6px', verticalAlign: 'middle', boxShadow: '0 2px 10px rgba(0,0,0,0.28)' }}>
       {badge}
-      <span style={{ color: grey ? '#6b7280' : '#0ea5e9', fontSize: Math.max(10, Math.round(size * 0.62)), fontWeight: 900, lineHeight: 1.2, letterSpacing: 0.2 }}>ভেরিফাইড</span>
+      <span style={{ color: grey ? '#4b5563' : '#0369a1', fontSize: Math.max(12, Math.round(size * 0.72)), fontWeight: 900, lineHeight: 1.2, letterSpacing: 0.2 }}>ভেরিফাইড</span>
     </span>
   );
 }
