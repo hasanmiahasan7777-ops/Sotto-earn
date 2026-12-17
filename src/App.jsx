@@ -390,7 +390,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [onlineExpanded, setOnlineExpanded] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -472,11 +472,18 @@ async function loadMyLimit() {
 useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
 useEffect(() => {
   if (!session) return;
-  supabase.rpc('touch_last_seen');
+  const heartbeat = async () => {
+    try {
+      const { error } = await supabase.rpc('touch_last_seen');
+      if (error) console.error('touch_last_seen error:', error.message);
+    } catch (e) { console.error('touch_last_seen failed:', e); }
+  };
+  heartbeat();
+  const hbRetry = setTimeout(heartbeat, 5000);
   loadMyLimit();
   loadProfile();
-  const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 60000);
-  return () => clearInterval(hb);
+  const hb = setInterval(heartbeat, 60000);
+  return () => { clearInterval(hb); clearTimeout(hbRetry); };
 }, [session]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
@@ -904,8 +911,12 @@ async function submitWithdraw() {
 
             {onlineUsers && (
               <section style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '12px 14px', marginBottom: 12 }}>
-                <h3 style={{ color: '#a7f3d0', margin: '0 0 8px', fontSize: 16 }}>{`🟢 এখন অনলাইন: ${onlineUsers.count} জন`}</h3>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <button onClick={() => setOnlineExpanded(!onlineExpanded)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
+                  <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800 }}>{`🟢 এখন অনলাইন: ${onlineUsers.count} জন`}</span>
+                  <span style={{ color: '#a7f3d0', fontSize: 14 }}>{onlineExpanded ? '▲' : '▼'}</span>
+                </button>
+                {onlineExpanded && (<>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                   {onlineUsers.users.map((u, i) => {
                     const actLabel = { game_reward: '🎮 গেম খেলছে', task_reward: '📋 টাস্ক করছে', task_approve: '📋 টাস্ক করছে', video_ad: '🎬 ভিডিও অ্যাড দেখছে', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', daily_bonus: '🎁 ডেইলি বোনাস', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', active: 'অ্যাপে আছে' }[u.activity] || 'অ্যাপে আছে';
                     const isOpen = openOnline && openOnline.idx === i;
@@ -943,6 +954,7 @@ async function submitWithdraw() {
                     </div>
                   </div>
                 )}
+                </>)}
               </section>
             )}
 
