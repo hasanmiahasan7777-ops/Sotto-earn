@@ -511,6 +511,11 @@ const BN_EN = {
   '↗️ শেয়ার —': '↗️ Shares —',
   '🔁 রিপোস্ট —': '🔁 Reposts —',
   'ভিউ কোথা থেকে এসেছে': 'Where views came from',
+  'মনিটাইজেশনের জন্য আবেদন করেছে। Admin panel থেকে Approve করো।': 'has applied for monetization. Please approve from the Admin panel.',
+  '🎉 You are approved for Monetization!': '🎉 You are approved for Monetization!',
+  'অভিনন্দন! তোমার সব পোস্টে Monetization ON হয়েছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই।': 'Congratulations! Monetization is now ON for your posts. No problem, no issue.',
+  'দুঃখিত, তোমার Monetization আবেদন Approve হয়নি। Profile ঠিক করে আবার Apply করো।': 'Sorry, your monetization application was not approved. Please update your profile and apply again.',
+
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
