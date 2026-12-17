@@ -259,6 +259,7 @@ const BN_EN = {
   'নাই': 'none',
   'এখন অনলাইন:': 'Online now:',
   'অভিনন্দন! তুমি এখন 👑 Gold Level': 'Congratulations! You are now 👑 Gold Level',
+  'অভিনন্দন! তুমি এখন 🥈 Silver Level': 'Congratulations! You are now 🥈 Silver Level',
   'ধন্যবাদ 🎉': 'Thank you 🎉',
   'জন': 'people',
   'গেম খেলছে': 'playing games',
@@ -496,7 +497,8 @@ useEffect(() => {
       if (!level || !uid) return;
       const key = 'sottoearn-level-' + uid;
       const prev = localStorage.getItem(key);
-      if (prev === 'Free' && level === 'Gold') setShowLevelPopup(true);
+      const rank = { Free: 0, Silver: 1, Gold: 2 };
+      if (prev && (rank[level] ?? 0) > (rank[prev] ?? 0)) setShowLevelPopup(level);
       localStorage.setItem(key, level);
     } catch (e) {}
   })();
@@ -853,9 +855,9 @@ async function submitWithdraw() {
 {showLevelPopup && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '32px 24px', textAlign: 'center', maxWidth: 340, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
-            <div style={{ fontSize: 56 }}>👑</div>
+            <div style={{ fontSize: 56 }}>{showLevelPopup === 'Gold' ? '👑' : '🥈'}</div>
             <h2 style={{ color: '#facc15', margin: '8px 0', fontSize: 26 }}>🎉 Level Unlock!</h2>
-            <p style={{ color: '#fff', fontSize: 16, margin: '0 0 20px' }}>অভিনন্দন! তুমি এখন 👑 Gold Level</p>
+            <p style={{ color: '#fff', fontSize: 16, margin: '0 0 20px' }}>{showLevelPopup === 'Gold' ? 'অভিনন্দন! তুমি এখন 👑 Gold Level' : 'অভিনন্দন! তুমি এখন 🥈 Silver Level'}</p>
             <button onClick={() => setShowLevelPopup(false)} style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', border: 'none', borderRadius: 999, padding: '12px 36px', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>ধন্যবাদ 🎉</button>
           </div>
         </div>
@@ -1029,7 +1031,8 @@ async function submitWithdraw() {
                             <span style={{ flex: 1, minWidth: 0 }}>
                               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.level === 'Gold'
                                 ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
-                                
+                                : u.level === 'Silver'
+                                ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
                                 : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}</span>
                               <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel}</span>
                               <span style={{ display: 'block', color: '#6ee7b7', fontSize: 12, marginTop: 2 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</span>
@@ -1051,7 +1054,8 @@ async function submitWithdraw() {
                                 <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22 }}>{u.name}</h4>
                                 <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>🟢 Online {u.level === 'Gold'
                                   ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
-                                  
+                                  : u.level === 'Silver'
+                                  ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🥈 Silver</span>
                                   : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>Free</span>}</p>
                                 <div style={{ background: '#2b2d31', borderRadius: 12, padding: '12px 14px' }}>
                                   <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${actLabel}`}</p>
