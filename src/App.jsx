@@ -1765,6 +1765,21 @@ function MyPostsGrid({ session, userRole }) {
 }
 
 
+
+function viewGraphPoints(detail, sources) {
+  const s = sources?.[detail.id] || {};
+  const vals = [0, s.foryou || 0, (s.foryou || 0) + (s.trending || 0), (s.foryou || 0) + (s.trending || 0) + (s.following || 0), detail.view_count || 0];
+  const max = Math.max(1, ...vals);
+  return vals.map((v, i) => [i * 80, 108 - (v / max) * 88]);
+}
+function viewGraphLine(detail, sources) {
+  const pts = viewGraphPoints(detail, sources);
+  return 'M' + pts.map((pt) => pt[0] + ',' + pt[1].toFixed(1)).join(' L');
+}
+function viewGraphPath(detail, sources) {
+  return viewGraphLine(detail, sources) + ' L320,120 L0,120 Z';
+}
+
 function MonetizationPage() {
   const [income, setIncome] = useState(null);
   const [mStatus, setMStatus] = useState(null);
@@ -1893,44 +1908,76 @@ function MonetizationPage() {
         </div>
       ))}
       {detail && (
-        <div onClick={() => setDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 9998, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, maxHeight: '92vh', overflowY: 'auto', boxSizing: 'border-box' }}>
-            <img src={detail.media_url} alt="" style={{ width: '100%', maxHeight: 320, objectFit: 'cover', display: 'block', borderRadius: '20px 20px 0 0' }} />
-            <div style={{ padding: 18 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ fontSize: 17, color: '#050505' }}>📊 পোস্ট অ্যানালিটিক্স</strong>
-                <button onClick={() => setDetail(null)} style={{ width: 34, height: 34, borderRadius: '50%', border: 'none', background: '#e4e6eb', fontSize: 15, cursor: 'pointer' }}>✕</button>
+        <div onClick={() => setDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.6)', zIndex: 9998, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#f9f9f9', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, maxHeight: '94vh', overflowY: 'auto', boxSizing: 'border-box' }}>
+            <div style={{ background: '#0f0f0f', color: '#fff', padding: '16px 18px', borderRadius: '20px 20px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <strong style={{ fontSize: 19, display: 'block' }}>Post Analytics</strong>
+                <small style={{ color: '#aaa', fontWeight: 700 }}>▶️ SottoEarn Studio</small>
               </div>
-              <p style={{ margin: '6px 0 0', color: '#65676b', fontWeight: 700, fontSize: 13 }}>{detail.caption || 'ক্যাপশন নাই'} · {feedTimeLabel(detail.created_at)}</p>
-              <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-                <div style={{ flex: 1, background: '#e7f3ff', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
-                  <strong style={{ fontSize: 20, display: 'block', color: '#1877f2' }}>{toBnNum(detail.view_count || 0)}</strong><small style={{ fontWeight: 800, color: '#65676b' }}>👁️ Reach / ভিউ</small>
-                </div>
-                <div style={{ flex: 1, background: '#f0f2f5', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
-                  <strong style={{ fontSize: 20, display: 'block', color: '#050505' }}>{toBnNum((detail.like_count || 0) + (detail.comment_count || 0) + (detail.share_count || 0) + (detail.repost_count || 0))}</strong><small style={{ fontWeight: 800, color: '#65676b' }}>Engagement</small>
-                </div>
-                <div style={{ flex: 1, background: '#fef3c7', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
-                  <strong style={{ fontSize: 20, display: 'block', color: '#92400e' }}>{toBnNum(Math.floor((detail.view_count || 0) / 1000) * 10)}</strong><small style={{ fontWeight: 800, color: '#65676b' }}>💰 আয় কয়েন</small>
+              <button onClick={() => setDetail(null)} style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #333', background: '#1f1f1f', color: '#fff', fontSize: 15, cursor: 'pointer' }}>✕</button>
+            </div>
+            <div style={{ padding: 14 }}>
+              <div style={{ display: 'flex', gap: 12, background: '#fff', borderRadius: 16, padding: 12, boxShadow: '0 1px 6px rgba(0,0,0,.08)', alignItems: 'center' }}>
+                <img src={detail.media_url} alt="" style={{ width: 104, height: 64, objectFit: 'cover', borderRadius: 10, flexShrink: 0 }} />
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: '#0f0f0f', fontSize: 15, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{detail.caption || 'ক্যাপশন নাই'}</strong>
+                  <small style={{ color: '#606060', fontWeight: 700 }}>{feedTimeLabel(detail.created_at)} · 👁️ {toBnNum(detail.view_count || 0)} views</small>
                 </div>
               </div>
-              <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 9, fontSize: 14.5, fontWeight: 700, color: '#050505' }}>
-                <span>👍 লাইক — {toBnNum(detail.like_count || 0)}</span>
-                <span>💬 কমেন্ট — {toBnNum(detail.comment_count || 0)}</span>
-                <span>↗️ শেয়ার — {toBnNum(detail.share_count || 0)}</span>
-                <span>🔁 রিপোস্ট — {toBnNum(detail.repost_count || 0)}</span>
-              </div>
-              <strong style={{ display: 'block', marginTop: 18, color: '#050505', fontSize: 15 }}>ভিউ কোথা থেকে এসেছে</strong>
-              <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {[['📸 For You', sources[detail.id]?.foryou || 0], ['🔥 ট্রেন্ডিং', sources[detail.id]?.trending || 0], ['👥 Following', sources[detail.id]?.following || 0], ['🔍 সার্চ', sources[detail.id]?.search || 0]].map(([label, val]) => (
-                  <div key={label}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, fontWeight: 800, color: '#65676b' }}>
-                      <span>{label}</span><span>{toBnNum(val)} ভিউ</span>
-                    </div>
-                    <div style={{ height: 8, background: '#f0f2f5', borderRadius: 999, marginTop: 4, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: (detail.view_count ? Math.round((val / detail.view_count) * 100) : 0) + '%', background: '#1877f2', borderRadius: 999 }} />
-                    </div>
+
+              <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                {[
+                  ['👁️', 'Impressions', detail.view_count || 0, '#fee2e2'],
+                  ['❤️', 'Engagement', (detail.like_count || 0) + (detail.comment_count || 0) + (detail.share_count || 0) + (detail.repost_count || 0), '#ffe4e6'],
+                  ['💰', 'Earnings', Math.floor((detail.view_count || 0) / 1000) * 10, '#fef3c7'],
+                ].map(([icon, label, val, bg]) => (
+                  <div key={label} style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '14px 6px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                    <span style={{ display: 'inline-flex', width: 42, height: 42, borderRadius: '50%', background: bg, alignItems: 'center', justifyContent: 'center', fontSize: 19 }}>{icon}</span>
+                    <small style={{ display: 'block', marginTop: 7, color: '#606060', fontWeight: 800, fontSize: 12 }}>{label}</small>
+                    <strong style={{ fontSize: 21, color: '#0f0f0f' }}>{toBnNum(val)}{label === 'Earnings' ? <small style={{ fontSize: 12, color: '#606060' }}> coins</small> : ''}</strong>
                   </div>
                 ))}
+              </div>
+
+              <div style={{ background: '#fff', borderRadius: 16, padding: 16, marginTop: 12, boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                <strong style={{ color: '#0f0f0f', fontSize: 16 }}>Engagement Details</strong>
+                <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {[
+                    ['👍', 'Likes', detail.like_count || 0, '#fee2e2'],
+                    ['💬', 'Comments', detail.comment_count || 0, '#dbeafe'],
+                    ['↗️', 'Shares', detail.share_count || 0, '#dcfce7'],
+                  ].map(([icon, label, val, bg]) => (
+                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <span style={{ display: 'inline-flex', width: 40, height: 40, borderRadius: '50%', background: bg, alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0 }}>{icon}</span>
+                      <span style={{ flex: 1, fontWeight: 800, color: '#0f0f0f', fontSize: 15 }}>{label}</span>
+                      <strong style={{ fontSize: 17, color: '#0f0f0f' }}>{toBnNum(val)}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ background: '#fff', borderRadius: 16, padding: 16, marginTop: 12, marginBottom: 8, boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                <strong style={{ color: '#0f0f0f', fontSize: 16 }}>Performance</strong>
+                <small style={{ display: 'block', color: '#606060', fontWeight: 700, marginTop: 2 }}>Views over time</small>
+                <strong style={{ display: 'block', fontSize: 24, color: '#0f0f0f', marginTop: 10 }}>{toBnNum(detail.view_count || 0)} <small style={{ fontSize: 13, color: '#606060' }}>views</small></strong>
+                <svg viewBox="0 0 320 120" style={{ width: '100%', height: 130, marginTop: 8, display: 'block' }}>
+                  <defs>
+                    <linearGradient id="ytFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ff0000" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#ff0000" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  {[30, 60, 90].map((y) => <line key={y} x1="0" y1={y} x2="320" y2={y} stroke="#e5e5e5" strokeWidth="1" />)}
+                  <path d={viewGraphPath(detail, sources)} fill="url(#ytFill)" />
+                  <path d={viewGraphLine(detail, sources)} fill="none" stroke="#ff0000" strokeWidth="2.5" strokeLinecap="round" />
+                </svg>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#909090', fontSize: 11.5, fontWeight: 700 }}>
+                  <span>For You {toBnNum(sources[detail.id]?.foryou || 0)}</span>
+                  <span>Trending {toBnNum(sources[detail.id]?.trending || 0)}</span>
+                  <span>Following {toBnNum(sources[detail.id]?.following || 0)}</span>
+                  <span>Search {toBnNum(sources[detail.id]?.search || 0)}</span>
+                </div>
               </div>
             </div>
           </div>
