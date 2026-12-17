@@ -85,6 +85,18 @@ const BN_EN = {
   'উত্তর লিখো...': 'Write a reply...',
   'উত্তর পাঠাও': 'Send Reply',
   'মেসেজ': 'Messages',
+  'সেটিংস': 'Settings',
+  'তোমার সেটিংস বদলাও।': 'Change your settings.',
+  'মেসেজ গ্রহণ': 'Receive Messages',
+  'Off থাকলে কেউ তোমাকে মেসেজ দিতে পারবে না': 'If off, nobody can message you',
+  'On থাকলে অন্য ইউজাররা তোমাকে মেসেজ দিতে পারবে': 'If on, other users can message you',
+  'মেসেজ বন্ধ': 'Messages Off',
+  'মেসেজ চালু': 'Messages On',
+  'এই ইউজার মেসেজ বন্ধ রেখেছে': 'This user has turned off messages',
+  'সেটিংস লোড হচ্ছে...': 'Loading settings...',
+  'সেটিংস লোড হয়নি, আবার চেষ্টা করো': 'Settings could not load, try again',
+  'সেটিংস সেভ হয়েছে': 'Settings saved',
+  'সেটিংস সেভ হয়নি': 'Settings could not be saved',
   'অন্য ইউজারদের সাথে মেসেজ করো।': 'Message other users.',
   'ইনবক্সে ফিরুন': 'Back to Inbox',
   'এখনো কোনো মেসেজ নাই। Online page থেকে কারো প্রোফাইলে গিয়ে মেসেজ পাঠাও।': 'No messages yet. Go to the Online page and message someone from their profile.',
@@ -467,7 +479,8 @@ const menuItems = [
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '📩', title: 'মেসেজ', page: 'Messages' },
-  { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
+  { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
+  { icon: '⚙️', title: 'সেটিংস', page: 'Settings' }
 ];
 
 export default function App() {
@@ -1119,6 +1132,7 @@ async function submitWithdraw() {
               {page === 'Online' && (onlineUsers ? `এখন ${onlineUsers.count} জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।` : 'অনলাইন তালিকা লোড হচ্ছে...')}
               {page === 'Top' && 'সবচেয়ে বেশি আয় করা ইউজারদের ranking। ১০০০ টাকার বেশি আয় করলেই 🏆 Top badge!'}
               {page === 'Messages' && 'অন্য ইউজারদের সাথে মেসেজ করো।'}
+              {page === 'Settings' && 'তোমার সেটিংস বদলাও।'}
             </p>
 
             {page === 'Online' && (
@@ -1176,9 +1190,11 @@ async function submitWithdraw() {
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{(u.joined_days ?? 0) > 0 ? `📅 ${u.joined_days} দিন আগে join করেছে` : '📅 আজই join করেছে'}</p>
                                 </div>
-                                {u.user_id && u.user_id !== session.user.id && (
-                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
-                                )}
+                                {u.user_id && u.user_id !== session.user.id && (u.messages_enabled === false ? (
+                                  <button disabled style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: '1px solid #4b5563', background: '#374151', color: '#d1d5db', fontSize: 15, fontWeight: 900, cursor: 'not-allowed', opacity: 0.85 }}>🔕 মেসেজ বন্ধ</button>
+                                ) : (
+                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
+                                ))}
                               </div>
                             </div>
                           )}
@@ -1477,7 +1493,9 @@ async function submitWithdraw() {
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages'].includes(page) && (<div className="coming-soon">
+)}{page === 'Settings' && (
+  <SettingsPage session={session} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -2229,6 +2247,62 @@ function SupportChat({ session }) {
 }
 
 
+
+// ===== Settings (message on/off) =====
+function SettingsPage({ session }) {
+  const [enabled, setEnabled] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_my_settings');
+        if (!alive) return;
+        if (!error && data?.success) setEnabled(data.messages_enabled !== false);
+        else setErr('সেটিংস লোড হয়নি, আবার চেষ্টা করো');
+      } catch (e) { if (alive) setErr('সেটিংস লোড হয়নি, আবার চেষ্টা করো'); }
+    })();
+    return () => { alive = false; };
+  }, [session?.user?.id]);
+
+  async function toggle() {
+    if (enabled === null || saving) return;
+    const next = !enabled;
+    setSaving(true); setMsg(''); setErr('');
+    try {
+      const { data, error } = await supabase.rpc('set_my_message_setting', { p_enabled: next });
+      if (!error && data?.success) { setEnabled(data.messages_enabled !== false); setMsg('সেটিংস সেভ হয়েছে'); }
+      else setErr('সেটিংস সেভ হয়নি');
+    } catch (e) { setErr('সেটিংস সেভ হয়নি'); }
+    setSaving(false);
+  }
+
+  return (
+    <div style={{ marginTop: 16, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 18, padding: 18, boxShadow: '0 6px 20px rgba(4,35,26,0.3)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', color: '#fff', fontSize: 17, fontWeight: 900 }}>💬 মেসেজ গ্রহণ</span>
+          <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 4 }}>{enabled === false ? 'Off থাকলে কেউ তোমাকে মেসেজ দিতে পারবে না' : 'On থাকলে অন্য ইউজাররা তোমাকে মেসেজ দিতে পারবে'}</span>
+          <span style={{ display: 'block', color: enabled === false ? '#fca5a5' : '#4ade80', fontSize: 13, fontWeight: 900, marginTop: 6 }}>{enabled === null ? 'সেটিংস লোড হচ্ছে...' : enabled ? '🔔 মেসেজ চালু' : '🔕 মেসেজ বন্ধ'}</span>
+        </span>
+        <button
+          onClick={toggle}
+          disabled={enabled === null || saving}
+          aria-label="মেসেজ গ্রহণ"
+          style={{ width: 64, height: 36, borderRadius: 999, border: 'none', padding: 4, cursor: enabled === null || saving ? 'not-allowed' : 'pointer', background: enabled ? 'linear-gradient(135deg,#059669,#22c55e)' : '#4b5563', opacity: enabled === null || saving ? 0.6 : 1, flexShrink: 0, boxSizing: 'border-box', transition: 'background 0.2s' }}
+        >
+          <span style={{ display: 'block', width: 28, height: 28, borderRadius: '50%', background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.35)', transform: enabled ? 'translateX(28px)' : 'translateX(0)', transition: 'transform 0.2s' }}></span>
+        </button>
+      </div>
+      {msg && <p style={{ color: '#4ade80', fontSize: 13, fontWeight: 800, margin: '12px 0 0' }}>✅ {msg}</p>}
+      {err && <p style={{ color: '#fca5a5', fontSize: 13, fontWeight: 800, margin: '12px 0 0' }}>{err}</p>}
+    </div>
+  );
+}
+
 // ===== User-to-user message (inbox + chat + photo/video) =====
 // Table: public.user_messages, bucket: chat-media (SQL: user-messages.sql)
 function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
@@ -2246,6 +2320,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
   const fileRef = useRef(null);
   const uid = session?.user?.id;
   const otherId = chatTarget?.user_id;
+  const msgOff = chatTarget?.messages_enabled === false;
 
   async function loadConvs() {
     try {
@@ -2308,7 +2383,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
 
   async function sendMessage(mediaUrl, mediaType) {
     const message = text.trim();
-    if ((!message && !mediaUrl) || sending || !uid || !otherId) return false;
+    if (msgOff || (!message && !mediaUrl) || sending || !uid || !otherId) return false;
     setSending(true);
     setErr('');
     const row = { sender_id: uid, receiver_id: otherId, message };
@@ -2327,7 +2402,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
   }
 
   async function handleAttach(file) {
-    if (!file || uploading || !uid || !otherId) return;
+    if (msgOff || !file || uploading || !uid || !otherId) return;
     const isImage = file.type && file.type.startsWith('image/');
     const isVideo = file.type && file.type.startsWith('video/');
     if (!isImage && !isVideo) { setErr('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
@@ -2379,7 +2454,13 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '10px 14px', marginBottom: 10 }}>
           {avatarEl(chatTarget.avatar, chatTarget.name, 44)}
           <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>
+          {msgOff && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 10px' }}>🔕 মেসেজ বন্ধ</span>}
         </div>
+        {msgOff && (
+          <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 14, padding: '12px 14px', marginBottom: 10, textAlign: 'center' }}>
+            <p style={{ color: '#991b1b', fontWeight: 900, fontSize: 14, margin: 0 }}>🔕 এই ইউজার মেসেজ বন্ধ রেখেছে</p>
+          </div>
+        )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#1e1f22', border: '1px solid #3f4147', borderRadius: 16, padding: 12, minHeight: 280, maxHeight: 460, overflowY: 'auto' }}>
           {chatLoaded && msgs.length === 0 && (
             <p style={{ textAlign: 'center', color: '#a7f3d0', fontSize: 14, margin: 'auto 0' }}>এখনো কোনো মেসেজ নাই। প্রথম মেসেজটা পাঠাও!</p>
@@ -2412,16 +2493,17 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           />
           <button
             onClick={() => fileRef.current && fileRef.current.click()}
-            disabled={uploading || sending}
+            disabled={msgOff || uploading || sending}
             aria-label="ছবি/ভিডিও পাঠাও"
             title="ছবি/ভিডিও পাঠাও"
-            style={{ padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', background: '#ecfdf5', fontSize: 17, cursor: 'pointer', opacity: uploading ? 0.6 : 1, flexShrink: 0 }}
+            style={{ padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', background: '#ecfdf5', fontSize: 17, cursor: msgOff ? 'not-allowed' : 'pointer', opacity: msgOff || uploading ? 0.5 : 1, flexShrink: 0 }}
           >
             {uploading ? '⏳' : '📎'}
           </button>
           <input
             type="text"
-            placeholder="মেসেজ লিখো..."
+            placeholder={msgOff ? '🔕 মেসেজ বন্ধ' : 'মেসেজ লিখো...'}
+            disabled={msgOff}
             value={text}
             maxLength={1000}
             onChange={(e) => setText(e.target.value)}
@@ -2430,8 +2512,8 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           />
           <button
             onClick={() => sendMessage(null, null)}
-            disabled={sending || uploading || !text.trim()}
-            style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#1a1a1a', opacity: sending || uploading || !text.trim() ? 0.6 : 1, flexShrink: 0 }}
+            disabled={msgOff || sending || uploading || !text.trim()}
+            style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#1a1a1a', opacity: msgOff || sending || uploading || !text.trim() ? 0.5 : 1, flexShrink: 0 }}
           >
             {uploading ? 'আপলোড হচ্ছে...' : sending ? 'পাঠানো হচ্ছে...' : '📤 পাঠাও'}
           </button>
@@ -2468,12 +2550,12 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownConvs.map((c) => (
             <button
               key={c.user_id}
-              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar })}
+              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar, messages_enabled: c.messages_enabled })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
               {avatarEl(c.avatar, c.name, 50)}
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', color: '#fff', fontSize: 16, fontWeight: 800 }}>{c.name || 'ইউজার'}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{c.name || 'ইউজার'}</span>{c.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🔕 মেসেজ বন্ধ</span>}</span>
                 <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: Number(c.unread_count) > 0 ? 900 : 600, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.last_message || ''}</span>
                 <span style={{ display: 'block', color: '#6ee7b7', fontSize: 11, marginTop: 2 }}>{c.last_at ? new Date(c.last_at).toLocaleString('bn-BD') : ''}</span>
               </span>
@@ -2498,7 +2580,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownUsers.map((u) => (
             <button
               key={u.user_id}
-              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar })}
+              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
               <span style={{ position: 'relative', flexShrink: 0, display: 'block' }}>
@@ -2509,6 +2591,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name || 'ইউজার'}</span>
                   {levelBadgeEl(u.level)}
+                  {u.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>🔕 মেসেজ বন্ধ</span>}
                 </span>
                 <span style={{ display: 'block', color: u.is_online ? '#4ade80' : '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 3 }}>{lastSeenLabel(u)}</span>
               </span>
