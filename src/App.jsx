@@ -77,7 +77,7 @@ const BN_EN = {
   'অ্যাডমিনকে কিছু বলতে চাইলে এখানে লিখো...': 'Write here if you want to tell the admin something...',
   'অর্ডার মেসেজ': 'Order Messages',
   'গেম টপ আপ (শুধু অ্যাডমিন)': 'Game Top Up (Admin Only)',
-  'ইউজাররা এগুলো দেখতে পাবে না': 'Users cannot see these',
+  'এই অর্ডারগুলো অন্য ইউজারদের কাছে যাবে না — শুধু তুমি complete করবে': 'These orders will not go to other users — only you will complete them',
   'কোনো অর্ডার মেসেজ নাই': 'No order messages',
   'তোমার মেসেজ': 'Your message',
   'ইউজার বাছো': 'Choose a user',
@@ -496,7 +496,10 @@ async function saveProfile() {
 
 async function loadOrderTasks() {
   const { data } = await supabase.rpc('get_available_order_tasks');
-  if (data?.success) setOrderTasks(data.tasks || []);
+  if (data?.success) {
+    const adminPlatforms = ['Free Fire', 'PUBG Mobile', 'Mobile Legends', 'Roblox', 'eFootball', 'Muse AI'];
+    setOrderTasks((data.tasks || []).filter((t) => !adminPlatforms.includes(t.platform)));
+  }
 }
 
 async function submitOrderWork(id) {
@@ -1179,10 +1182,10 @@ async function submitWithdraw() {
     </div>
   );
 }const SERVICES = [
-  { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি সেটআপ (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta' },
-  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৮৫)', price: 850, logo: '', adminOnly: true },
+  { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি সেটআপ (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta', adminOnly: true },
+  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৮৫)', price: 850, logo: 'https://upload.wikimedia.org/wikipedia/en/3/38/Free_Fire_New_Logo.svg', adminOnly: true },
   { platform: 'PUBG Mobile', service: 'UC Top Up', unit: '৬০ UC (৳১৩০)', price: 1300, logo: 'https://cdn.simpleicons.org/pubg', adminOnly: true },
-  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১৭৫)', price: 1750, logo: '', adminOnly: true },
+  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১৭৫)', price: 1750, logo: 'https://thumb.wikimedia.org/wikipedia/en/thumb/a/a0/Mobile_Legends_Bang_Bang_2025_logo.png/250px-Mobile_Legends_Bang_Bang_2025_logo.png', adminOnly: true },
   { platform: 'Roblox', service: 'Robux Top Up', unit: '৮০ Robux (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/roblox', adminOnly: true },
   { platform: 'eFootball', service: 'Coins Top Up', unit: '৫৫০ কয়েন (৳৫৮০)', price: 5800, logo: 'https://cdn.simpleicons.org/konami', adminOnly: true },
   { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, logo: 'https://cdn.simpleicons.org/tiktok' },
@@ -1269,16 +1272,16 @@ p_social_name: socialName.trim()
       <h2 className="services-title">🛍️ সার্ভিস কিনুন</h2>
 <p className="services-sub">কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
       <div className="service-list">
-        {SERVICES.filter((s) => !s.adminOnly).map((s) => (
+        {SERVICES.map((s) => (
           <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); }}>
-            <span className="service-name">{s.logo ? <img className="service-logo" src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</span>
+            <span className="service-name">{s.logo ? <img className="service-logo" style={{ width: '30px', height: '30px', objectFit: 'contain', verticalAlign: 'middle', marginRight: '6px' }} src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</span>
             <span>{s.unit} — {s.price} কয়েন</span>
           </button>
         ))}
       </div>
       {selected && (
         <div className="service-order-form">
-          <p>{selected.logo ? <img className="service-logo" src={selected.logo} alt={selected.platform} /> : <span className="service-logo">🎮</span>}{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
+          <p>{selected.logo ? <img className="service-logo" style={{ width: '30px', height: '30px', objectFit: 'contain', verticalAlign: 'middle', marginRight: '6px' }} src={selected.logo} alt={selected.platform} /> : <span className="service-logo">🎮</span>}{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
           <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
 <input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />
           <label style={{ display: 'block', textAlign: 'left', fontSize: 13, fontWeight: 800, color: '#065f46', margin: '8px 0 4px' }}>💬 মেসেজ (ঐচ্ছিক)</label>
@@ -2744,11 +2747,11 @@ const filteredUsers = adminUsers.filter((u) =>
   </div>
 )}</>)}
 {adminTab === 'orders' && (<><h2 style={{ marginTop: '24px' }}>🎮 গেম টপ আপ (শুধু অ্যাডমিন)</h2>
-<p className="admin-empty">ইউজাররা এগুলো দেখতে পাবে না</p>
+<p className="admin-empty">এই অর্ডারগুলো অন্য ইউজারদের কাছে যাবে না — শুধু তুমি complete করবে</p>
 <div className="admin-list">
   {SERVICES.filter((s) => s.adminOnly).map((s) => (
     <div className="admin-item" key={s.platform + s.service}>
-      <strong>{s.logo ? <img className="service-logo" src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</strong>
+      <strong>{s.logo ? <img className="service-logo" style={{ width: '30px', height: '30px', objectFit: 'contain', verticalAlign: 'middle', marginRight: '6px' }} src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</strong>
       <p>{s.unit} — {s.price} কয়েন</p>
     </div>
   ))}
