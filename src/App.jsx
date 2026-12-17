@@ -1547,6 +1547,11 @@ function GroupsPanel({ session }) {
       loadMembers(); loadGroups();
     } catch (e) { setMsg('হয়নি, আবার চেষ্টা করো'); }
   }
+  const closedMsgs = msgs.filter((m) => m.is_closed);
+  const lastClosed = closedMsgs.length ? new Date(closedMsgs[closedMsgs.length - 1].created_at).getTime() : 0;
+  const waitUntil = lastClosed + 90 * 60 * 1000;
+  const waitMins = Math.ceil((waitUntil - Date.now()) / 60000);
+  const blocked = msgs.every((m) => m.is_closed) && waitMins > 0;
   async function sendMsg() {
     if (!open || !text.trim()) return;
     const t = text.trim(); setText('');
@@ -4244,7 +4249,7 @@ function SupportChat({ session }) {
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
         <input
           type="text"
-          placeholder="তোমার সমস্যা লিখো..."
+          placeholder={blocked ? ('⏳ ' + waitMins + ' মিনিট পরে আবার মেসেজ করতে পারবে') : 'তোমার সমস্যা লিখো...'} disabled={blocked}
           value={text}
           maxLength={1000}
           onChange={(e) => setText(e.target.value)}
@@ -4253,7 +4258,7 @@ function SupportChat({ session }) {
         />
         <button
           onClick={sendMsg}
-          disabled={sending || !text.trim()}
+          disabled={blocked || sending || !text.trim()}
           style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#1a1a1a', opacity: sending || !text.trim() ? 0.6 : 1 }}
         >
           {sending ? 'পাঠানো হচ্ছে...' : '📤 পাঠাও'}
