@@ -58,6 +58,19 @@ const BN_EN = {
   'দৈনিক বোনাস': 'Daily Bonus',
   'রেফার ও আয় করুন': 'Refer & Earn',
   'লাইভ সাপোর্ট': 'Live Support',
+  'সাপোর্ট চ্যাট': 'Support Chat',
+  'তোমার সমস্যা লিখো...': 'Write your problem...',
+  'মেসেজ পাঠাও': 'Send Message',
+  'পাঠাও': 'Send',
+  'এখনো কোনো মেসেজ নাই। তোমার সমস্যা লিখে পাঠাও, আমরা উত্তর দিবো।': 'No messages yet. Write your problem and send, we will reply.',
+  'সাপোর্ট টিম': 'Support Team',
+  'তুমি': 'You',
+  'মেসেজ পাঠানো যায়নি': 'Message could not be sent',
+  'কোনো ইউজার মেসেজ দেয়নি': 'No user has sent a message',
+  'নতুন মেসেজ': 'new messages',
+  'উত্তর লিখো...': 'Write a reply...',
+  'উত্তর পাঠাও': 'Send Reply',
+  'ইউজার বাছো': 'Choose a user',
   'হ্যালো, আর্নার!': 'Hello, Earner!',
   'হ্যালো,': 'Hello,',
   'আজই পুরস্কার আয় শুরু করুন': 'Start earning rewards today',
@@ -1096,7 +1109,9 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games'].includes(page) && (<div className="coming-soon">
+)}{page === 'Support' && (
+  <SupportChat session={session} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -1623,6 +1638,273 @@ const [refsLoading, setRefsLoading] = useState(true);
     </div>
   );
 }
+
+// ===== Live Support chat (user + admin) =====
+// Table: public.support_messages (SQL: support-chat.sql, Supabase e chalate hobe)
+const supportBubbleStyle = (mine) => ({
+  alignSelf: mine ? 'flex-end' : 'flex-start',
+  maxWidth: '82%',
+  background: mine ? 'linear-gradient(135deg,#059669,#0f766e)' : '#ffffff',
+  color: mine ? '#ffffff' : '#1a1a1a',
+  border: mine ? 'none' : '1px solid #d1fae5',
+  borderRadius: mine ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
+  padding: '9px 13px',
+  fontSize: 14,
+  lineHeight: 1.45,
+  boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+  wordBreak: 'break-word',
+  whiteSpace: 'pre-wrap'
+});
+const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, marginTop: 3 };
+
+function SupportChat({ session }) {
+  const [msgs, setMsgs] = useState([]);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const bottomRef = useRef(null);
+  const uid = session?.user?.id;
+
+  async function loadMsgs() {
+    if (!uid) return;
+    const { data, error } = await supabase
+      .from('support_messages')
+      .select('*')
+      .eq('user_id', uid)
+      .order('created_at', { ascending: true })
+      .limit(300);
+    if (!error && data) {
+      setMsgs(data);
+      // Admin er reply gula read mark koro
+      const unread = data.filter((m) => m.sender === 'admin' && !m.is_read);
+      if (unread.length > 0) {
+        await supabase.from('support_messages').update({ is_read: true })
+          .eq('user_id', uid).eq('sender', 'admin').eq('is_read', false);
+      }
+    }
+    setLoaded(true);
+  }
+
+  useEffect(() => {
+    loadMsgs();
+    const t = setInterval(loadMsgs, 10000);
+    return () => clearInterval(t);
+  }, [uid]);
+
+  useEffect(() => {
+    try { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
+  }, [msgs.length]);
+
+  async function sendMsg() {
+    const message = text.trim();
+    if (!message || sending || !uid) return;
+    setSending(true);
+    setErr('');
+    const { data, error } = await supabase
+      .from('support_messages')
+      .insert({ user_id: uid, sender: 'user', message })
+      .select()
+      .single();
+    setSending(false);
+    if (error) { setErr('মেসেজ পাঠানো যায়নি: ' + error.message); return; }
+    setText('');
+    if (data) setMsgs((prev) => [...prev, data]);
+    loadMsgs();
+  }
+
+  return (
+    <div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, minHeight: 260, maxHeight: 440, overflowY: 'auto' }}>
+        {loaded && msgs.length === 0 && (
+          <p style={{ textAlign: 'center', color: '#065f46', fontSize: 14, margin: 'auto 0' }}>
+            এখনো কোনো মেসেজ নাই। তোমার সমস্যা লিখে পাঠাও, আমরা উত্তর দিবো।
+          </p>
+        )}
+        {msgs.map((m) => (
+          <div key={m.id} style={supportBubbleStyle(m.sender === 'user')}>
+            <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'user' ? 'তুমি' : '🛟 সাপোর্ট টিম'}</strong>
+            {m.message}
+            <span style={supportTimeStyle}>{new Date(m.created_at).toLocaleString('bn-BD')}</span>
+          </div>
+        ))}
+        <div ref={bottomRef} />
+      </div>
+      {err && <p style={{ color: '#dc2626', fontSize: 13 }}>{err}</p>}
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <input
+          type="text"
+          placeholder="তোমার সমস্যা লিখো..."
+          value={text}
+          maxLength={1000}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') sendMsg(); }}
+          style={{ flex: 1, padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14 }}
+        />
+        <button
+          onClick={sendMsg}
+          disabled={sending || !text.trim()}
+          style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#1a1a1a', opacity: sending || !text.trim() ? 0.6 : 1 }}
+        >
+          {sending ? 'পাঠানো হচ্ছে...' : '📤 পাঠাও'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AdminSupportChat() {
+  const [threads, setThreads] = useState([]);
+  const [names, setNames] = useState({});
+  const [selected, setSelected] = useState(null);
+  const [msgs, setMsgs] = useState([]);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState('');
+  const [loaded, setLoaded] = useState(false);
+  const bottomRef = useRef(null);
+
+  async function loadThreads() {
+    const { data, error } = await supabase
+      .from('support_messages')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(500);
+    if (error) { setErr(error.message); setLoaded(true); return; }
+    const byUser = {};
+    (data || []).forEach((m) => {
+      if (!byUser[m.user_id]) byUser[m.user_id] = { user_id: m.user_id, last: m, unread: 0 };
+      if (m.sender === 'user' && !m.is_read) byUser[m.user_id].unread += 1;
+    });
+    const list = Object.values(byUser).sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
+    setThreads(list);
+    setLoaded(true);
+    // User der nam anar chesta (profiles RLS allow na korle ID dekhabe)
+    const ids = list.map((t) => t.user_id);
+    if (ids.length > 0) {
+      const { data: profs } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+      if (profs) {
+        const map = {};
+        profs.forEach((p) => { if (p.full_name) map[p.id] = p.full_name; });
+        setNames(map);
+      }
+    }
+  }
+
+  async function loadThread(userId) {
+    const { data, error } = await supabase
+      .from('support_messages')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: true })
+      .limit(300);
+    if (!error && data) {
+      setMsgs(data);
+      const unread = data.filter((m) => m.sender === 'user' && !m.is_read);
+      if (unread.length > 0) {
+        await supabase.from('support_messages').update({ is_read: true })
+          .eq('user_id', userId).eq('sender', 'user').eq('is_read', false);
+        loadThreads();
+      }
+    }
+  }
+
+  useEffect(() => {
+    loadThreads();
+    const t = setInterval(() => { loadThreads(); if (selected) loadThread(selected); }, 10000);
+    return () => clearInterval(t);
+  }, [selected]);
+
+  useEffect(() => {
+    try { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
+  }, [msgs.length, selected]);
+
+  async function sendReply() {
+    const message = text.trim();
+    if (!message || sending || !selected) return;
+    setSending(true);
+    setErr('');
+    const { data, error } = await supabase
+      .from('support_messages')
+      .insert({ user_id: selected, sender: 'admin', message })
+      .select()
+      .single();
+    setSending(false);
+    if (error) { setErr('মেসেজ পাঠানো যায়নি: ' + error.message); return; }
+    setText('');
+    if (data) setMsgs((prev) => [...prev, data]);
+    loadThreads();
+  }
+
+  return (
+    <div>
+      <h2 style={{ marginTop: '24px' }}>💬 সাপোর্ট চ্যাট</h2>
+      {err && <p style={{ color: '#dc2626', fontSize: 13 }}>{err}</p>}
+      {!selected && (
+        <>
+          {loaded && threads.length === 0 && <p className="admin-empty">কোনো ইউজার মেসেজ দেয়নি। 🎉</p>}
+          <div className="admin-list">
+            {threads.map((t) => (
+              <button
+                key={t.user_id}
+                onClick={() => { setSelected(t.user_id); setMsgs([]); loadThread(t.user_id); }}
+                style={{ display: 'block', width: '100%', textAlign: 'left', background: '#ffffff', border: '1px solid #d1fae5', borderRadius: 14, padding: '12px 14px', marginBottom: 8, cursor: 'pointer' }}
+              >
+                <strong style={{ color: '#1a1a1a' }}>👤 {names[t.user_id] || ('ইউজার ' + String(t.user_id).slice(0, 8))}</strong>
+                {t.unread > 0 && (
+                  <span style={{ background: '#dc2626', color: '#fff', borderRadius: 999, padding: '2px 9px', fontSize: 11, fontWeight: 800, marginLeft: 8 }}>
+                    {t.unread} নতুন মেসেজ
+                  </span>
+                )}
+                <p style={{ margin: '5px 0 2px', color: '#374151', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {t.last.sender === 'admin' ? '🛟 ' : ''}{t.last.message}
+                </p>
+                <small style={{ color: '#6b7280' }}>🕒 {new Date(t.last.created_at).toLocaleString('bn-BD')}</small>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {selected && (
+        <>
+          <button className="back-btn" onClick={() => { setSelected(null); setMsgs([]); loadThreads(); }}>
+            ← ইউজার বাছো
+          </button>
+          <p style={{ fontWeight: 800, color: '#065f46' }}>👤 {names[selected] || ('ইউজার ' + String(selected).slice(0, 8))}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, minHeight: 240, maxHeight: 420, overflowY: 'auto' }}>
+            {msgs.map((m) => (
+              <div key={m.id} style={supportBubbleStyle(m.sender === 'admin')}>
+                <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'admin' ? '🛟 সাপোর্ট টিম' : 'তুমি'}</strong>
+                {m.message}
+                <span style={supportTimeStyle}>{new Date(m.created_at).toLocaleString('bn-BD')}</span>
+              </div>
+            ))}
+            <div ref={bottomRef} />
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <input
+              type="text"
+              placeholder="উত্তর লিখো..."
+              value={text}
+              maxLength={1000}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') sendReply(); }}
+              style={{ flex: 1, padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14 }}
+            />
+            <button
+              onClick={sendReply}
+              disabled={sending || !text.trim()}
+              style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#1a1a1a', opacity: sending || !text.trim() ? 0.6 : 1 }}
+            >
+              {sending ? 'পাঠানো হচ্ছে...' : '📤 উত্তর পাঠাও'}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function AdminPanel({ userRole }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -2011,6 +2293,7 @@ const filteredUsers = adminUsers.filter((u) =>
       <div style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '10px 0', marginTop: 10 }}>
         {[
           ['tasks', '📋 টাস্ক'],
+          ['support', '💬 সাপোর্ট চ্যাট'],
           ...(userRole === 'admin' ? [['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
         ].map(([k, label]) => (
           <button key={k} onClick={() => setAdminTab(k)} style={{ flex: '0 0 auto', padding: '9px 14px', borderRadius: 20, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: adminTab === k ? '#0f766e' : '#e2e8f0', color: adminTab === k ? '#fff' : '#334155', whiteSpace: 'nowrap' }}>{label}</button>
@@ -2051,7 +2334,7 @@ const filteredUsers = adminUsers.filter((u) =>
             </div>
           ))}
         </div>
-      )}</>)}{userRole === 'admin' && (<>
+      )}</>)}{adminTab === 'support' && (<AdminSupportChat />)}{userRole === 'admin' && (<>
 {adminTab === 'users' && (<><h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
 <input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
 <button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
