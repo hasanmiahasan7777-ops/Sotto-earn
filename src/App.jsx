@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useId } from 'react';
 import { supabase } from './supabase.js';
 
 
@@ -96,6 +96,10 @@ const BN_EN = {
   'Blue Tick দেওয়া হয়েছে': 'Blue Tick given',
   'Blue Tick সরানো হয়েছে': 'Blue Tick removed',
   '✔️ Blue Tick দেওয়া হয়েছে': '✔️ Blue Tick given',
+  'কে Blue Tick দিতে চাও?': '— do you want to give Blue Tick?',
+  'এর Blue Tick সরাতে চাও?': '— do you want to remove Blue Tick?',
+  'হ্যাঁ, Confirm': 'Yes, Confirm',
+  'না, Cancel': 'No, Cancel',
   'হয় নাই, আবার চেষ্টা করো': 'Failed, try again',
   'মেসেজ চালু': 'Messages On',
   'এই ইউজার মেসেজ বন্ধ রেখেছে': 'This user has turned off messages',
@@ -474,9 +478,50 @@ function applyLang(lang) {
 // ===== /Bangla/English toggle =====
 
 // Blue verification tick — admin panel theke deya hoy (profiles.is_verified)
-function BlueTick({ size = 16 }) {
+// Professional scalloped seal (X/Facebook style): SVG path, blue gradient,
+// majhe sada check, halka shadow. Sob jaygay ei ek component use hoy.
+function BlueTick({ size = 17, grey = false }) {
+  const gid = 'btg' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  // 12-lobe scalloped seal path (viewBox 24x24): valley theke shuru,
+  // prottek lobe quadratic curve diye peak ghure porer valley te jay.
+  const lobes = 12, cx = 12, cy = 12, R = 11.1, r = 9.3;
+  let d = '';
+  for (let i = 0; i < lobes; i++) {
+    const a0 = (i / lobes) * Math.PI * 2 - Math.PI / 2;
+    const a1 = ((i + 0.5) / lobes) * Math.PI * 2 - Math.PI / 2;
+    const a2 = ((i + 1) / lobes) * Math.PI * 2 - Math.PI / 2;
+    const vx = (cx + r * Math.cos(a0)).toFixed(2), vy = (cy + r * Math.sin(a0)).toFixed(2);
+    const px = (cx + R * Math.cos(a1)).toFixed(2), py = (cy + R * Math.sin(a1)).toFixed(2);
+    const ex = (cx + r * Math.cos(a2)).toFixed(2), ey = (cy + r * Math.sin(a2)).toFixed(2);
+    d += (i === 0 ? `M${vx} ${vy}` : '') + `Q${px} ${py} ${ex} ${ey}`;
+  }
+  d += 'Z';
+  const px = Math.round(size * 1.08);
   return (
-    <span title="Verified" aria-label="ভেরিফাইড" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: size, height: size, borderRadius: '50%', background: 'linear-gradient(135deg,#0ea5e9,#2563eb)', color: '#fff', fontSize: Math.round(size * 0.62), fontWeight: 900, lineHeight: 1, flexShrink: 0, verticalAlign: '-2px', boxShadow: '0 2px 6px rgba(37,99,235,0.45)' }}>✓</span>
+    <span title="Verified" aria-label="ভেরিফাইড" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: px, height: px, flexShrink: 0, verticalAlign: '-0.14em', marginLeft: 1, lineHeight: 0 }}>
+      <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', filter: grey ? 'drop-shadow(0 1px 2px rgba(75,85,99,0.4))' : 'drop-shadow(0 1px 2px rgba(29,155,240,0.45))' }}>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            {grey ? (
+              <>
+                <stop offset="0%" stopColor="#c3cad4" />
+                <stop offset="55%" stopColor="#8b95a5" />
+                <stop offset="100%" stopColor="#5f6b7a" />
+              </>
+            ) : (
+              <>
+                <stop offset="0%" stopColor="#4cc3ff" />
+                <stop offset="52%" stopColor="#1d9bf0" />
+                <stop offset="100%" stopColor="#1a6fe0" />
+              </>
+            )}
+          </linearGradient>
+        </defs>
+        <path d={d} fill={`url(#${gid})`} />
+        <ellipse cx="9" cy="6.4" rx="5.2" ry="2.6" fill="#fff" opacity="0.16" transform="rotate(-24 9 6.4)" />
+        <path d="M7.4 12.6 L10.6 15.7 L16.8 8.6" fill="none" stroke="#fff" strokeWidth="2.55" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
 
@@ -3148,6 +3193,7 @@ async function adminUnlimitUser(uid) {
 }
 
 const [verifyBusyId, setVerifyBusyId] = useState(null);
+const [verifyConfirm, setVerifyConfirm] = useState(null);
 const [adminToast, setAdminToast] = useState(null);
 useEffect(() => {
   if (!adminToast) return;
@@ -3239,6 +3285,18 @@ const filteredUsers = adminUsers.filter((u) =>
     <div className="admin-panel">
       {adminToast && (
         <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, maxWidth: '92vw', padding: '13px 20px', borderRadius: 999, background: adminToast.ok ? 'linear-gradient(135deg,#059669,#0aa15f)' : 'linear-gradient(135deg,#dc2626,#b91c1c)', color: '#fff', fontSize: 15, fontWeight: 900, textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.35)' }}>{adminToast.text}</div>
+      )}
+      {verifyConfirm && (
+        <div onClick={() => setVerifyConfirm(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 340, background: '#fff', borderRadius: 20, padding: '26px 22px 20px', textAlign: 'center', boxShadow: '0 24px 60px rgba(0,0,0,0.4)' }}>
+            <div style={{ margin: '0 auto 14px', display: 'flex', justifyContent: 'center' }}><BlueTick size={56} grey={!!verifyConfirm.is_verified} /></div>
+            <p style={{ margin: '0 0 20px', fontSize: 17, fontWeight: 800, color: '#111827', lineHeight: 1.45 }}>{verifyConfirm.is_verified ? ((verifyConfirm.name || 'ইউজার') + ' এর Blue Tick সরাতে চাও?') : ('✔️ ' + (verifyConfirm.name || 'ইউজার') + ' কে Blue Tick দিতে চাও?')}</p>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button onClick={() => setVerifyConfirm(null)} style={{ flex: 1, padding: '13px 10px', borderRadius: 12, border: 'none', background: '#e5e7eb', color: '#374151', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}>না, Cancel</button>
+              <button onClick={() => { const u = verifyConfirm; setVerifyConfirm(null); adminToggleVerified(u); }} style={{ flex: 1, padding: '13px 10px', borderRadius: 12, border: 'none', background: verifyConfirm.is_verified ? 'linear-gradient(135deg,#6b7280,#4b5563)' : 'linear-gradient(135deg,#0ea5e9,#2563eb)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 6px 18px rgba(37,99,235,0.35)' }}>হ্যাঁ, Confirm</button>
+            </div>
+          </div>
+        </div>
       )}
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
       <p>উপরের মেনু থেকে সেকশন বেছে নাও।</p>
@@ -3354,7 +3412,7 @@ const filteredUsers = adminUsers.filter((u) =>
           <p>{isActive ? '● Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
           {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
           <button onClick={() => openUserAnalysis(u.id)} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: '#0f766e', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6 }}>📊 Analysis — কিভাবে কয়েন আয় করলো</button>
-          <button onClick={() => adminToggleVerified(u)} disabled={verifyBusyId === u.id} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: u.is_verified ? '#6b7280' : 'linear-gradient(135deg,#0ea5e9,#2563eb)', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6, opacity: verifyBusyId === u.id ? 0.6 : 1 }}>{verifyBusyId === u.id ? 'লোড হচ্ছে...' : u.is_verified ? 'Blue Tick সরাও' : '✔️ Blue Tick দাও'}</button>
+          <button onClick={() => setVerifyConfirm(u)} disabled={verifyBusyId === u.id} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: u.is_verified ? '#6b7280' : 'linear-gradient(135deg,#0ea5e9,#2563eb)', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6, opacity: verifyBusyId === u.id ? 0.6 : 1 }}>{verifyBusyId === u.id ? 'লোড হচ্ছে...' : u.is_verified ? 'Blue Tick সরাও' : '✔️ Blue Tick দাও'}</button>
           {limitPick === u.id ? (
             <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
               <button onClick={() => adminLimitUser(u.id, 1)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>1 দিন</button>
