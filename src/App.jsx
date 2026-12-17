@@ -149,6 +149,8 @@ const BN_EN = {
   'পরিমাণ ঠিক করো': 'Set Quantity',
   'অর্ডার হয়েছে!': 'Order placed!',
   'ভিডিও / প্রোফাইল লিংক দাও': 'Give video / profile link',
+  'তোমার নাম / যোগাযোগের নম্বর দাও': 'Give your name / contact number',
+  'Game UID / Player ID দাও': 'Give Game UID / Player ID',
   'তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম': 'Your social media name / username',
   'অর্ডার হচ্ছে...': 'Ordering...',
   'অর্ডার করো': 'Order Now',
@@ -1282,8 +1284,8 @@ p_social_name: socialName.trim()
       {selected && (
         <div className="service-order-form">
           <p>{selected.logo ? <img className="service-logo" style={{ width: '30px', height: '30px', objectFit: 'contain', verticalAlign: 'middle', marginRight: '6px' }} src={selected.logo} alt={selected.platform} /> : <span className="service-logo">🎮</span>}{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
-          <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
-<input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />
+          <input type="text" placeholder={selected.platform === 'Muse AI' ? 'তোমার নাম / যোগাযোগের নম্বর দাও' : selected.adminOnly ? 'Game UID / Player ID দাও' : 'ভিডিও / প্রোফাইল লিংক দাও'} value={link} onChange={(e) => setLink(e.target.value)} />
+{!selected.adminOnly && <input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />}
           <label style={{ display: 'block', textAlign: 'left', fontSize: 13, fontWeight: 800, color: '#065f46', margin: '8px 0 4px' }}>💬 মেসেজ (ঐচ্ছিক)</label>
           <textarea placeholder="অ্যাডমিনকে কিছু বলতে চাইলে এখানে লিখো..." value={orderMsg} maxLength={1000} rows={3} onChange={(e) => setOrderMsg(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', borderRadius: 12, border: '1px solid #a7f3d0', padding: 10, fontFamily: 'inherit', resize: 'vertical' }} />
           <input type="number" min="1" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
