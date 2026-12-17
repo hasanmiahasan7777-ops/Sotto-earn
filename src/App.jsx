@@ -496,7 +496,7 @@ function BlueTick({ size = 17, grey = false, label = false }) {
     d += (i === 0 ? `M${vx} ${vy}` : '') + `Q${px} ${py} ${ex} ${ey}`;
   }
   d += 'Z';
-  const px = Math.round(size * 1.08);
+  const px = Math.round(size * (label ? 0.82 : 1.08));
   const badge = (
     <span title="Verified" aria-label="ভেরিফাইড" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: px, height: px, flexShrink: 0, verticalAlign: '-0.14em', marginLeft: 1, lineHeight: 0 }}>
       <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', filter: grey ? 'drop-shadow(0 1px 2px rgba(75,85,99,0.4))' : 'drop-shadow(0 1px 2px rgba(29,155,240,0.45))' }}>
@@ -525,9 +525,9 @@ function BlueTick({ size = 17, grey = false, label = false }) {
   );
   if (!label) return badge;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0, background: '#ffffff', border: '1.5px solid ' + (grey ? '#9ca3af' : '#1d9bf0'), borderRadius: 999, padding: '3px 11px 3px 6px', verticalAlign: 'middle', boxShadow: '0 2px 10px rgba(0,0,0,0.28)' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, flexShrink: 0, background: '#ffffff', border: '1px solid ' + (grey ? '#9ca3af' : '#1d9bf0'), borderRadius: 999, padding: '1px 7px 1px 3px', verticalAlign: 'middle', boxShadow: '0 1px 5px rgba(0,0,0,0.22)' }}>
       {badge}
-      <span style={{ color: grey ? '#4b5563' : '#0369a1', fontSize: Math.max(12, Math.round(size * 0.72)), fontWeight: 900, lineHeight: 1.2, letterSpacing: 0.2 }}>ভেরিফাইড</span>
+      <span style={{ color: grey ? '#4b5563' : '#0369a1', fontSize: Math.min(11, Math.max(10, Math.round(size * 0.58))), fontWeight: 900, lineHeight: 1.2, letterSpacing: 0.1 }}>ভেরিফাইড</span>
     </span>
   );
 }
