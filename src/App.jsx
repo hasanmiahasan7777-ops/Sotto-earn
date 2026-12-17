@@ -84,6 +84,21 @@ const BN_EN = {
   'নতুন মেসেজ': 'new messages',
   'উত্তর লিখো...': 'Write a reply...',
   'উত্তর পাঠাও': 'Send Reply',
+  'মেসেজ': 'Messages',
+  'অন্য ইউজারদের সাথে মেসেজ করো।': 'Message other users.',
+  'ইনবক্সে ফিরুন': 'Back to Inbox',
+  'এখনো কোনো মেসেজ নাই। Online page থেকে কারো প্রোফাইলে গিয়ে মেসেজ পাঠাও।': 'No messages yet. Go to the Online page and message someone from their profile.',
+  'মেসেজ লোড হচ্ছে...': 'Loading messages...',
+  'মেসেজ লোড হয়নি, আবার চেষ্টা করো': 'Messages could not load, try again',
+  'মেসেজ লিখো...': 'Write a message...',
+  'এখনো কোনো মেসেজ নাই। প্রথম মেসেজটা পাঠাও!': 'No messages yet. Send the first message!',
+  'ছবি': 'Photo',
+  'ভিডিও': 'Video',
+  'ছবি/ভিডিও পাঠাও': 'Send photo/video',
+  'আপলোড হচ্ছে...': 'Uploading...',
+  'ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB': 'Photo max 5MB, video max 20MB',
+  'শুধু ছবি বা ভিডিও দেওয়া যাবে': 'Only photo or video allowed',
+  'আপলোড হয়নি': 'Upload failed',
   'ধন্যবাদ! অনুগ্রহ করে অপেক্ষা করুন, আমাদের এজেন্ট শীঘ্রই রিপ্লাই করবে।': 'Thank you! Please wait, our agent will reply soon.',
   'এজেন্টের নাম': 'Agent Name',
   'এজেন্টের নাম লিখো': 'Write agent name',
@@ -250,7 +265,6 @@ const BN_EN = {
   'নগদ': 'Nagad',
   'কয়েন': 'coins',
   'নাম': 'Name',
-  'ছবি': 'Photo',
   'বাতিল': 'Cancelled',
   'অনুমোদিত': 'Approved',
   'চেক হচ্ছে': 'Checking',
@@ -442,11 +456,12 @@ const menuItems = [
   { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
+  { icon: '📩', title: 'মেসেজ', page: 'Messages' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -812,6 +827,21 @@ async function loadTopDetail(rank) {
   } catch (e) { setTopDetail({ rank, loading: false, data: null, error: true }); }
 }
 
+async function loadMsgUnread() {
+  try {
+    const { data, error } = await supabase.rpc('get_my_conversations');
+    if (!error && data?.success && Array.isArray(data.conversations)) {
+      setMsgUnread(data.conversations.reduce((sum, c) => sum + Number(c.unread_count || 0), 0));
+    }
+  } catch (e) { /* SQL na chalale badge dekhabe na */ }
+}
+useEffect(() => {
+  if (!session?.user?.id) return;
+  loadMsgUnread();
+  const t = setInterval(loadMsgUnread, 30000);
+  return () => clearInterval(t);
+}, [session?.user?.id]);
+
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
   const minAmt = wdMethod === 'Binance' ? binanceMin : 20;
@@ -969,10 +999,12 @@ async function submitWithdraw() {
                     setPage(item.page);
                     setMenuOpen(false);
                     if (item.page === 'Top') { loadTopEarners(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+                    if (item.page === 'Messages') { setChatTarget(null); loadMsgUnread(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
                   }}
                 >
                   <span>{item.icon}</span>
                   {item.title}
+                  {item.page === 'Messages' && msgUnread > 0 && <span style={{ background: '#dc2626', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '1px 8px', marginLeft: 6 }}>{msgUnread}</span>}
                   <span className="menu-arrow">›</span>
                 </button>
               ))}
@@ -1076,6 +1108,7 @@ async function submitWithdraw() {
               {page === 'NotifDetail' && 'নোটিফিকেশনের পুরো বিবরণ।'}
               {page === 'Online' && (onlineUsers ? `এখন ${onlineUsers.count} জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।` : 'অনলাইন তালিকা লোড হচ্ছে...')}
               {page === 'Top' && 'সবচেয়ে বেশি আয় করা ইউজারদের ranking। ১০০০ টাকার বেশি আয় করলেই 🏆 Top badge!'}
+              {page === 'Messages' && 'অন্য ইউজারদের সাথে মেসেজ করো।'}
             </p>
 
             {page === 'Online' && (
@@ -1133,6 +1166,9 @@ async function submitWithdraw() {
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{(u.joined_days ?? 0) > 0 ? `📅 ${u.joined_days} দিন আগে join করেছে` : '📅 আজই join করেছে'}</p>
                                 </div>
+                                {u.user_id && u.user_id !== session.user.id && (
+                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
+                                )}
                               </div>
                             </div>
                           )}
@@ -1429,7 +1465,9 @@ async function submitWithdraw() {
   <Shopping userRole={userRole} />
 )}{page === 'Support' && (
   <SupportChat session={session} />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support'].includes(page) && (<div className="coming-soon">
+)}{page === 'Messages' && (
+  <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -2176,6 +2214,222 @@ function SupportChat({ session }) {
           {sending ? 'পাঠানো হচ্ছে...' : '📤 পাঠাও'}
         </button>
       </div>
+    </div>
+  );
+}
+
+
+// ===== User-to-user message (inbox + chat + photo/video) =====
+// Table: public.user_messages, bucket: chat-media (SQL: user-messages.sql)
+function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
+  const [convs, setConvs] = useState(null);
+  const [msgs, setMsgs] = useState([]);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState('');
+  const [chatLoaded, setChatLoaded] = useState(false);
+  const bottomRef = useRef(null);
+  const fileRef = useRef(null);
+  const uid = session?.user?.id;
+  const otherId = chatTarget?.user_id;
+
+  async function loadConvs() {
+    try {
+      const { data, error } = await supabase.rpc('get_my_conversations');
+      if (!error && data?.success && Array.isArray(data.conversations)) setConvs(data.conversations);
+      else setConvs([]);
+    } catch (e) { setConvs([]); }
+    if (onUnreadChange) onUnreadChange();
+  }
+
+  async function loadMsgs() {
+    if (!uid || !otherId) return;
+    const { data, error } = await supabase
+      .from('user_messages')
+      .select('*')
+      .or(`and(sender_id.eq.${uid},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${uid})`)
+      .order('created_at', { ascending: true })
+      .limit(300);
+    if (!error && data) {
+      setMsgs(data);
+      const unread = data.filter((m) => m.sender_id === otherId && !m.is_read);
+      if (unread.length > 0) {
+        await supabase.from('user_messages').update({ is_read: true })
+          .eq('sender_id', otherId).eq('receiver_id', uid).eq('is_read', false);
+        if (onUnreadChange) onUnreadChange();
+      }
+    } else if (error) {
+      setErr('মেসেজ লোড হয়নি, আবার চেষ্টা করো');
+    }
+    setChatLoaded(true);
+  }
+
+  useEffect(() => {
+    if (otherId) {
+      setMsgs([]); setChatLoaded(false); setErr('');
+      loadMsgs();
+      const t = setInterval(loadMsgs, 5000);
+      return () => clearInterval(t);
+    }
+    loadConvs();
+    const t = setInterval(loadConvs, 10000);
+    return () => clearInterval(t);
+  }, [uid, otherId]);
+
+  useEffect(() => {
+    try { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
+  }, [msgs.length, otherId]);
+
+  async function sendMessage(mediaUrl, mediaType) {
+    const message = text.trim();
+    if ((!message && !mediaUrl) || sending || !uid || !otherId) return false;
+    setSending(true);
+    setErr('');
+    const row = { sender_id: uid, receiver_id: otherId, message };
+    if (mediaUrl) { row.media_url = mediaUrl; row.media_type = mediaType; }
+    const { data, error } = await supabase
+      .from('user_messages')
+      .insert(row)
+      .select()
+      .single();
+    setSending(false);
+    if (error) { setErr('মেসেজ পাঠানো যায়নি: ' + error.message); return false; }
+    setText('');
+    if (data) setMsgs((prev) => [...prev, data]);
+    loadMsgs();
+    return true;
+  }
+
+  async function handleAttach(file) {
+    if (!file || uploading || !uid || !otherId) return;
+    const isImage = file.type && file.type.startsWith('image/');
+    const isVideo = file.type && file.type.startsWith('video/');
+    if (!isImage && !isVideo) { setErr('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
+    const maxBytes = isImage ? 5 * 1024 * 1024 : 20 * 1024 * 1024;
+    if (file.size > maxBytes) { setErr('ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB'); return; }
+    setUploading(true);
+    setErr('');
+    try {
+      const safeName = (file.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${uid}/${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('chat-media')
+        .upload(path, file, { contentType: file.type });
+      if (upErr) { setErr('আপলোড হয়নি: ' + upErr.message); setUploading(false); return; }
+      const publicUrl = supabase.storage.from('chat-media').getPublicUrl(path).data.publicUrl;
+      await sendMessage(publicUrl, isImage ? 'image' : 'video');
+    } catch (e) {
+      setErr('আপলোড হয়নি');
+    }
+    setUploading(false);
+  }
+
+  const avatarEl = (avatar, name, size) => avatar
+    ? <img src={avatar} alt={name || ''} style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }} />
+    : <span style={{ width: size, height: size, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(size * 0.42), fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(name || 'ই').charAt(0)}</span>;
+
+  // ===== Chat view =====
+  if (chatTarget) {
+    return (
+      <div>
+        <button onClick={() => setChatTarget(null)} style={{ background: 'none', border: 'none', color: '#065f46', fontWeight: 800, fontSize: 14, cursor: 'pointer', padding: '4px 0 10px' }}>← ইনবক্সে ফিরুন</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '10px 14px', marginBottom: 10 }}>
+          {avatarEl(chatTarget.avatar, chatTarget.name, 44)}
+          <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#1e1f22', border: '1px solid #3f4147', borderRadius: 16, padding: 12, minHeight: 280, maxHeight: 460, overflowY: 'auto' }}>
+          {chatLoaded && msgs.length === 0 && (
+            <p style={{ textAlign: 'center', color: '#a7f3d0', fontSize: 14, margin: 'auto 0' }}>এখনো কোনো মেসেজ নাই। প্রথম মেসেজটা পাঠাও!</p>
+          )}
+          {msgs.map((m) => {
+            const mine = m.sender_id === uid;
+            return (
+              <div key={m.id} style={{ ...supportBubbleStyle(mine), background: mine ? 'linear-gradient(135deg,#059669,#0aa15f)' : '#ffffff' }}>
+                {m.media_url && m.media_type === 'image' && (
+                  <img src={m.media_url} alt="ছবি" onClick={() => window.open(m.media_url, '_blank')} style={{ width: 220, maxWidth: '100%', borderRadius: 12, display: 'block', cursor: 'pointer', marginBottom: m.message ? 6 : 0 }} />
+                )}
+                {m.media_url && m.media_type === 'video' && (
+                  <video src={m.media_url} controls style={{ width: 240, maxWidth: '100%', borderRadius: 12, display: 'block', marginBottom: m.message ? 6 : 0 }} />
+                )}
+                {m.message}
+                <span style={supportTimeStyle}>{new Date(m.created_at).toLocaleString('bn-BD')}</span>
+              </div>
+            );
+          })}
+          <div ref={bottomRef} />
+        </div>
+        {err && <p style={{ color: '#dc2626', fontSize: 13 }}>{err}</p>}
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*,video/*"
+            style={{ display: 'none' }}
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleAttach(f); }}
+          />
+          <button
+            onClick={() => fileRef.current && fileRef.current.click()}
+            disabled={uploading || sending}
+            aria-label="ছবি/ভিডিও পাঠাও"
+            title="ছবি/ভিডিও পাঠাও"
+            style={{ padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', background: '#ecfdf5', fontSize: 17, cursor: 'pointer', opacity: uploading ? 0.6 : 1, flexShrink: 0 }}
+          >
+            {uploading ? '⏳' : '📎'}
+          </button>
+          <input
+            type="text"
+            placeholder="মেসেজ লিখো..."
+            value={text}
+            maxLength={1000}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') sendMessage(null, null); }}
+            style={{ flex: 1, padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14, minWidth: 0 }}
+          />
+          <button
+            onClick={() => sendMessage(null, null)}
+            disabled={sending || uploading || !text.trim()}
+            style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#d97706)', color: '#1a1a1a', opacity: sending || uploading || !text.trim() ? 0.6 : 1, flexShrink: 0 }}
+          >
+            {uploading ? 'আপলোড হচ্ছে...' : sending ? 'পাঠানো হচ্ছে...' : '📤 পাঠাও'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ===== Inbox view =====
+  return (
+    <div>
+      {convs === null ? (
+        <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14 }}>মেসেজ লোড হচ্ছে...</p>
+      ) : convs.length === 0 ? (
+        <div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '28px 16px', textAlign: 'center' }}>
+          <div style={{ fontSize: 36, marginBottom: 8 }}>📩</div>
+          <p style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 15, margin: 0 }}>এখনো কোনো মেসেজ নাই। Online page থেকে কারো প্রোফাইলে গিয়ে মেসেজ পাঠাও।</p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {convs.map((c) => (
+            <button
+              key={c.user_id}
+              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar })}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
+            >
+              {avatarEl(c.avatar, c.name, 50)}
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', color: '#fff', fontSize: 16, fontWeight: 800 }}>{c.name || 'ইউজার'}</span>
+                <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: Number(c.unread_count) > 0 ? 900 : 600, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.last_message || ''}</span>
+                <span style={{ display: 'block', color: '#6ee7b7', fontSize: 11, marginTop: 2 }}>{c.last_at ? new Date(c.last_at).toLocaleString('bn-BD') : ''}</span>
+              </span>
+              {Number(c.unread_count) > 0 && (
+                <span style={{ background: '#dc2626', color: '#fff', fontSize: 12, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>{c.unread_count}</span>
+              )}
+              <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800, flexShrink: 0 }}>›</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
