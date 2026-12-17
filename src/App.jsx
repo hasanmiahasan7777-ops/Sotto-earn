@@ -103,6 +103,8 @@ const BN_EN = {
   'তোমার ব্যালেন্স': 'Your Balance',
   'মাধ্যম বাছো': 'Choose Method',
   'টাকার পরিমাণ (কমপক্ষে ৳২০)': 'Amount (minimum ৳20)',
+  'টাকার পরিমাণ (কমপক্ষে ৳১৩০ = $1)': 'Amount (minimum ৳130 = $1)',
+  'Binance এ কমপক্ষে ৳১৩০ ($1) তুলতে পারবে': 'Minimum Binance withdrawal is ৳130 ($1)',
   'মোবাইল নম্বর': 'Mobile Number',
   'মোট কাটবে:': 'Total deducted:',
   'পাঠানো হচ্ছে...': 'Sending...',
@@ -231,36 +233,72 @@ const BN_EN = {
   'নাই': 'none',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+function toBnNum(n) { return String(n).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]); }
+function bnDigitsToEn(str) { return String(str).replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d))); }
+const bnEnCache = new Map();
 function bnToEn(str) {
-  let out = str;
-  for (const k of BN_EN_KEYS) {
-    if (out.includes(k)) out = out.split(k).join(BN_EN[k]);
-  }
-  return out;
+  try {
+    if (typeof str !== 'string') return str;
+    const hit = bnEnCache.get(str);
+    if (hit !== undefined) return hit;
+    let out = str;
+    for (const k of BN_EN_KEYS) {
+      if (out.includes(k)) out = out.split(k).join(BN_EN[k]);
+    }
+    // Dynamic Binance min (live dollar rate) — number bodlay, tai pattern replace
+    out = out.replace(/টাকার পরিমাণ \(কমপক্ষে ৳([০-৯0-9]+) = \$1\)/g, (m, d) => 'Amount (minimum ৳' + bnDigitsToEn(d) + ' = $1)');
+    out = out.replace(/Binance এ কমপক্ষে ৳([০-৯0-9]+) \(\$1\) তুলতে পারবে/g, (m, d) => 'Minimum Binance withdrawal is ৳' + bnDigitsToEn(d) + ' ($1)');
+    if (bnEnCache.size > 2000) bnEnCache.clear();
+    bnEnCache.set(str, out);
+    return out;
+  } catch (e) { return str; }
 }
 const i18nOrig = new WeakMap();
 const i18nLast = new WeakMap();
 function i18nWalk(root, fn) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => {
-      const p = n.parentElement;
-      if (!p || p.closest('[data-no-i18n]') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return NodeFilter.FILTER_REJECT;
-      return /[\u0980-\u09FF]/.test(n.nodeValue) || i18nOrig.has(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-    }
-  });
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  // NOTE: nodes.forEach(fn) dile forEach index ke 2nd arg hisabe pathay,
-  // fn(node, attr) te attr=index hoye attribute branch e crash korto —
-  // shudhu prothom text node tai translate hoto. Tai arrow diye wrap.
-  nodes.forEach((n) => fn(n));
-  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach((el) => {
-    if (el.closest('[data-no-i18n]')) return;
-    ['placeholder', 'aria-label', 'title'].forEach((attr) => fn(el, attr));
-  });
+  // Pura walk try/catch e: ekta node e problem holeo page blank hobe na.
+  try {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        try {
+          const p = n.parentElement;
+          if (!p || typeof p.closest !== 'function' || p.closest('[data-no-i18n]') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return NodeFilter.FILTER_REJECT;
+          return /[\u0980-\u09FF]/.test(n.nodeValue || '') || i18nOrig.has(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        } catch (e) { return NodeFilter.FILTER_REJECT; }
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    // NOTE: nodes.forEach(fn) dile forEach index ke 2nd arg hisabe pathay,
+    // fn(node, attr) te attr=index hoye attribute branch e crash korto.
+    // Tai arrow diye wrap + per-node try/catch.
+    nodes.forEach((n) => { try { fn(n); } catch (e) {} });
+    root.querySelectorAll('[placeholder],[aria-label],[title]').forEach((el) => {
+      try {
+        if (typeof el.closest === 'function' && el.closest('[data-no-i18n]')) return;
+        ['placeholder', 'aria-label', 'title'].forEach((attr) => { try { fn(el, attr); } catch (e) {} });
+      } catch (e) {}
+    });
+  } catch (e) { /* walk fail hole Bangla tei thakbe, page cholbe */ }
+}
+let i18nObs = null;
+let i18nApplying = false;
+function i18nObserve() {
+  try {
+    if (!i18nObs || typeof document === 'undefined' || !document.body) return;
+    // Shudhu childList: nijer text/attribute change (characterData/attributes)
+    // observe korle observer nijeke trigger kore loop/freeze korte pare.
+    // Notun page/content ashle childList diyei dhora pore.
+    i18nObs.observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
 }
 function applyLang(lang) {
+  if (i18nApplying) return;
   if (typeof document === 'undefined' || !document.body) return;
+  i18nApplying = true;
+  try { if (i18nObs) i18nObs.disconnect(); } catch (e) {}
+  try {
   if (lang === 'en') {
     i18nWalk(document.body, (node, attr) => {
       if (typeof attr === 'string') {
@@ -291,10 +329,13 @@ function applyLang(lang) {
         if (rec && rec[attr] != null && last && node.getAttribute(attr) === last[attr]) node.setAttribute(attr, rec[attr]);
       } else {
         const orig = i18nOrig.get(node);
-        if (orig != null && node.nodeValue === i18nLast.get(node)) node.nodeValue = orig;
+        if (typeof orig === 'string' && node.nodeValue === i18nLast.get(node)) node.nodeValue = orig;
       }
     });
   }
+  } catch (e) { /* translate fail hole page Bangla tei thakbe, blank hobe na */ }
+  i18nApplying = false;
+  if (lang === 'en') i18nObserve();
 }
 // ===== /Bangla/English toggle =====
 
@@ -319,13 +360,57 @@ export default function App() {
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
 useEffect(() => {
   try { localStorage.setItem('sottoearn-lang', lang); } catch (e) {}
-  applyLang(lang);
-  if (lang !== 'en') return;
   let timer = null;
-  const obs = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => applyLang('en'), 60); });
-  obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
-  return () => { clearTimeout(timer); obs.disconnect(); };
+  let applyTimer = null;
+  try {
+    if (lang === 'en' && typeof MutationObserver !== 'undefined') {
+      i18nObs = new MutationObserver(() => {
+        try { clearTimeout(timer); timer = setTimeout(() => { try { applyLang('en'); } catch (e) {} }, 300); } catch (e) {}
+      });
+    } else {
+      i18nObs = null;
+    }
+  } catch (e) { i18nObs = null; }
+  // Render sesh howar por apply, try/catch shoho — effect theke error
+  // ber hole React pura page unmount (blank) kore dey, tai ekhane atkano.
+  applyTimer = setTimeout(() => { try { applyLang(lang); } catch (e) {} }, 50);
+  return () => {
+    try { clearTimeout(timer); } catch (e) {}
+    try { clearTimeout(applyTimer); } catch (e) {}
+    try { if (i18nObs) i18nObs.disconnect(); } catch (e) {}
+    i18nObs = null;
+  };
 }, [lang]);
+// Binance minimum = live USD rate (Math.round(live rate), buffer nai).
+// Din e ekbar fetch, localStorage cache; fail hole fallback 125.
+const [binanceMin, setBinanceMin] = useState(125);
+useEffect(() => {
+  let cancelled = false;
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const cached = JSON.parse(localStorage.getItem('sottoearn-usd-rate') || 'null');
+      if (cached && cached.date === today && cached.min >= 80 && cached.min <= 300) {
+        setBinanceMin(cached.min);
+        return;
+      }
+    } catch (e) {}
+    fetch('https://open.er-api.com/v6/latest/USD')
+      .then((r) => r.json())
+      .then((d) => {
+        try {
+          const rate = d && d.rates && d.rates.BDT;
+          if (!cancelled && rate > 50 && rate < 300) {
+            const min = Math.round(rate);
+            setBinanceMin(min);
+            try { localStorage.setItem('sottoearn-usd-rate', JSON.stringify({ date: today, rate: rate, min: min })); } catch (e) {}
+          }
+        } catch (e) {}
+      })
+      .catch(() => { /* fallback 125 thakbe */ });
+  } catch (e) {}
+  return () => { cancelled = true; };
+}, []);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
 const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);const [tgFile, setTgFile] = useState(null);
 const [tgMsg, setTgMsg] = useState('');
@@ -581,7 +666,8 @@ useEffect(() => { loadLiveActs(); const t = setInterval(loadLiveActs, 60000); re
 
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
-  if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }if (amt > 10000) { setWdMsg('Sorboccho ৳১০,০০০ তুলতে পারবে'); return; }
+  const minAmt = wdMethod === 'Binance' ? binanceMin : 20;
+  if (!amt || amt < minAmt) { setWdMsg(wdMethod === 'Binance' ? 'Binance এ কমপক্ষে ৳' + toBnNum(binanceMin) + ' ($1) তুলতে পারবে' : 'Minimum ৳২০ তুলতে পারবে'); return; }if (amt > 10000) { setWdMsg('Sorboccho ৳১০,০০০ তুলতে পারবে'); return; }
   if (!wdNumber || wdNumber.trim().length < (wdMethod === 'Binance' ? 5 : 11)) { setWdMsg(wdMethod === 'Binance' ? 'Sothik Binance UID / Email dao' : 'Sothik number dao'); return; }
   setWdLoading(true);
   setWdMsg('');
@@ -970,8 +1056,8 @@ async function submitWithdraw() {
         <span>Binance</span>
       </button>
     </div>
-    <label>টাকার পরিমাণ (কমপক্ষে ৳২০)</label>
-    <input type="number" min="20" placeholder="২০" value={wdAmount} onChange={(e) => setWdAmount(e.target.value)} />
+    <label>{wdMethod === 'Binance' ? 'টাকার পরিমাণ (কমপক্ষে ৳' + toBnNum(binanceMin) + ' = $1)' : 'টাকার পরিমাণ (কমপক্ষে ৳২০)'}</label>
+    <input type="number" min={wdMethod === 'Binance' ? binanceMin : 20} placeholder={wdMethod === 'Binance' ? String(binanceMin) : '২০'} value={wdAmount} onChange={(e) => setWdAmount(e.target.value)} />
     {wdMethod === 'Mobile Recharge' && (
       <div className="wd-quick">
         <button onClick={() => setWdAmount('20')}>৳২০</button>
@@ -981,7 +1067,7 @@ async function submitWithdraw() {
     )}
     <label>{wdMethod === 'Binance' ? 'Binance UID / Email' : wdMethod === 'Mobile Recharge' ? 'মোবাইল নম্বর' : wdMethod + ' নম্বর'}</label>
     <input type={wdMethod === 'Binance' ? 'text' : 'tel'} placeholder={wdMethod === 'Binance' ? 'Binance UID ba email dao' : '01XXXXXXXXX'} value={wdNumber} onChange={(e) => setWdNumber(e.target.value)} />
-    {wdAmount && parseInt(wdAmount, 10) >= 20 && (
+    {wdAmount && parseInt(wdAmount, 10) >= (wdMethod === 'Binance' ? binanceMin : 20) && (
       <p className="wd-fee">মোট কাটবে: {parseInt(wdAmount, 10) * 10 + Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন (ফি ২% — {Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন) • পাবে ৳{wdAmount}</p>
     )}
     <button className="wd-submit" onClick={submitWithdraw} disabled={wdLoading}>{wdLoading ? 'পাঠানো হচ্ছে...' : '💸 উত্তোলন করো'}</button>
