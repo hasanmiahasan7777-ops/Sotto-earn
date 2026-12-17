@@ -1705,6 +1705,22 @@ function MyPostsGrid({ session, userRole }) {
 
 function MonetizationPage() {
   const [income, setIncome] = useState(null);
+  const [mStatus, setMStatus] = useState(null);
+  const [applyMsg, setApplyMsg] = useState('');
+  const [applying, setApplying] = useState(false);
+  function loadMStatus() { supabase.rpc('get_monetization_status').then(({ data }) => { if (data?.success) setMStatus(data); }).catch(() => {}); }
+  useEffect(() => { loadMStatus(); }, []);
+  async function applyMonetization() {
+    if (applying) return;
+    setApplying(true); setApplyMsg('');
+    try {
+      const { data, error } = await supabase.rpc('apply_monetization');
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setApplyMsg('✅ ' + (data.message || 'Apply hoise!'));
+      loadMStatus();
+    } catch (e) { setApplyMsg('⚠️ ' + (e.message || 'Apply hoy nai')); }
+    setApplying(false);
+  }
   const [posts, setPosts] = useState(null);
   useEffect(() => {
     supabase.rpc('get_my_post_income').then(({ data }) => { if (data?.success) setIncome(data); }).catch(() => {});
@@ -1720,7 +1736,11 @@ function MonetizationPage() {
       <div style={{ background: 'linear-gradient(150deg,#011a13,#064e3b 70%,#065f46)', border: '1.5px solid rgba(250,204,21,.6)', borderRadius: 20, padding: 18, color: '#fff', boxShadow: '0 16px 38px rgba(1,26,19,.4)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <strong style={{ fontSize: 18, color: '#fde68a' }}>💰 Monetization</strong>
-          <span style={{ background: '#22c55e', color: '#052e16', fontWeight: 900, fontSize: 12.5, borderRadius: 999, padding: '5px 12px' }}>● ON · চালু আছে</span>
+          {mStatus?.status === 'approved'
+            ? <span style={{ background: '#22c55e', color: '#052e16', fontWeight: 900, fontSize: 12.5, borderRadius: 999, padding: '5px 12px' }}>● ON · চালু আছে</span>
+            : mStatus?.status === 'pending'
+            ? <span style={{ background: '#facc15', color: '#451a03', fontWeight: 900, fontSize: 12.5, borderRadius: 999, padding: '5px 12px' }}>⏳ Pending · Admin approval</span>
+            : <span style={{ background: '#e4e6eb', color: '#374151', fontWeight: 900, fontSize: 12.5, borderRadius: 999, padding: '5px 12px' }}>○ OFF · Apply করো</span>}
         </div>
         <p style={{ margin: '8px 0 0', color: '#d1fae5', fontSize: 13.5, fontWeight: 700, lineHeight: 1.6 }}>
           তোমার সব পোস্ট মনিটাইজড। প্রতি ১০০০ ভিউতে ১০ কয়েন সরাসরি Wallet এ যাবে। একই ইউজার দিনে একবারই ভিউ গোনা হয়, নিজের ভিউ গোনা হয় না।
@@ -1745,6 +1765,30 @@ function MonetizationPage() {
           </div>
         </div>
       </div>
+
+      {mStatus && mStatus.status !== 'approved' && (
+        <div style={{ background: '#fff', border: '1px solid #d1fae5', borderRadius: 16, padding: 16, marginTop: 14, boxShadow: '0 6px 18px rgba(4,35,26,.08)' }}>
+          <strong style={{ color: '#064e3b', fontSize: 16 }}>✅ Monetization Criteria</strong>
+          <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, fontWeight: 700, color: '#374151' }}>
+            <span>{mStatus.has_name ? '✅' : '❌'} Username / নাম দেওয়া আছে</span>
+            <span>{mStatus.has_email ? '✅' : '❌'} Email add করা আছে</span>
+            <span>{mStatus.has_phone ? '✅' : '❌'} Phone number add করা আছে</span>
+            <span>{mStatus.has_picture ? '✅' : '❌'} Profile picture add করা আছে</span>
+            <span>{mStatus.has_dob ? '✅' : '❌'} Date of Birth add করা আছে</span>
+            <span>{mStatus.age_ok ? '✅' : '❌'} Account এর বয়স কমপক্ষে ১০ দিন (এখন {toBnNum(mStatus.account_days || 0)} দিন)</span>
+          </div>
+          <p style={{ margin: '10px 0 0', color: '#6b7280', fontSize: 12.5, fontWeight: 700 }}>কিছু বাকি থাকলে Profile এ গিয়ে Edit করে পূরণ করো।</p>
+          {mStatus.status === 'pending' ? (
+            <p style={{ margin: '12px 0 0', background: '#fef3c7', color: '#92400e', fontWeight: 900, borderRadius: 12, padding: '12px', textAlign: 'center' }}>⏳ Apply করা আছে, Admin approval এর অপেক্ষা করো</p>
+          ) : (
+            <button onClick={applyMonetization} disabled={applying || !(mStatus.has_name && mStatus.has_email && mStatus.has_phone && mStatus.has_picture && mStatus.has_dob && mStatus.age_ok)}
+              style={{ width: '100%', marginTop: 12, padding: '14px', borderRadius: 14, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer', opacity: (mStatus.has_name && mStatus.has_email && mStatus.has_phone && mStatus.has_picture && mStatus.has_dob && mStatus.age_ok) ? 1 : 0.45 }}>
+              {applying ? '⏳ Apply হচ্ছে...' : '💰 Apply Monetization'}
+            </button>
+          )}
+          {applyMsg && <p style={{ margin: '10px 0 0', color: '#065f46', fontWeight: 800, fontSize: 13.5 }}>{applyMsg}</p>}
+        </div>
+      )}
 
       <h3 style={{ color: '#065f46', fontSize: 17, fontWeight: 900, margin: '18px 0 10px' }}>📊 পোস্ট অ্যানালিটিক্স</h3>
       {posts === null ? (
@@ -1900,6 +1944,7 @@ const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
 const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');const [profileVerified, setProfileVerified] = useState(false);
 const [profilePhone, setProfilePhone] = useState('');
+const [profileDob, setProfileDob] = useState('');
 const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
@@ -1975,6 +2020,7 @@ useEffect(() => {
   if (data) {
     setProfileName(data.full_name || '');
     setProfilePhone(data.phone || '');
+    setProfileDob(data.date_of_birth || '');
     setProfileAvatar(data.avatar_url || '');
     setProfileVerified(data.is_verified === true);
   }
@@ -1992,7 +2038,7 @@ async function saveProfile() {
     if (upErr) { setProfileMsg(upErr.message); setProfileSaving(false); return; }
     avatarUrl = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
   }
-  const { error } = await supabase.from('profiles').upsert({ id: user.id, full_name: profileName.trim(), phone: profilePhone.trim(), avatar_url: avatarUrl, updated_at: new Date().toISOString() });
+  const { error } = await supabase.from('profiles').upsert({ id: user.id, full_name: profileName.trim(), phone: profilePhone.trim(), date_of_birth: profileDob || null, avatar_url: avatarUrl, updated_at: new Date().toISOString() });
   if (error) { setProfileMsg(error.message); }
   else { setProfileAvatar(avatarUrl); setProfileFile(null); setProfileMsg('প্রোফাইল সেভ হয়েছে! ✅'); setIsEditing(false); }
   setProfileSaving(false);
@@ -2930,6 +2976,8 @@ async function submitWithdraw() {
     <input type="text" placeholder="তোমার নাম" value={profileName} onChange={(e) => setProfileName(e.target.value)} />
     <label>ফোন নম্বর</label>
     <input type="tel" placeholder="01XXXXXXXXX" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} />
+    <label>জন্ম তারিখ (Date of Birth)</label>
+    <input type="date" value={profileDob} onChange={(e) => setProfileDob(e.target.value)} />
     <button onClick={saveProfile} disabled={profileSaving}>{profileSaving ? 'সেভ হচ্ছে...' : '💾 সেভ করো'}</button><button className="cancel-btn" onClick={() => setIsEditing(false)}>বাতিল</button>
     {profileMsg && <p>{profileMsg}</p>}
 </>
@@ -4309,6 +4357,59 @@ function AdminSupportChat() {
   );
 }
 
+
+function AdminMonetization() {
+  const [rows, setRows] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [busyId, setBusyId] = useState('');
+  function load() {
+    supabase.rpc('admin_monetization_requests').then(({ data }) => {
+      setRows(data?.success && Array.isArray(data.requests) ? data.requests : []);
+    }).catch(() => setRows([]));
+  }
+  useEffect(() => { load(); }, []);
+  async function decide(userId, approve) {
+    if (busyId) return;
+    setBusyId(userId); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('admin_set_monetization', { p_user_id: userId, p_approve: approve });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setMsg(approve ? '✅ Approve hoise, user notification paise' : '❌ Reject hoise, user notification paise');
+      load();
+    } catch (e) { setMsg('⚠️ ' + (e.message || 'Hoy nai')); }
+    setBusyId('');
+  }
+  return (
+    <div>
+      <h2 style={{ marginTop: '24px' }}>💰 Monetization Apply</h2>
+      <button className="admin-refresh" onClick={load}>🔄 রিফ্রেশ</button>
+      {msg && <p className="admin-message">{msg}</p>}
+      {rows === null ? <p>লোড হচ্ছে...</p> : rows.length === 0 ? (
+        <p className="admin-empty">কোনো Monetization apply নাই</p>
+      ) : (
+        <div className="admin-list">
+          {rows.map((r) => (
+            <div className="admin-item" key={r.user_id}>
+              <strong>{r.name} {r.status === 'pending' ? '⏳ Pending' : r.status === 'approved' ? '✅ Approved' : '❌ Rejected'}</strong>
+              <p>📧 {r.email || '-'}</p>
+              <p>📞 {r.phone || '-'}</p>
+              <p>🎂 {r.date_of_birth || '-'} · Account {r.account_days} din</p>
+              <p>📸 {r.posts} post · 👁️ {r.total_views} view</p>
+              {r.avatar && <img src={r.avatar} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: '50%' }} />}
+              {r.status === 'pending' && (
+                <div className="admin-actions">
+                  <button className="admin-approve" onClick={() => decide(r.user_id, true)} disabled={busyId === r.user_id}>✅ Approve</button>
+                  <button className="admin-reject" onClick={() => decide(r.user_id, false)} disabled={busyId === r.user_id}>❌ Reject</button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AdminPanel({ userRole }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -4777,7 +4878,7 @@ const filteredUsers = adminUsers.filter((u) =>
         {[
           ['tasks', '📋 টাস্ক'],
           ['support', '💬 সাপোর্ট চ্যাট'],
-          ...(userRole === 'admin' ? [['referrals', '👥 রেফারেল'], ['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
+          ...(userRole === 'admin' ? [['monetization', '💰 Monetization'], ['referrals', '👥 রেফারেল'], ['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
         ].map(([k, label]) => (
           <button key={k} onClick={() => setAdminTab(k)} style={{ flex: '0 0 auto', padding: '9px 14px', borderRadius: 20, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: adminTab === k ? '#0f766e' : '#e2e8f0', color: adminTab === k ? '#fff' : '#334155', whiteSpace: 'nowrap' }}>{label}</button>
         ))}
@@ -4818,7 +4919,7 @@ const filteredUsers = adminUsers.filter((u) =>
           ))}
         </div>
       )}</>)}{adminTab === 'support' && (<AdminSupportChat />)}{userRole === 'admin' && (<>
-{adminTab === 'referrals' && (<><h2 style={{ marginTop: '24px' }}>👥 কে কয়টা রেফার করেছে</h2>
+{adminTab === 'monetization' && (<AdminMonetization />)}{adminTab === 'referrals' && (<><h2 style={{ marginTop: '24px' }}>👥 কে কয়টা রেফার করেছে</h2>
 <button className="admin-refresh" onClick={loadAdminReferrals} disabled={refLoading}>{refLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
 {refLoading ? (
   <p>লোড হচ্ছে...</p>
