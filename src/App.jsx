@@ -2276,6 +2276,7 @@ const menuItems = [
   { icon: '📊', title: 'সাপ্তাহিক লিডারবোর্ড', page: 'Leaderboard' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
+  { icon: '🎵', title: 'Music', page: 'Music' },
   { icon: '🤖', title: 'AI Chat', page: 'AiChat' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
@@ -3387,7 +3388,7 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{page === 'AiChat' && (<AiChat />)}{page === 'Support' && (
+)}{page === 'Music' && (<MusicPage />)}{page === 'AiChat' && (<AiChat />)}{page === 'Support' && (
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
@@ -4162,6 +4163,59 @@ const supportBubbleStyle = (mine) => ({
 });
 const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, marginTop: 3 };
 
+
+
+function MusicPage() {
+  const [q, setQ] = useState('');
+  const [songs, setSongs] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [current, setCurrent] = useState(null);
+  async function search(term) {
+    const s = (term ?? q).trim(); if (!s) return;
+    setLoading(true);
+    try {
+      const r = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(s) + '&media=music&limit=30');
+      const j = await r.json();
+      setSongs((j.results || []).filter((x) => x.previewUrl));
+    } catch (e) { setSongs([]); }
+    setLoading(false);
+  }
+  useEffect(() => { search('Bangla song'); }, []);
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <input type="text" placeholder="গানের নাম লিখো..." value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') search(); }} style={{ flex: 1, padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14 }} />
+        <button onClick={() => search()} style={{ padding: '12px 18px', borderRadius: 14, border: 'none', fontWeight: 900, cursor: 'pointer', background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff' }}>🔍 খুঁজো</button>
+      </div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+        {['Bangla song', 'Hindi song', 'English song', 'Islamic song', 'Romantic song'].map((c) => (
+          <button key={c} onClick={() => { setQ(c); search(c); }} style={{ padding: '7px 13px', borderRadius: 999, border: '1px solid #c4b5fd', background: '#f5f3ff', color: '#6d28d9', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>{c}</button>
+        ))}
+      </div>
+      {loading && <p style={{ fontWeight: 800 }}>🎵 গান খুঁজছি...</p>}
+      {!loading && songs.length === 0 && <p style={{ fontWeight: 700, color: '#6b7280' }}>গান পাওয়া যায়নি। অন্য নাম লিখো।</p>}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: current ? 90 : 0 }}>
+        {songs.map((s) => (
+          <div key={s.trackId} onClick={() => setCurrent(s)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, background: current && current.trackId === s.trackId ? '#ede9fe' : '#ffffff', border: '1px solid #e5e7eb', cursor: 'pointer' }}>
+            <img src={s.artworkUrl100} alt="" style={{ width: 52, height: 52, borderRadius: 10 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong style={{ display: 'block', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.trackName}</strong>
+              <small style={{ color: '#6b7280', fontWeight: 700 }}>{s.artistName}</small>
+            </div>
+            <span style={{ fontSize: 22 }}>{current && current.trackId === s.trackId ? '🎵' : '▶️'}</span>
+          </div>
+        ))}
+      </div>
+      {current && (
+        <div style={{ position: 'fixed', left: 10, right: 10, bottom: 84, zIndex: 70, background: 'linear-gradient(135deg,#1e1b4b,#4c1d95)', color: '#fff', borderRadius: 18, padding: 12, boxShadow: '0 14px 34px rgba(76,29,149,.55)' }}>
+          <strong style={{ display: 'block', fontSize: 14, marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>🎵 {current.trackName}</strong>
+          <small style={{ color: '#c4b5fd', fontWeight: 700 }}>{current.artistName}</small>
+          <audio key={current.trackId} src={current.previewUrl} controls autoPlay style={{ width: '100%', marginTop: 8 }} />
+        </div>
+      )}
+    </div>
+  );
+}
 
 function AiChat() {
   const [msgs, setMsgs] = useState([{ role: 'ai', text: 'আসসালামু আলাইকুম! আমি SottoEarn AI 🤖 আমাকে যেকোনো প্রশ্ন করো — আয়, গেম, টাস্ক, যেকোনো কিছু!' }]);
