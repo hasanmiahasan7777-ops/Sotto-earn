@@ -1242,12 +1242,12 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const actionBtn = (active) => ({
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
-    background: active ? 'linear-gradient(135deg,#fef3c7,#fde68a)' : 'transparent',
-    color: active ? '#b45309' : '#374151', fontSize: 13, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
+    background: active ? '#e7f3ff' : 'transparent',
+    color: active ? '#1877f2' : '#65676b', fontSize: 13, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
   });
 
   return (
-    <article style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 22, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 14px 34px rgba(245,158,11,.35)' : '0 12px 30px rgba(4,35,26,.14)', marginBottom: 16, textAlign: 'left' }}>
+    <article style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 12, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 4px 16px rgba(245,158,11,.35)' : '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12, textAlign: 'left' }}>
       {post.is_repost && post.reposted_by && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', background: 'linear-gradient(90deg,#ecfdf5,#fef3c7)', borderBottom: '1px solid #d1fae5' }}>
           <span style={{ fontSize: 15 }}>🔁</span>
@@ -1291,18 +1291,23 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         : <img src={post.media_url} alt={post.caption || 'ছবি'} loading="lazy" onClick={() => window.open(post.media_url, '_blank')}
             style={{ width: '100%', maxHeight: 560, objectFit: 'cover', display: 'block', cursor: 'pointer', background: '#ecfdf5' }} />}
 
-      <div style={{ display: 'flex', gap: 4, padding: '8px 10px 4px', borderTop: '1px solid #ecfdf5' }}>
-        <button onClick={toggleLike} style={actionBtn(liked)}>{liked ? '❤️' : '🤍'} {toBnNum(likeCount)} লাইক</button>
-        <button onClick={toggleComments} style={actionBtn(showComments)}>💬 {toBnNum(commentCount)} কমেন্ট</button>
-        <button onClick={sharePost} style={actionBtn(false)}>↗️ {toBnNum(shareCount)} শেয়ার</button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 14px 7px', color: '#65676b', fontSize: 13.5, fontWeight: 600 }}>
+        <span style={{ background: '#1877f2', color: '#fff', borderRadius: '50%', width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>👍</span>
+        <span>{toBnNum(likeCount)}</span>
+        <span style={{ marginLeft: 'auto' }}>{toBnNum(commentCount)} কমেন্ট · {toBnNum(shareCount)} শেয়ার · {toBnNum(repostCount)} রিপোস্ট</span>
+      </div>
+      <div style={{ display: 'flex', gap: 4, padding: '4px 10px 6px', margin: '0 8px', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
+        <button onClick={toggleLike} style={actionBtn(liked)}>👍 লাইক</button>
+        <button onClick={toggleComments} style={actionBtn(showComments)}>💬 কমেন্ট</button>
+        <button onClick={sharePost} style={actionBtn(false)}>↗️ শেয়ার</button>
         {!post.is_mine && (
           <button onClick={toggleRepost} disabled={busy === 'repost'}
             style={{ ...actionBtn(reposted), background: reposted ? 'linear-gradient(135deg,#d1fae5,#a7f3d0)' : 'transparent', color: reposted ? '#047857' : '#374151' }}>
-            🔁 {toBnNum(repostCount)} রিপোস্ট
+            🔁 রিপোস্ট
           </button>
         )}
         {post.is_mine && repostCount > 0 && (
-          <span style={{ ...actionBtn(false), cursor: 'default', color: '#047857' }}>🔁 {toBnNum(repostCount)} রিপোস্ট</span>
+          <span style={{ ...actionBtn(false), cursor: 'default', color: '#047857' }}>🔁 রিপোস্ট</span>
         )}
         {!post.is_mine && (
           <button onClick={reportPost} disabled={reported} style={{ ...actionBtn(reported), flex: '0 0 auto', padding: '10px 10px', opacity: reported ? 0.65 : 1 }}>
@@ -1445,22 +1450,22 @@ function FeedPage({ session, userRole }) {
   const tabBtn = (active) => ({
     flex: 1, padding: '11px 4px', borderRadius: 999, border: 'none', cursor: 'pointer',
     fontSize: 13.5, fontWeight: 900, whiteSpace: 'nowrap', minWidth: 0,
-    background: active ? 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)' : 'rgba(255,255,255,.10)',
-    color: active ? '#451a03' : '#d1fae5',
-    boxShadow: active ? '0 6px 18px rgba(245,158,11,.45)' : 'none',
+    background: active ? '#e7f3ff' : 'transparent',
+    color: active ? '#1877f2' : '#65676b',
+    boxShadow: 'none', borderBottom: active ? '3px solid #1877f2' : '3px solid transparent', borderRadius: 8,
   });
 
   return (
-    <div style={{ marginTop: 14, textAlign: 'left' }}>
-      <div style={{ background: 'linear-gradient(155deg,#011a13,#064e3b 70%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', borderRadius: 22, padding: 16, boxShadow: '0 16px 38px rgba(1,26,19,.4)', marginBottom: 14 }}>
-        <strong style={{ color: '#fde68a', fontSize: 16, display: 'block', marginBottom: 10 }}>📸 নতুন পোস্ট করো</strong>
+    <div style={{ marginTop: 10, textAlign: 'left', background: '#f0f2f5', borderRadius: 14, padding: '10px 8px 4px', marginLeft: -6, marginRight: -6 }}>
+      <div style={{ background: '#fff', border: '1px solid #e4e6eb', borderRadius: 12, padding: 14, boxShadow: '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12 }}>
+        <strong style={{ color: '#050505', fontSize: 16, display: 'block', marginBottom: 10 }}>পোস্ট তৈরি করো</strong>
         <textarea
-          placeholder="কি ভাবছো? ক্যাপশন লিখো..."
+          placeholder="তুমি কি ভাবছো?"
           value={caption}
           maxLength={1000}
           rows={2}
           onChange={(e) => setCaption(e.target.value)}
-          style={{ width: '100%', padding: '12px 14px', borderRadius: 16, border: '1px solid rgba(167,243,208,.45)', fontSize: 14.5, background: 'rgba(255,255,255,.96)', color: '#1f2937', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
+          style={{ width: '100%', padding: '12px 14px', borderRadius: 20, border: '1px solid #e4e6eb', fontSize: 15, background: '#f0f2f5', color: '#1f2937', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
         />
         {preview && file && (
           <div style={{ position: 'relative', marginTop: 10, borderRadius: 16, overflow: 'hidden', background: '#000' }}>
@@ -1480,19 +1485,19 @@ function FeedPage({ session, userRole }) {
         />
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <button onClick={() => fileRef.current && fileRef.current.click()} disabled={posting}
-            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: '1.5px solid rgba(250,204,21,.7)', background: 'rgba(255,255,255,.08)', color: '#fde68a', fontWeight: 900, fontSize: 14, cursor: 'pointer' }}>
+            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: '1px solid #e4e6eb', background: '#fff', color: '#050505', fontWeight: 900, fontSize: 14, cursor: 'pointer' }}>
             🖼️ ছবি / 🎬 ভিডিও
           </button>
           <button onClick={createPost} disabled={posting || !file}
-            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontWeight: 900, fontSize: 14.5, cursor: 'pointer', opacity: posting || !file ? 0.55 : 1, boxShadow: '0 8px 20px rgba(245,158,11,.45)' }}>
+            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 14.5, cursor: 'pointer', opacity: posting || !file ? 0.55 : 1 }}>
             {posting ? 'আপলোড হচ্ছে...' : '📤 পোস্ট করো'}
           </button>
         </div>
-        <small style={{ display: 'block', marginTop: 9, color: '#a7f3d0', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB</small>
-        {msg && <p style={{ margin: '10px 0 0', color: '#fde68a', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
+        <small style={{ display: 'block', marginTop: 9, color: '#65676b', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB</small>
+        {msg && <p style={{ margin: '10px 0 0', color: '#1877f2', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
       </div>
 
-      <div style={{ display: 'flex', gap: 6, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 999, padding: 5, marginBottom: 16 }}>
+      <div style={{ display: 'flex', gap: 6, background: '#fff', border: '1px solid #e4e6eb', borderRadius: 12, padding: 5, marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,.12)' }}>
         <button onClick={() => setFilter('all')} style={tabBtn(filter === 'all')}>📸 For You</button>
         <button onClick={() => setFilter('trending')} style={tabBtn(filter === 'trending')}>🔥 ট্রেন্ডিং</button>
         <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
