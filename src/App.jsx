@@ -1785,6 +1785,7 @@ function MonetizationPage() {
   const [mStatus, setMStatus] = useState(null);
   const [sources, setSources] = useState({});
   const [detail, setDetail] = useState(null);
+  const [earnDetail, setEarnDetail] = useState(null);
   const [applyMsg, setApplyMsg] = useState('');
   const [applying, setApplying] = useState(false);
   function loadMStatus() { supabase.rpc('get_monetization_status').then(({ data }) => { if (data?.success) setMStatus(data); }).catch(() => {}); }
@@ -1924,7 +1925,7 @@ function MonetizationPage() {
                   ['❤️', 'Engagement', (detail.like_count || 0) + (detail.comment_count || 0) + (detail.share_count || 0) + (detail.repost_count || 0), '#ffe4e6'],
                   ['💰', 'Earnings', Math.floor((detail.view_count || 0) / 1000) * 10, '#fef3c7'],
                 ].map(([icon, label, val, bg]) => (
-                  <div key={label} style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '14px 6px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                  <div key={label} onClick={() => label === 'Earnings' && setEarnDetail(detail)} style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '14px 6px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)', cursor: label === 'Earnings' ? 'pointer' : 'default' }}>
                     <span style={{ display: 'inline-flex', width: 42, height: 42, borderRadius: '50%', background: bg, alignItems: 'center', justifyContent: 'center', fontSize: 19 }}>{icon}</span>
                     <small style={{ display: 'block', marginTop: 7, color: '#606060', fontWeight: 800, fontSize: 12 }}>{label}</small>
                     <strong style={{ fontSize: 21, color: '#0f0f0f' }}>{toBnNum(val)}{label === 'Earnings' ? <small style={{ fontSize: 12, color: '#606060' }}> coins</small> : ''}</strong>
@@ -1970,6 +1971,40 @@ function MonetizationPage() {
                   <span>Following {toBnNum(sources[detail.id]?.following || 0)}</span>
                   <span>Search {toBnNum(sources[detail.id]?.search || 0)}</span>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {earnDetail && (
+        <div onClick={() => setEarnDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.65)', zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#f9f9f9', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, maxHeight: '92vh', overflowY: 'auto', boxSizing: 'border-box' }}>
+            <div style={{ background: '#0f0f0f', color: '#fff', padding: '16px 18px', borderRadius: '20px 20px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div><strong style={{ fontSize: 19, display: 'block' }}>Earnings</strong><small style={{ color: '#aaa', fontWeight: 700 }}>▶️ SottoEarn Studio</small></div>
+              <button onClick={() => setEarnDetail(null)} style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #333', background: '#1f1f1f', color: '#fff', fontSize: 15, cursor: 'pointer' }}>✕</button>
+            </div>
+            <div style={{ padding: 14 }}>
+              <div style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)', borderRadius: 16, padding: 18, textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                <small style={{ fontWeight: 800, color: '#92400e' }}>💰 Total Earnings</small>
+                <strong style={{ display: 'block', fontSize: 34, color: '#78350f', marginTop: 4 }}>{toBnNum(Math.floor((earnDetail.view_count || 0) / 1000) * 10)} <small style={{ fontSize: 15 }}>coins</small></strong>
+              </div>
+              <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                <div style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '16px 8px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                  <small style={{ fontWeight: 800, color: '#606060', display: 'block' }}>📊 RPM</small>
+                  <strong style={{ fontSize: 24, color: '#0f0f0f' }}>{earnDetail.view_count ? toBnNum(((Math.floor((earnDetail.view_count || 0) / 1000) * 10) / earnDetail.view_count * 1000).toFixed(2)) : '০.০০'}</strong>
+                  <small style={{ display: 'block', color: '#909090', fontWeight: 700 }}>coins / 1000 views</small>
+                </div>
+                <div style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '16px 8px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                  <small style={{ fontWeight: 800, color: '#606060', display: 'block' }}>📈 CPM</small>
+                  <strong style={{ fontSize: 24, color: '#0f0f0f' }}>{earnDetail.view_count ? toBnNum(((Math.floor((earnDetail.view_count || 0) / 1000) * 10) / earnDetail.view_count * 1000).toFixed(2)) : '০.০০'}</strong>
+                  <small style={{ display: 'block', color: '#909090', fontWeight: 700 }}>coins / 1000 impressions</small>
+                </div>
+              </div>
+              <div style={{ background: '#fff', borderRadius: 16, padding: 16, marginTop: 12, marginBottom: 8, boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, color: '#0f0f0f' }}><span>👁️ Impressions</span><span>{toBnNum(earnDetail.view_count || 0)}</span></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, color: '#0f0f0f', marginTop: 12 }}><span>❤️ Engagement</span><span>{toBnNum((earnDetail.like_count || 0) + (earnDetail.comment_count || 0) + (earnDetail.share_count || 0) + (earnDetail.repost_count || 0))}</span></div>
               </div>
             </div>
           </div>
