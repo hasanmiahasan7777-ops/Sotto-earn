@@ -1443,34 +1443,56 @@ async function submitWithdraw() {
   </div>
 )}
 {page === 'Profile' && (
-  <div style={{ marginTop: 16, padding: 18, borderRadius: 20, background: 'linear-gradient(145deg,#022c22,#064e3b 58%,#065f46)', border: '1px solid rgba(250,204,21,.65)', boxShadow: '0 14px 34px rgba(2,44,34,.28)', color: '#fff', textAlign: 'left' }}>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+  <div style={{ position: 'relative', overflow: 'hidden', marginTop: 16, padding: 20, borderRadius: 24, background: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%)', border: '2px solid transparent', backgroundImage: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%), linear-gradient(135deg,#b45309,#facc15 30%,#fef08a 50%,#f59e0b 72%,#92400e)', backgroundOrigin: 'border-box', backgroundClip: 'padding-box, border-box', boxShadow: '0 18px 44px rgba(1,26,19,.55), 0 0 32px rgba(250,204,21,.28), inset 0 1px 0 rgba(254,240,138,.35)', color: '#fff', textAlign: 'left' }}>
+    <div style={{ position: 'absolute', top: -70, right: -50, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(250,204,21,.30) 0%, rgba(250,204,21,0) 68%)', pointerEvents: 'none' }} />
+    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 90, background: 'linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0))', pointerEvents: 'none' }} />
+    <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
       <div>
-        <small style={{ color: '#fde68a', fontWeight: 800, letterSpacing: '.04em' }}>আমার লেভেল</small>
-        <h3 style={{ margin: '4px 0 4px', fontSize: 22, lineHeight: 1.2 }}>লেভেল সুবিধা</h3>
+        <small style={{ color: '#fde68a', fontWeight: 900, letterSpacing: '.14em', textTransform: 'uppercase', fontSize: 11 }}>✦ আমার লেভেল ✦</small>
+        <h3 style={{ margin: '5px 0 4px', fontSize: 25, lineHeight: 1.15, fontWeight: 900, background: 'linear-gradient(90deg,#fff7d6,#facc15 55%,#f59e0b)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>লেভেল সুবিধা</h3>
         <p style={{ margin: 0, color: '#d1fae5', fontSize: 14, lineHeight: 1.45 }}>Level বাড়লেই নতুন সুবিধা পাবে</p>
       </div>
-      <div style={{ padding: '10px 16px', borderRadius: 999, fontSize: 17, fontWeight: 900, color: myLevel === 'Silver' ? '#1f2937' : '#451a03', background: myLevel === 'Gold' ? 'linear-gradient(135deg,#f59e0b,#fde68a)' : myLevel === 'Silver' ? 'linear-gradient(135deg,#e5e7eb,#f8fafc)' : 'linear-gradient(135deg,#a7f3d0,#ecfdf5)', boxShadow: '0 6px 18px rgba(0,0,0,.22)', whiteSpace: 'nowrap' }}>
-        {myLevel === 'Gold' ? '👑 Gold' : myLevel === 'Silver' ? '🥈 Silver' : myLevel === 'Free' ? 'Free' : 'লোড হচ্ছে...'}
+      <div style={{ padding: '12px 20px', borderRadius: 999, fontSize: 19, fontWeight: 900, letterSpacing: '.02em', color: myLevel === 'Silver' ? '#111827' : '#451a03', background: myLevel === 'Gold' ? 'linear-gradient(135deg,#92400e,#f59e0b 30%,#fde68a 52%,#facc15 74%,#b45309)' : myLevel === 'Silver' ? 'linear-gradient(135deg,#6b7280,#d1d5db 32%,#ffffff 52%,#e5e7eb 74%,#9ca3af)' : 'linear-gradient(135deg,#065f46,#34d399 38%,#d1fae5 58%,#a7f3d0 80%,#059669)', border: '1px solid rgba(255,255,255,.55)', boxShadow: myLevel === 'Gold' ? '0 8px 26px rgba(250,204,21,.55), inset 0 1px 0 rgba(255,255,255,.8)' : '0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.8)', whiteSpace: 'nowrap' }}>
+        {myLevel === 'Gold' ? '👑 Gold' : myLevel === 'Silver' ? '🥈 Silver' : myLevel === 'Free' ? '✦ Free' : 'লোড হচ্ছে...'}
       </div>
     </div>
-    <div style={{ marginTop: 14, padding: '11px 13px', borderRadius: 14, background: 'rgba(255,255,255,.09)', border: '1px solid rgba(253,230,138,.35)', color: '#fef3c7', fontSize: 15, fontWeight: 700, lineHeight: 1.5 }}>
+    <div style={{ position: 'relative', marginTop: 20, padding: '4px 6px 0' }}>
+      <div style={{ position: 'absolute', top: 15, left: '17%', right: '17%', height: 5, borderRadius: 999, background: 'rgba(255,255,255,.16)' }} />
+      <div style={{ position: 'absolute', top: 15, left: '17%', width: myLevel === 'Gold' ? '66%' : myLevel === 'Silver' ? '33%' : '0%', height: 5, borderRadius: 999, background: 'linear-gradient(90deg,#f59e0b,#fde68a,#facc15)', boxShadow: '0 0 12px rgba(250,204,21,.75)', transition: 'width .6s ease' }} />
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between' }}>
+        {[{ key: 'Free', label: 'Free', icon: '✦' }, { key: 'Silver', label: 'Silver', icon: '🥈' }, { key: 'Gold', label: 'Gold', icon: '👑' }].map((st, i) => {
+          const rank = { Free: 0, Silver: 1, Gold: 2 };
+          const cur = rank[myLevel] ?? 0;
+          const done = i <= cur;
+          const isCur = i === cur;
+          return (
+            <div key={st.key} style={{ width: '33.33%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div style={{ width: isCur ? 34 : 28, height: isCur ? 34 : 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isCur ? 16 : 13, background: done ? 'linear-gradient(135deg,#f59e0b,#fde68a 55%,#facc15)' : 'rgba(255,255,255,.10)', border: isCur ? '2px solid #fef08a' : '1px solid rgba(255,255,255,.30)', boxShadow: isCur ? '0 0 18px rgba(250,204,21,.85)' : 'none', color: done ? '#451a03' : '#a7f3d0' }}>{st.icon}</div>
+              <small style={{ fontWeight: isCur ? 900 : 700, fontSize: 13, color: isCur ? '#fde68a' : done ? '#ecfdf5' : 'rgba(209,250,229,.55)' }}>{st.label}</small>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+    <div style={{ position: 'relative', marginTop: 14, padding: '12px 14px', borderRadius: 16, background: 'linear-gradient(135deg,rgba(250,204,21,.20),rgba(255,255,255,.06))', border: '1px solid rgba(253,230,138,.50)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18)', color: '#fef3c7', fontSize: 15, fontWeight: 800, lineHeight: 1.5, textAlign: 'center' }}>
       {myLevel === 'Gold' ? 'তুমি সর্বোচ্চ লেভেলে আছো! 👑' : myLevel === 'Silver' ? 'পরের লেভেল পেতে: ২০ টাকা জমা করলেই Gold পাবে' : 'পরের লেভেল পেতে: উত্তোলন অনুমোদিত হলেই Silver পাবে'}
     </div>
-    <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+    <div style={{ position: 'relative', display: 'grid', gap: 12, marginTop: 16 }}>
       {[
-        { key: 'Free', title: 'Free', benefits: ['কাজ করে কয়েন আয় করো', '২০ টাকা হলেই উত্তোলন করতে পারবে'] },
-        { key: 'Silver', title: '🥈 Silver', benefits: ['প্রথম উত্তোলন অনুমোদিত হলেই Silver', 'বিশ্বাসের ব্যাজ', 'প্রোফাইলে Silver ব্যাজ দেখাবে'] },
-        { key: 'Gold', title: '👑 Gold', benefits: ['২০ টাকা জমা করলেই Gold', 'প্রোফাইলে Gold ব্যাজ দেখাবে', 'Top ranking-এ Gold ব্যাজ', 'Priority support — সাপোর্ট চ্যাটে আগে রিপ্লাই'] },
+        { key: 'Free', title: 'Free', icon: '✦', tint: 'linear-gradient(135deg,rgba(52,211,153,.20),rgba(255,255,255,.05))', edge: 'rgba(110,231,183,.45)', benefits: ['কাজ করে কয়েন আয় করো', '২০ টাকা হলেই উত্তোলন করতে পারবে'] },
+        { key: 'Silver', title: 'Silver', icon: '🥈', tint: 'linear-gradient(135deg,rgba(209,213,219,.28),rgba(255,255,255,.05))', edge: 'rgba(229,231,235,.55)', benefits: ['প্রথম উত্তোলন অনুমোদিত হলেই Silver', 'বিশ্বাসের ব্যাজ', 'প্রোফাইলে Silver ব্যাজ দেখাবে'] },
+        { key: 'Gold', title: 'Gold', icon: '👑', tint: 'linear-gradient(135deg,rgba(250,204,21,.30),rgba(245,158,11,.10))', edge: 'rgba(250,204,21,.65)', benefits: ['২০ টাকা জমা করলেই Gold', 'প্রোফাইলে Gold ব্যাজ দেখাবে', 'Top ranking-এ Gold ব্যাজ', 'Priority support — সাপোর্ট চ্যাটে আগে রিপ্লাই'] },
       ].map((lv) => {
         const active = myLevel === lv.key;
         return (
-          <div key={lv.key} style={{ padding: '13px 14px', borderRadius: 16, background: active ? 'linear-gradient(135deg,rgba(250,204,21,.22),rgba(255,255,255,.10))' : 'rgba(255,255,255,.06)', border: active ? '2px solid #facc15' : '1px solid rgba(255,255,255,.14)' }}>
+          <div key={lv.key} style={{ padding: '15px 16px', borderRadius: 18, background: lv.tint, border: active ? '2px solid #facc15' : `1px solid ${lv.edge}`, boxShadow: active ? '0 0 24px rgba(250,204,21,.45), inset 0 1px 0 rgba(255,255,255,.25)' : 'inset 0 1px 0 rgba(255,255,255,.12)', opacity: active ? 1 : .92 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: 17, color: lv.key === 'Gold' ? '#fde68a' : '#fff' }}>{lv.title}</strong>
-              {active && <span style={{ padding: '4px 10px', borderRadius: 999, background: '#facc15', color: '#451a03', fontSize: 12, fontWeight: 900 }}>এখন তুমি এখানে</span>}
+              <strong style={{ fontSize: 19, display: 'flex', alignItems: 'center', gap: 9, color: lv.key === 'Gold' ? '#fde68a' : lv.key === 'Silver' ? '#f3f4f6' : '#a7f3d0' }}>
+                <span style={{ fontSize: 26, lineHeight: 1, filter: 'drop-shadow(0 3px 6px rgba(0,0,0,.45))' }}>{lv.icon}</span>{lv.title}
+              </strong>
+              {active && <span style={{ padding: '5px 12px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontSize: 12.5, fontWeight: 900, boxShadow: '0 4px 14px rgba(250,204,21,.55)' }}>এখন তুমি এখানে</span>}
             </div>
-            <ul style={{ margin: '8px 0 0', paddingLeft: 20, color: '#ecfdf5', fontSize: 14.5, lineHeight: 1.6 }}>
+            <ul style={{ margin: '10px 0 0', paddingLeft: 20, color: '#f0fdf4', fontSize: 15, lineHeight: 1.65 }}>
               {lv.benefits.map((b) => <li key={b}>{b}</li>)}
             </ul>
           </div>
@@ -1479,7 +1501,7 @@ async function submitWithdraw() {
     </div>
   </div>
 )}
-            {page === 'NotifDetail' && openNotif && (
+{page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
                 <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
