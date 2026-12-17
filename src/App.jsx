@@ -1885,7 +1885,7 @@ function MonetizationPage() {
               <span>💬 {toBnNum(post.comment_count || 0)}</span>
               <span>↗️ {toBnNum(post.share_count || 0)}</span>
               <span>🔁 {toBnNum(post.repost_count || 0)}</span>
-              <span style={{ color: '#1877f2' }}>💰 {toBnNum(Math.floor((post.view_count || 0) / 1000) * 10)} কয়েন</span>
+              <span style={{ color: '#1877f2' }}>💰 {toBnNum(((post.view_count || 0) / 100).toFixed(2))} কয়েন</span>
             </div>
             <div style={{ marginTop: 8, background: '#f0f2f5', borderRadius: 10, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#65676b', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
               <span>ভিউ কোথা থেকে:</span>
@@ -1923,7 +1923,7 @@ function MonetizationPage() {
                 {[
                   ['👁️', 'Impressions', detail.view_count || 0, '#fee2e2'],
                   ['❤️', 'Engagement', (detail.like_count || 0) + (detail.comment_count || 0) + (detail.share_count || 0) + (detail.repost_count || 0), '#ffe4e6'],
-                  ['💰', 'Earnings', Math.floor((detail.view_count || 0) / 1000) * 10, '#fef3c7'],
+                  ['💰', 'Earnings', ((detail.view_count || 0) / 100).toFixed(2), '#fef3c7'],
                 ].map(([icon, label, val, bg]) => (
                   <div key={label} onClick={() => label === 'Earnings' && setEarnDetail(detail)} style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '14px 6px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)', cursor: label === 'Earnings' ? 'pointer' : 'default' }}>
                     <span style={{ display: 'inline-flex', width: 42, height: 42, borderRadius: '50%', background: bg, alignItems: 'center', justifyContent: 'center', fontSize: 19 }}>{icon}</span>
@@ -1988,17 +1988,17 @@ function MonetizationPage() {
             <div style={{ padding: 14 }}>
               <div style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)', borderRadius: 16, padding: 18, textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
                 <small style={{ fontWeight: 800, color: '#92400e' }}>💰 Total Earnings</small>
-                <strong style={{ display: 'block', fontSize: 34, color: '#78350f', marginTop: 4 }}>{toBnNum(Math.floor((earnDetail.view_count || 0) / 1000) * 10)} <small style={{ fontSize: 15 }}>coins</small></strong>
+                <strong style={{ display: 'block', fontSize: 34, color: '#78350f', marginTop: 4 }}>{toBnNum(((earnDetail.view_count || 0) / 100).toFixed(2))} <small style={{ fontSize: 15 }}>coins</small></strong>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                 <div style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '16px 8px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
                   <small style={{ fontWeight: 800, color: '#606060', display: 'block' }}>📊 RPM</small>
-                  <strong style={{ fontSize: 24, color: '#0f0f0f' }}>{earnDetail.view_count ? toBnNum(((Math.floor((earnDetail.view_count || 0) / 1000) * 10) / earnDetail.view_count * 1000).toFixed(2)) : '০.০০'}</strong>
+                  <strong style={{ fontSize: 24, color: '#0f0f0f' }}>{earnDetail.view_count ? toBnNum('10.00') : '০.০০'}</strong>
                   <small style={{ display: 'block', color: '#909090', fontWeight: 700 }}>coins / 1000 views</small>
                 </div>
                 <div style={{ flex: 1, background: '#fff', borderRadius: 16, padding: '16px 8px', textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
                   <small style={{ fontWeight: 800, color: '#606060', display: 'block' }}>📈 CPM</small>
-                  <strong style={{ fontSize: 24, color: '#0f0f0f' }}>{earnDetail.view_count ? toBnNum(((Math.floor((earnDetail.view_count || 0) / 1000) * 10) / earnDetail.view_count * 1000).toFixed(2)) : '০.০০'}</strong>
+                  <strong style={{ fontSize: 24, color: '#0f0f0f' }}>{earnDetail.view_count ? toBnNum('10.00') : '০.০০'}</strong>
                   <small style={{ display: 'block', color: '#909090', fontWeight: 700 }}>coins / 1000 impressions</small>
                 </div>
               </div>
