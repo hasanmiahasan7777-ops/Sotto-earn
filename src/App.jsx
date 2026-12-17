@@ -478,7 +478,6 @@ const menuItems = [
   { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
-  { icon: '📩', title: 'মেসেজ', page: 'Messages' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' }
 ];
@@ -950,12 +949,13 @@ async function submitWithdraw() {
           ☰
         </button>
 
-        <div>
-          <div className="brand">🪙 SottoEarn</div>
+        <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+          <div className="brand" style={{ whiteSpace: 'nowrap', fontSize: 'clamp(17px, 5vw, 24px)' }}>🪙 SottoEarn</div>
           <small>আবার স্বাগতম!</small>
         </div>
-<button data-no-i18n onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} style={{ background: 'linear-gradient(90deg,#3a2c07,#b8860b)', color: '#fff', border: '1px solid #fbbf24', borderRadius: '999px', padding: '5px 12px', fontWeight: 800, fontSize: 13, cursor: 'pointer', marginRight: 8 }}>{lang === 'bn' ? 'EN' : 'বাংলা'}</button>
-<button className="notif-bell" onClick={toggleNotifs}>🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
+<button data-no-i18n onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} style={{ background: 'linear-gradient(90deg,#3a2c07,#b8860b)', color: '#fff', border: '1px solid #fbbf24', borderRadius: '999px', padding: '5px 12px', fontWeight: 800, fontSize: 13, cursor: 'pointer', marginRight: 8, flexShrink: 0 }}>{lang === 'bn' ? 'EN' : 'বাংলা'}</button>
+<button className="notif-bell" style={{ flexShrink: 0 }} onClick={toggleNotifs} aria-label="নোটিফিকেশন">🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
+<button className="notif-bell" style={{ flexShrink: 0 }} onClick={() => { setShowNotifs(false); setMenuOpen(false); setChatTarget(null); loadMsgUnread(); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="মেসেজ">📩{msgUnread > 0 && <span className="notif-badge">{msgUnread}</span>}</button>
 <button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
       </header>
@@ -1114,8 +1114,8 @@ async function submitWithdraw() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            {page !== 'Online' && <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (currentItem?.icon || '👤'))}</div>}
-            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? 'এখন অনলাইন' : (currentItem?.title || page))}</h2>
+            {page !== 'Online' && <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (page === 'Messages' ? '📩' : (currentItem?.icon || '👤')))}</div>}
+            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? 'এখন অনলাইন' : (page === 'Messages' ? 'মেসেজ' : (currentItem?.title || page)))}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
               {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
