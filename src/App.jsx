@@ -579,6 +579,81 @@ function BlueTick({ size = 17, grey = false, label = false }) {
   );
 }
 
+// Profile frame premium — metallic gradient ring (ghure), glow animation,
+// sparkle, Gold/Silver crown, Verified hole nil ring + niche badge.
+const FRAME_CSS = `
+@keyframes sottoFrameSpin { to { transform: rotate(360deg); } }
+@keyframes sottoFrameGlow { 0%,100% { opacity:.55; transform:scale(1); } 50% { opacity:1; transform:scale(1.07); } }
+@keyframes sottoSparkle { 0%,100% { opacity:0; transform:scale(.4) rotate(0deg); } 50% { opacity:1; transform:scale(1.15) rotate(35deg); } }
+@keyframes sottoCrown { 0%,100% { transform:translateX(-50%) rotate(-9deg) translateY(0); } 50% { transform:translateX(-50%) rotate(-4deg) translateY(-2px); } }
+.sotto-frame-ring { animation: sottoFrameSpin 7s linear infinite; }
+.sotto-frame-halo { animation: sottoFrameGlow 2.6s ease-in-out infinite; }
+.sotto-frame-sparkle { animation: sottoSparkle 2.2s ease-in-out infinite; }
+.sotto-frame-crown { animation: sottoCrown 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sotto-frame-ring,.sotto-frame-halo,.sotto-frame-sparkle,.sotto-frame-crown { animation:none !important; }
+}`;
+function AvatarFrame({ src, name = '', size = 52, level = 'Free', verified = false, blur = false, fallback = null, style = {} }) {
+  const isGold = level === 'Gold';
+  const isSilver = level === 'Silver';
+  const verifiedPad = verified ? Math.max(2, Math.round(size * 0.05)) : 0;
+  const framePad = isGold || isSilver ? Math.max(3, Math.round(size * 0.075)) : Math.max(2, Math.round(size * 0.05));
+  const inset = verifiedPad + framePad;
+  const metallic = isGold
+    ? 'conic-gradient(from 0deg,#78350f,#b45309 10%,#f59e0b 22%,#fff7cc 34%,#facc15 46%,#92400e 58%,#fde68a 70%,#d97706 82%,#fef3c7 92%,#78350f)'
+    : isSilver
+      ? 'conic-gradient(from 0deg,#334155,#94a3b8 12%,#ffffff 26%,#cbd5e1 40%,#f8fafc 52%,#64748b 64%,#e2e8f0 78%,#ffffff 90%,#334155)'
+      : 'conic-gradient(from 0deg,#064e3b,#059669 22%,#a7f3d0 42%,#10b981 58%,#065f46 78%,#6ee7b7 92%,#064e3b)';
+  const haloBg = verified
+    ? 'radial-gradient(circle,rgba(56,189,248,.85),rgba(29,155,240,.35) 55%,transparent 72%)'
+    : isGold
+      ? 'radial-gradient(circle,rgba(250,204,21,.9),rgba(245,158,11,.4) 55%,transparent 72%)'
+      : isSilver
+        ? 'radial-gradient(circle,rgba(226,232,240,.9),rgba(148,163,184,.4) 55%,transparent 72%)'
+        : 'radial-gradient(circle,rgba(52,211,153,.65),rgba(16,185,129,.25) 55%,transparent 72%)';
+  const sparkleColor = isGold ? '#fde68a' : isSilver ? '#f1f5f9' : '#a7f3d0';
+  const sparkles = size >= 44 ? [
+    { top: '-4%', right: '6%', delay: '0s', scale: 1 },
+    { top: '34%', left: '-7%', delay: '.7s', scale: .75 },
+    { bottom: '8%', right: '-6%', delay: '1.3s', scale: .85 },
+  ] : [];
+  return (
+    <span
+      title={(verified ? 'Verified · ' : '') + (level || 'Free') + ' frame'}
+      style={{ position: 'relative', width: size, height: size, flexShrink: 0, display: 'inline-block', ...style }}
+    >
+      <span aria-hidden="true" className="sotto-frame-halo" style={{ position: 'absolute', inset: -Math.max(4, Math.round(size * 0.09)), borderRadius: '50%', background: haloBg, filter: 'blur(5px)', pointerEvents: 'none' }} />
+      {verified && (
+        <span aria-hidden="true" className="sotto-frame-ring" style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'conic-gradient(from 0deg,#075985,#0ea5e9 18%,#e0f2fe 34%,#1d9bf0 52%,#0369a1 68%,#7dd3fc 84%,#075985)', boxShadow: '0 0 12px rgba(29,155,240,.75), inset 0 1px 2px rgba(255,255,255,.9)', pointerEvents: 'none' }} />
+      )}
+      <span aria-hidden="true" className="sotto-frame-ring" style={{ position: 'absolute', inset: verifiedPad, borderRadius: '50%', background: metallic, boxShadow: isGold ? '0 0 14px rgba(250,204,21,.65), inset 0 1px 2px rgba(255,255,255,.95), inset 0 -2px 4px rgba(0,0,0,.3)' : isSilver ? '0 0 11px rgba(203,213,225,.7), inset 0 1px 2px rgba(255,255,255,.95), inset 0 -2px 4px rgba(0,0,0,.28)' : '0 4px 12px rgba(6,95,70,.35), inset 0 1px 2px rgba(255,255,255,.8)', pointerEvents: 'none' }} />
+      <span style={{
+        position: 'absolute', inset, borderRadius: '50%', overflow: 'hidden', display: 'flex',
+        alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box',
+        border: '1.5px solid rgba(255,255,255,.95)', background: blur ? '#e5e7eb' : 'linear-gradient(135deg,#f59e0b,#ef4444)',
+        color: blur ? '#6b7280' : '#fff', fontSize: Math.max(13, Math.round(size * 0.36)), fontWeight: 900,
+        lineHeight: 1, textShadow: '0 1px 3px rgba(0,0,0,.35)',
+      }}>
+        {src
+          ? <img src={src} alt={name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: blur ? 'blur(7px) grayscale(1)' : undefined, transform: blur ? 'scale(1.4)' : undefined }} />
+          : (fallback || (name || 'ই').charAt(0))}
+        <span aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'linear-gradient(155deg,rgba(255,255,255,.28),transparent 42%)', pointerEvents: 'none' }} />
+      </span>
+      {(isGold || isSilver) && size >= 44 && (
+        <span aria-hidden="true" className="sotto-frame-crown" style={{ position: 'absolute', top: -Math.round(size * 0.17), left: '50%', fontSize: Math.round(size * 0.3), lineHeight: 1, filter: isSilver ? 'grayscale(1) brightness(1.55) drop-shadow(0 3px 4px rgba(51,65,85,.6))' : 'drop-shadow(0 3px 5px rgba(120,53,15,.65))', pointerEvents: 'none', zIndex: 2 }}>👑</span>
+      )}
+      {sparkles.map((sp, i) => (
+        <span key={i} aria-hidden="true" className="sotto-frame-sparkle" style={{ position: 'absolute', top: sp.top, bottom: sp.bottom, left: sp.left, right: sp.right, color: sparkleColor, fontSize: Math.round(size * 0.2 * sp.scale), lineHeight: 1, textShadow: '0 0 7px ' + sparkleColor + ', 0 1px 2px rgba(0,0,0,.35)', animationDelay: sp.delay, pointerEvents: 'none', zIndex: 2 }}>✦</span>
+      ))}
+      {verified && size >= 44 && (
+        <span aria-hidden="true" style={{ position: 'absolute', left: '50%', bottom: -Math.max(7, Math.round(size * 0.11)), transform: 'translateX(-50%)', zIndex: 3, display: 'inline-flex', alignItems: 'center', gap: 3, whiteSpace: 'nowrap', background: 'linear-gradient(145deg,#38bdf8,#1d9bf0 55%,#0369a1)', border: '2px solid #fff', borderRadius: 999, padding: size >= 72 ? '2px 9px' : '1px 6px', color: '#fff', fontSize: size >= 72 ? 11 : 9, fontWeight: 1000, lineHeight: 1.25, boxShadow: '0 3px 9px rgba(3,105,161,.6)', pointerEvents: 'none' }}>
+          ✓{size >= 72 ? ' Verified' : ''}
+        </span>
+      )}
+    </span>
+  );
+}
+
 // ===== Professional features (2026-12-17): empty state, check-in, FAQ, terms =====
 function EmptyState({ icon = '📭', title, sub }) {
   return (
@@ -1340,11 +1415,11 @@ async function submitWithdraw() {
 <button data-no-i18n onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} style={{ background: 'linear-gradient(90deg,#3a2c07,#b8860b)', color: '#fff', border: '1px solid #fbbf24', borderRadius: '999px', padding: '5px 12px', fontWeight: 800, fontSize: 13, cursor: 'pointer', marginRight: 8, flexShrink: 0 }}>{lang === 'bn' ? 'EN' : 'বাংলা'}</button>
 <button className="notif-bell" style={{ flexShrink: 0 }} onClick={toggleNotifs} aria-label="নোটিফিকেশন">🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
 <button className="notif-bell" style={{ flexShrink: 0 }} onClick={() => { setShowNotifs(false); setMenuOpen(false); setChatTarget(null); loadMsgUnread(); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="মেসেজ">📩{msgUnread > 0 && <span className="notif-badge">{msgUnread}</span>}</button>
-<button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
+<button className="profile-btn" onClick={() => setPage('Profile')}><AvatarFrame src={profileAvatar} name={profileName} size={34} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" />
         </button>
       </header>
       <style>{DARK_CSS}</style>
-      <style>{`@keyframes sottoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
+      <style>{FRAME_CSS + `@keyframes sottoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
         <div style={{ display: 'inline-block', animation: 'sottoTicker 22s linear infinite' }}>
           <span>🎮 মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১ মিনিট গেম খেললেই ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🔥 ১০০টি নতুন গেম এসেছে, এখনই খেলুন!&nbsp;&nbsp;•&nbsp;&nbsp;🎮 মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১ মিনিট গেম খেললেই ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🔥 ১০০টি নতুন গেম এসেছে, এখনই খেলুন!&nbsp;&nbsp;•&nbsp;&nbsp;</span>
@@ -1391,7 +1466,7 @@ async function submitWithdraw() {
             </div>
 
             <div className="menu-user">
-              <div className="menu-avatar">{profileAvatar ? <img src={profileAvatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%', display: 'block' }} /> : '👤'}</div>
+              <AvatarFrame src={profileAvatar} name={profileName} size={52} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" />
               <div>
                 <strong style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{profileName || 'আমার অ্যাকাউন্ট'}{profileVerified && <BlueTick size={16} label />}</strong>
                 <small>{session.user.email}</small>
@@ -1511,7 +1586,7 @@ async function submitWithdraw() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            {page !== 'Online' && <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (page === 'Messages' ? '📩' : (currentItem?.icon || '👤')))}</div>}
+            {page !== 'Online' && (page === 'Profile' ? <div style={{ display: 'flex', justifyContent: 'center', margin: '16px auto 14px' }}><AvatarFrame src={profileAvatar} name={profileName} size={76} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div> : <div className="page-icon">{page === 'NotifDetail' ? '🔔' : (page === 'Messages' ? '📩' : (currentItem?.icon || '👤'))}</div>)}
             <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? 'এখন অনলাইন' : (page === 'Messages' ? 'মেসেজ' : (currentItem?.title || page)))}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
@@ -1551,9 +1626,7 @@ async function submitWithdraw() {
                         <div key={i}>
                           <button onClick={() => setOpenOnline(isOpen ? null : { idx: i, user: u, actLabel })} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: isOpen ? 'linear-gradient(135deg,#065f46,#0aa15f)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
                             <span style={{ position: 'relative', width: 52, height: 52, flexShrink: 0 }}>
-                              {u.avatar
-                                ? <img src={u.avatar} alt={u.name} style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box' }} />
-                                : <span style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box' }}>{(u.name || 'ই').charAt(0)}</span>}
+                              <AvatarFrame src={u.avatar} name={u.name} size={52} level={u.level} verified={u.is_verified} />
                               <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: '#22c55e', border: '3px solid #065f46' }}></span>
                             </span>
                             <span style={{ flex: 1, minWidth: 0 }}>
@@ -1574,9 +1647,7 @@ async function submitWithdraw() {
                               </div>
                               <div style={{ padding: '0 18px 18px' }}>
                                 <span style={{ position: 'relative', display: 'block', width: 84, height: 84, marginTop: -42 }}>
-                                  {u.avatar
-                                    ? <img src={u.avatar} alt={u.name} style={{ width: 84, height: 84, borderRadius: '50%', objectFit: 'cover', border: '5px solid #1e1f22', display: 'block', boxSizing: 'border-box' }} />
-                                    : <span style={{ width: 84, height: 84, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, fontWeight: 800, border: '5px solid #1e1f22', boxSizing: 'border-box' }}>{(u.name || 'ই').charAt(0)}</span>}
+                                  <AvatarFrame src={u.avatar} name={u.name} size={84} level={u.level} verified={u.is_verified} />
                                   <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
                                 </span>
                                 <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22, display: 'flex', alignItems: 'center', gap: 6 }}>{u.name}{u.is_verified && <BlueTick size={19} label />}</h4>
@@ -1593,7 +1664,7 @@ async function submitWithdraw() {
                                 {u.user_id && u.user_id !== session.user.id && (u.messages_enabled === false ? (
                                   <button disabled style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: '1px solid #4b5563', background: '#374151', color: '#d1d5db', fontSize: 15, fontWeight: 900, cursor: 'not-allowed', opacity: 0.85 }}>🔕 মেসেজ বন্ধ</button>
                                 ) : (
-                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled, is_verified: u.is_verified }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
+                                  <button onClick={() => { setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, level: u.level, messages_enabled: u.messages_enabled, is_verified: u.is_verified }); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', fontSize: 15, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(10,161,95,0.4)' }}>💬 মেসেজ পাঠাও</button>
                                 ))}
                               </div>
                             </div>
@@ -1619,9 +1690,7 @@ async function submitWithdraw() {
                       <div key={i}>
                       <div onClick={() => loadTopDetail(e.rank || (i + 1))} style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', background: i === 0 ? 'linear-gradient(135deg,#451a03,#b45309)' : i === 1 ? 'linear-gradient(135deg,#1f2937,#4b5563)' : i === 2 ? 'linear-gradient(135deg,#431407,#9a3412)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid ' + (i < 3 ? '#f59e0b' : '#0aa15f'), borderRadius: 16, padding: '10px 14px', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
                         <span style={{ width: 38, textAlign: 'center', fontSize: i < 3 ? 26 : 16, fontWeight: 900, color: '#fde68a', flexShrink: 0 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
-                        {e.avatar
-                          ? <span style={{ width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={e.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
-                          : <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(e.name || 'ই').charAt(0)}</span>}
+                        <AvatarFrame src={e.avatar} name={e.name} size={44} level={e.level} verified={e.is_verified} blur />
                         <span style={{ flex: 1, minWidth: 0 }}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{(e.name || 'ই').charAt(0) + '***'}</span>{e.is_verified && <BlueTick />}{e.level === 'Gold'
                             ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
@@ -1642,9 +1711,7 @@ async function submitWithdraw() {
                           ) : (
                             <div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                {topDetail.data.avatar
-                                  ? <span style={{ width: 52, height: 52, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={topDetail.data.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
-                                  : <span style={{ width: 52, height: 52, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(topDetail.data.name || 'ই').charAt(0)}</span>}
+                                <AvatarFrame src={topDetail.data.avatar} name={topDetail.data.name} size={52} level={topDetail.data.level} verified={topDetail.data.is_verified} blur />
                                 <span style={{ flex: 1, minWidth: 0 }}>
                                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{(topDetail.data.name || 'ই').charAt(0) + '***'}</span>{topDetail.data.is_verified && <BlueTick size={18} label />}{topDetail.data.level === 'Gold'
                                     ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
@@ -1920,7 +1987,7 @@ async function submitWithdraw() {
   <div className="profile-form">
   {isEditing ? (
     <>
-    {profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
+    <div style={{ display: 'flex', justifyContent: 'center', margin: '22px auto 18px' }}><AvatarFrame src={profileAvatar} name={profileName} size={112} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div>
     <label>ছবি</label>
     <input type="file" accept="image/*" onChange={(e) => setProfileFile(e.target.files[0] || null)} />
     <label>নাম</label>
@@ -1932,7 +1999,7 @@ async function submitWithdraw() {
 </>
 ) : (
 <>
-{profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
+<div style={{ display: 'flex', justifyContent: 'center', margin: '22px auto 18px' }}><AvatarFrame src={profileAvatar} name={profileName} size={112} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div>
 <h3 className="profile-view-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={20} label />}</h3>
 <p className="profile-view-phone">📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
 <button onClick={() => setIsEditing(true)}>✏️ এডিট করুন</button>
@@ -2935,9 +3002,9 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
     setUploading(false);
   }
 
-  const avatarEl = (avatar, name, size) => avatar
-    ? <img src={avatar} alt={name || ''} style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }} />
-    : <span style={{ width: size, height: size, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(size * 0.42), fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(name || 'ই').charAt(0)}</span>;
+  const avatarEl = (avatar, name, size, level, verified) => (
+    <AvatarFrame src={avatar} name={name} size={size} level={level || 'Free'} verified={!!verified} />
+  );
 
   const levelBadgeEl = (level) => level === 'Gold'
     ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>👑 Gold</span>
@@ -2962,7 +3029,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
       <div>
         <button onClick={() => setChatTarget(null)} style={{ background: 'none', border: 'none', color: '#065f46', fontWeight: 800, fontSize: 14, cursor: 'pointer', padding: '4px 0 10px' }}>← ইনবক্সে ফিরুন</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '10px 14px', marginBottom: 10 }}>
-          {avatarEl(chatTarget.avatar, chatTarget.name, 44)}
+          {avatarEl(chatTarget.avatar, chatTarget.name, 44, chatTarget.level, chatTarget.is_verified)}
           <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>{chatTarget.is_verified && <BlueTick size={18} label />}
           {msgOff && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 10px' }}>🔕 মেসেজ বন্ধ</span>}
         </div>
@@ -3060,10 +3127,10 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownConvs.map((c) => (
             <button
               key={c.user_id}
-              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar, messages_enabled: c.messages_enabled, is_verified: c.is_verified })}
+              onClick={() => setChatTarget({ user_id: c.user_id, name: c.name, avatar: c.avatar, level: c.level, messages_enabled: c.messages_enabled, is_verified: c.is_verified })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
-              {avatarEl(c.avatar, c.name, 50)}
+              {avatarEl(c.avatar, c.name, 50, c.level, c.is_verified)}
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{c.name || 'ইউজার'}</span>{c.is_verified && <BlueTick />}{c.messages_enabled === false && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🔕 মেসেজ বন্ধ</span>}</span>
                 <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: Number(c.unread_count) > 0 ? 900 : 600, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.last_message || ''}</span>
@@ -3090,11 +3157,11 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownUsers.map((u) => (
             <button
               key={u.user_id}
-              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, messages_enabled: u.messages_enabled, is_verified: u.is_verified })}
+              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, level: u.level, messages_enabled: u.messages_enabled, is_verified: u.is_verified })}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
               <span style={{ position: 'relative', flexShrink: 0, display: 'block' }}>
-                {avatarEl(u.avatar, u.name, 50)}
+                {avatarEl(u.avatar, u.name, 50, u.level, u.is_verified)}
                 <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: u.is_online ? '#22c55e' : '#9ca3af', border: '2px solid #04231a', boxSizing: 'border-box' }}></span>
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
