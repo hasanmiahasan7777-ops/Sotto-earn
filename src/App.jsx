@@ -4215,7 +4215,16 @@ function SupportChat({ session }) {
             এখনো কোনো মেসেজ নাই। তোমার সমস্যা লিখে পাঠাও, আমরা উত্তর দিবো।
           </p>
         )}
-        {msgs.map((m) => (
+        {msgs.some((m) => m.is_closed) && <p style={{ textAlign: 'center', fontWeight: 900, color: '#065f46', fontSize: 13, margin: '4px 0' }}>📜 আগের Chat History</p>}
+        {msgs.filter((m) => m.is_closed).map((m) => (
+          <div key={m.id} style={{ ...supportBubbleStyle(m.sender === 'user'), opacity: 0.75 }}>
+            <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'user' ? 'তুমি' : ('🛟 ' + (m.agent_name ? m.agent_name + ' • সাপোর্ট টিম' : 'সাপোর্ট টিম'))}</strong>
+            {m.message}
+            <span style={supportTimeStyle}>{new Date(m.created_at).toLocaleString('bn-BD')}</span>
+          </div>
+        ))}
+        {msgs.some((m) => m.is_closed) && msgs.some((m) => !m.is_closed) && <p style={{ textAlign: 'center', fontWeight: 900, color: '#065f46', fontSize: 13, margin: '4px 0' }}>💬 নতুন Chat</p>}
+        {msgs.filter((m) => !m.is_closed).map((m) => (
           <div key={m.id} style={supportBubbleStyle(m.sender === 'user')}>
             <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'user' ? 'তুমি' : ('🛟 ' + (m.agent_name ? m.agent_name + ' • সাপোর্ট টিম' : 'সাপোর্ট টিম'))}</strong>
             {m.message}
@@ -4657,7 +4666,8 @@ function AdminSupportChat() {
       if (!byUser[m.user_id]) byUser[m.user_id] = { user_id: m.user_id, last: m, unread: 0 };
       if (m.sender === 'user' && !m.is_read) byUser[m.user_id].unread += 1;
     });
-    const list = Object.values(byUser).sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
+    Object.values(byUser).forEach((th) => { th.closed = (data || []).filter((m) => m.user_id === th.user_id).every((m) => m.is_closed); });
+    const list = Object.values(byUser).filter((th) => !th.closed).sort((a, b) => new Date(b.last.created_at) - new Date(a.last.created_at));
     setThreads(list);
     setLoaded(true);
     // User der nam anar chesta (profiles RLS allow na korle ID dekhabe)
@@ -4704,7 +4714,7 @@ function AdminSupportChat() {
     if (!selected) return;
     if (!window.confirm('Problem fix hoise? Chat close kore dibo?')) return;
     await supabase.from('support_messages').insert({ user_id: selected, sender: 'admin', message: '✅ তোমার problem fix হয়েছে। Chat close করা হলো। ধন্যবাদ!', agent_name: agentName.trim() || 'Hasan' });
-    const { error } = await supabase.from('support_messages').delete().eq('user_id', selected);
+    const { error } = await supabase.from('support_messages').update({ is_closed: true }).eq('user_id', selected);
     if (error) { setErr('Close হয়নি: ' + error.message); return; }
     setSelected(null); setMsgs([]); loadThreads();
   }
