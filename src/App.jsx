@@ -4253,8 +4253,8 @@ function AiChat() {
     let reply = localReply(q);
     if (!reply) {
       try {
-        const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Answer in Bangla, short and friendly: ' + q));
-        reply = (await r.text()).slice(0, 900);
+        const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Answer in Bangla, short and friendly: ' + q) + '?model=openai-fast');
+        reply = (await r.text()).slice(0, 900); if (reply.startsWith('{')) reply = 'দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করো।';
       } catch (e) { reply = 'দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করো।'; }
     }
     setBusy(false); setMsgs((m) => [...m, { role: 'ai', text: reply }]);
