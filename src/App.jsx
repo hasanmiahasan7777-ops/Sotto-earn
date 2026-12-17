@@ -3901,7 +3901,7 @@ function Referral() {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');const [myRefs, setMyRefs] = useState([]);
-const [refsLoading, setRefsLoading] = useState(true);const [refStats, setRefStats] = useState(null);
+const [refsLoading, setRefsLoading] = useState(true);const [refStats, setRefStats] = useState(null); const [contest, setContest] = useState(null);
 
   const referralLink = code
     ? `${window.location.origin}/?ref=${encodeURIComponent(code)}`
@@ -3928,6 +3928,7 @@ const [refsLoading, setRefsLoading] = useState(true);const [refStats, setRefStat
   if (data && data.success) setMyRefs(data.referrals || []);
   setRefsLoading(false);
 }).catch(() => setRefsLoading(false));
+supabase.rpc('get_referral_contest').then(({ data }) => { if (data && data.success) setContest(data); }).catch(() => {});
 supabase.rpc('get_my_referral_stats').then(({ data }) => {
   if (data && data.success) setRefStats(data);
 }).catch(() => {});
@@ -3991,6 +3992,31 @@ supabase.rpc('get_my_referral_stats').then(({ data }) => {
           </div>
         ))}
       </div>
+
+      <div style={{ marginTop: 22, textAlign: 'left', background: 'linear-gradient(160deg,#022c22,#065f46)', border: '1.5px solid rgba(250,204,21,.65)', borderRadius: 20, padding: 18, color: '#fff', boxShadow: '0 14px 34px rgba(2,44,34,.35)' }}>
+        <strong style={{ fontSize: 20, color: '#fde68a', display: 'block', textAlign: 'center' }}>🏆 Weekly Referral Contest</strong>
+        <p style={{ textAlign: 'center', color: '#d1fae5', fontWeight: 700, fontSize: 13.5, margin: '6px 0 14px' }}>এই সপ্তাহে সবচেয়ে বেশি বন্ধু আনলেই prize!</p>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+          {[['🥇', '300'], ['🥈', '200'], ['🥉', '100']].map(([medal, prize]) => (
+            <div key={prize} style={{ flex: 1, textAlign: 'center', background: 'rgba(255,255,255,.12)', borderRadius: 14, padding: '12px 4px' }}>
+              <div style={{ fontSize: 24 }}>{medal}</div>
+              <strong style={{ color: '#fde68a', fontSize: 17 }}>{toBnNum(prize)} কয়েন</strong>
+            </div>
+          ))}
+        </div>
+        {!contest || !contest.leaderboard || contest.leaderboard.length === 0 ? (
+          <p style={{ textAlign: 'center', color: '#a7f3d0', fontWeight: 800, margin: '10px 0' }}>এই সপ্তাহে এখনো কেউ referral করেনি, প্রথম হও!</p>
+        ) : contest.leaderboard.map((u, i) => (
+          <div key={u.user_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 14, marginBottom: 8, background: u.is_me ? 'linear-gradient(90deg,#fef3c7,#fde68a)' : 'rgba(255,255,255,.1)', color: u.is_me ? '#78350f' : '#fff' }}>
+            <strong style={{ fontSize: 17, width: 30, textAlign: 'center' }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : toBnNum(i + 1)}</strong>
+            <AvatarFrame src={u.avatar_url} name={u.name} size={36} level="Free" verified={!!u.is_verified} />
+            <span style={{ flex: 1, minWidth: 0, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name}{u.is_me ? ' (তুমি)' : ''}</span>
+            <strong>{toBnNum(u.referrals)} referral</strong>
+            {i < 3 && <span style={{ background: '#facc15', color: '#78350f', fontWeight: 900, fontSize: 12, padding: '3px 9px', borderRadius: 999 }}>{toBnNum([300,200,100][i])} কয়েন</span>}
+          </div>
+        ))}
+      </div>
+
       <h3>আমার রেফারেল ({myRefs.length})</h3>
 {refsLoading ? (
   <p>লোড হচ্ছে...</p>
