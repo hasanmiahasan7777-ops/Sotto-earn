@@ -293,6 +293,8 @@ function bnToEn(str) {
     const hit = bnEnCache.get(str);
     if (hit !== undefined) return hit;
     let out = str;
+    // Online subtitle: 'এখন 1 জন অনলাইন আছেন...' -> '1 people are online now...'
+    out = out.replace(/এখন\s+([0-9০-৯]+)\s+জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।/g, (m, d) => bnDigitsToEn(d) + ' people are online now. Tap a card to see their profile.');
     for (const k of BN_EN_KEYS) {
       if (out.includes(k)) out = out.split(k).join(BN_EN[k]);
     }
@@ -960,7 +962,7 @@ async function submitWithdraw() {
 
             {onlineUsers && (
               <button onClick={() => { setOpenOnline(null); setPage('Online'); window.scrollTo({ top: 0, behavior: 'smooth' }); loadOnlineUsers(); loadTopEarners(); }} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '14px 16px', marginBottom: 12, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}>
-                <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800 }}>{`🟢 এখন অনলাইন: ${onlineUsers.count} জন`}</span>
+                <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e', flexShrink: 0, display: 'inline-block' }}></span>{`এখন অনলাইন: ${onlineUsers.count} জন`}</span>
                 <span style={{ color: '#a7f3d0', fontSize: 22, fontWeight: 800, lineHeight: 1 }}>›</span>
               </button>
             )}
@@ -1004,8 +1006,8 @@ async function submitWithdraw() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (page === 'Online' ? '🟢' : (currentItem?.icon || '👤')))}</div>
-            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? '🟢 এখন অনলাইন' : (currentItem?.title || page))}</h2>
+            {page !== 'Online' && <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (currentItem?.icon || '👤'))}</div>}
+            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? 'এখন অনলাইন' : (currentItem?.title || page))}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
               {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
@@ -1026,7 +1028,6 @@ async function submitWithdraw() {
               <div style={{ marginTop: 16 }}>
                 {(!onlineUsers || onlineUsers.users.length === 0) ? (
                   <div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '28px 16px', textAlign: 'center' }}>
-                    <div style={{ fontSize: 40, marginBottom: 8 }}>🟢</div>
                     <p style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 16, margin: 0 }}>এখন কেউ অনলাইন নেই</p>
                     <p style={{ color: '#6ee7b7', fontSize: 13, margin: '6px 0 0' }}>কেউ অ্যাপে এলেই এখানে দেখা যাবে।</p>
                   </div>
@@ -1068,7 +1069,7 @@ async function submitWithdraw() {
                                   <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
                                 </span>
                                 <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22 }}>{u.name}</h4>
-                                <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>🟢 Online {u.level === 'Gold'
+                                <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: '#22c55e', display: 'inline-block', marginRight: 6 }}></span>Online {u.level === 'Gold'
                                   ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
                                   : u.level === 'Silver'
                                   ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🥈 Silver</span>
@@ -2654,7 +2655,7 @@ const filteredUsers = adminUsers.filter((u) =>
           <p>📧 {u.email}</p>
           <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
           <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
-          <p>{isActive ? '🟢 Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
+          <p>{isActive ? '● Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
           {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
           <button onClick={() => openUserAnalysis(u.id)} style={{ width: '100%', padding: 9, borderRadius: 8, border: 'none', background: '#0f766e', color: '#fff', fontWeight: 800, cursor: 'pointer', marginTop: 6 }}>📊 Analysis — কিভাবে কয়েন আয় করলো</button>
           {limitPick === u.id ? (
