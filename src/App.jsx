@@ -1823,8 +1823,8 @@ p_social_name: socialName.trim()
 // dekhay, manual trigger nai. show_XXXXX() function sudhu Rewarded
 // Interstitial (Telegram Mini App SDK) zone e thake. Alada Vignette/Rewarded
 // zone banale ekhane zone id + script src bosalei spin sesh e ad asbe.
-const MONETAG_SPIN_AD_ZONE = '';
-const MONETAG_SPIN_AD_SRC = ''; // jemon: https://xxxx.com/vignette.min.js
+const MONETAG_SPIN_AD_ZONE = '12513468';
+const MONETAG_SPIN_AD_SRC = 'https://n6wxm.com/vignette.min.js';
 
 function showSpinEndAd() {
   try {
@@ -1841,9 +1841,9 @@ function showSpinEndAd() {
     //    vignette load holei dekhay, rewarded hole show_ function asbe
     if (MONETAG_SPIN_AD_ZONE && MONETAG_SPIN_AD_SRC) {
       const s = document.createElement('script');
-      s.src = MONETAG_SPIN_AD_SRC;
+      // Official vignette tag order: zone age, tarpor src, tarpor DOM e add
       s.dataset.zone = MONETAG_SPIN_AD_ZONE;
-      s.dataset.sdk = 'show_' + MONETAG_SPIN_AD_ZONE;
+      s.src = MONETAG_SPIN_AD_SRC;
       s.async = true;
       s.onload = () => {
         try {
