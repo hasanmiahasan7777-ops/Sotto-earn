@@ -272,6 +272,8 @@ const BN_EN = {
   'কেউ অ্যাপে এলেই এখানে দেখা যাবে।': 'They will appear here when someone opens the app.',
   'জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।': 'people are online now. Tap a card to see their profile.',
   'অনলাইন তালিকা লোড হচ্ছে...': 'Loading online list...',
+  'দিন আগে join করেছে': 'days ago joined',
+  'আজই join করেছে': 'Joined today',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -1001,7 +1003,11 @@ async function submitWithdraw() {
                               <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: '#22c55e', border: '3px solid #065f46' }}></span>
                             </span>
                             <span style={{ flex: 1, minWidth: 0 }}>
-                              <span style={{ display: 'block', color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.level === 'Gold'
+                                ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
+                                : u.level === 'Silver'
+                                ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
+                                : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}</span>
                               <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel}</span>
                               <span style={{ display: 'block', color: '#6ee7b7', fontSize: 12, marginTop: 2 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</span>
                             </span>
@@ -1020,10 +1026,15 @@ async function submitWithdraw() {
                                   <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
                                 </span>
                                 <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22 }}>{u.name}</h4>
-                                <p style={{ color: '#23a55a', margin: '0 0 12px', fontSize: 13, fontWeight: 700 }}>🟢 Online</p>
+                                <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>🟢 Online {u.level === 'Gold'
+                                  ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
+                                  : u.level === 'Silver'
+                                  ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🥈 Silver</span>
+                                  : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>Free</span>}</p>
                                 <div style={{ background: '#2b2d31', borderRadius: 12, padding: '12px 14px' }}>
                                   <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${actLabel}`}</p>
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
+                                  <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{(u.joined_days ?? 0) > 0 ? `📅 ${u.joined_days} দিন আগে join করেছে` : '📅 আজই join করেছে'}</p>
                                 </div>
                               </div>
                             </div>
