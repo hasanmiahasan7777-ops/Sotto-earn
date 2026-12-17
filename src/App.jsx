@@ -73,6 +73,11 @@ const BN_EN = {
   'ধন্যবাদ! অনুগ্রহ করে অপেক্ষা করুন, আমাদের এজেন্ট শীঘ্রই রিপ্লাই করবে।': 'Thank you! Please wait, our agent will reply soon.',
   'এজেন্টের নাম': 'Agent Name',
   'এজেন্টের নাম লিখো': 'Write agent name',
+  'মেসেজ (ঐচ্ছিক)': 'Message (optional)',
+  'অ্যাডমিনকে কিছু বলতে চাইলে এখানে লিখো...': 'Write here if you want to tell the admin something...',
+  'অর্ডার মেসেজ': 'Order Messages',
+  'কোনো অর্ডার মেসেজ নাই': 'No order messages',
+  'তোমার মেসেজ': 'Your message',
   'ইউজার বাছো': 'Choose a user',
   'হ্যালো, আর্নার!': 'Hello, Earner!',
   'হ্যালো,': 'Hello,',
@@ -1195,10 +1200,21 @@ function Services({ onWalletUpdated }) {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 const [myOrders, setMyOrders] = useState([]);
+const [orderMsg, setOrderMsg] = useState('');
+const [myOrderMsgs, setMyOrderMsgs] = useState([]);
 
 async function loadMyOrders() {
   const { data } = await supabase.rpc('get_my_service_orders');
   if (data?.success) setMyOrders(data.orders || []);
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: oms, error: omErr } = await supabase.from('order_messages')
+        .select('*').eq('user_id', user.id)
+        .order('created_at', { ascending: false }).limit(50);
+      if (!omErr && oms) setMyOrderMsgs(oms);
+    }
+  } catch (e) {}
 }
 
 useEffect(() => {
@@ -1222,8 +1238,17 @@ p_social_name: socialName.trim()
     });
     setLoading(false);
     if (data && data.success) {
+      if (orderMsg.trim()) {
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) await supabase.from('order_messages').insert({
+            user_id: user.id, platform: selected.platform, service: selected.service,
+            message: orderMsg.trim().slice(0, 1000)
+          });
+        } catch (e) {}
+      }
       setMessage('✅ অর্ডার হয়েছে!');
-      setLink('');setSocialName('');
+      setLink('');setSocialName('');setOrderMsg('');
       setQty(1);
       setSelected(null);
       if (onWalletUpdated) await onWalletUpdated();await loadMyOrders();
@@ -1249,6 +1274,8 @@ p_social_name: socialName.trim()
           <p><img className="service-logo" src={selected.logo} alt={selected.platform} />{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
           <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
 <input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />
+          <label style={{ display: 'block', textAlign: 'left', fontSize: 13, fontWeight: 800, color: '#065f46', margin: '8px 0 4px' }}>💬 মেসেজ (ঐচ্ছিক)</label>
+          <textarea placeholder="অ্যাডমিনকে কিছু বলতে চাইলে এখানে লিখো..." value={orderMsg} maxLength={1000} rows={3} onChange={(e) => setOrderMsg(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', borderRadius: 12, border: '1px solid #a7f3d0', padding: 10, fontFamily: 'inherit', resize: 'vertical' }} />
           <input type="number" min="1" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
           <p>মোট: {selected.price * qty} কয়েন</p>
           <button onClick={handleOrder} disabled={loading}>{loading ? 'অর্ডার হচ্ছে...' : 'অর্ডার করো'}</button>
@@ -1267,6 +1294,18 @@ p_social_name: socialName.trim()
         <span className={`order-status status-${o.status}`}>
           {o.status === 'pending' ? '⏳ Pending' : o.status === 'completed' ? '✅ Complete' : '❌ Rejected — কয়েন ফেরত দেওয়া হয়েছে'}
         </span>
+      </div>
+    ))}
+  </div>
+)}
+{myOrderMsgs.length > 0 && (
+  <div className="my-orders">
+    <h3 className="my-orders-title">💬 তোমার মেসেজ</h3>
+    {myOrderMsgs.map((m) => (
+      <div className="my-order-item" key={m.id}>
+        <strong>{m.platform} {m.service}</strong>
+        <p>💬 {m.message}</p>
+        <p>🕒 {new Date(m.created_at).toLocaleString('bn-BD')}</p>
       </div>
     ))}
   </div>
@@ -2176,6 +2215,8 @@ async function rejectWithdrawal(id) {
 }
 const [orders, setOrders] = useState([]);
 const [ordLoading, setOrdLoading] = useState(true);
+const [orderMsgs, setOrderMsgs] = useState([]);
+const [orderMsgNames, setOrderMsgNames] = useState({});
 
 async function loadOrders() {
   setOrdLoading(true);
@@ -2187,6 +2228,25 @@ async function loadOrders() {
     setOrders(data?.orders || []);
   }
   setOrdLoading(false);
+  // Order message load (table na thakle khali dekhabe, crash hobe na)
+  try {
+    const { data: oms, error: omErr } = await supabase.from('order_messages')
+      .select('*').order('created_at', { ascending: false }).limit(100);
+    if (!omErr && oms) {
+      setOrderMsgs(oms);
+      const ids = [...new Set(oms.map((m) => m.user_id))];
+      if (ids.length > 0) {
+        const { data: profs } = await supabase.from('profiles').select('id, full_name').in('id', ids);
+        if (profs) {
+          const map = {};
+          profs.forEach((p) => { if (p.full_name) map[p.id] = p.full_name; });
+          setOrderMsgNames(map);
+        }
+      }
+    } else {
+      setOrderMsgs([]);
+    }
+  } catch (e) { setOrderMsgs([]); }
 }
 
 useEffect(() => {
@@ -2676,7 +2736,22 @@ const filteredUsers = adminUsers.filter((u) =>
     ))}
   </div>
 )}</>)}
-{adminTab === 'orders' && (<><h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
+{adminTab === 'orders' && (<><h2 style={{ marginTop: '24px' }}>💬 অর্ডার মেসেজ</h2>
+{orderMsgs.length === 0 ? (
+  <p className="admin-empty">কোনো অর্ডার মেসেজ নাই</p>
+) : (
+  <div className="admin-list">
+    {orderMsgs.map((m) => (
+      <div className="admin-item" key={m.id}>
+        <strong>{m.platform} {m.service}</strong>
+        <p>👤 {orderMsgNames[m.user_id] || String(m.user_id).slice(0, 8)}</p>
+        <p>💬 {m.message}</p>
+        <p>🕒 {new Date(m.created_at).toLocaleString('bn-BD')}</p>
+      </div>
+    ))}
+  </div>
+)}
+<h2 style={{ marginTop: '24px' }}>🛍️ Service Orders</h2>
 {ordLoading ? (
   <p>লোড হচ্ছে...</p>
 ) : orders.length === 0 ? (
