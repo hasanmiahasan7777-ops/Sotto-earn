@@ -701,12 +701,15 @@ const FRAME_CSS = `
   .sotto-frame-ring,.sotto-frame-halo,.sotto-frame-sparkle,.sotto-frame-crown { animation:none !important; }
 }`;
 function AvatarFrame({ src, name = '', size = 52, level = 'Free', verified = false, blur = false, fallback = null, style = {} }) {
-  const isGold = level === 'Gold';
+  const isCrown = level === 'Crown';
+  const isGold = level === 'Gold' || isCrown;
   const isSilver = level === 'Silver';
   const verifiedPad = verified ? Math.max(2, Math.round(size * 0.05)) : 0;
   const framePad = isGold || isSilver ? Math.max(3, Math.round(size * 0.075)) : Math.max(2, Math.round(size * 0.05));
   const inset = verifiedPad + framePad;
-  const metallic = isGold
+  const metallic = isCrown
+    ? 'conic-gradient(from 0deg,#4c1d95,#7c3aed 18%,#facc15 38%,#ffffff 50%,#a855f7 68%,#f59e0b 86%,#4c1d95)'
+    : isGold
     ? 'conic-gradient(from 0deg,#78350f,#b45309 10%,#f59e0b 22%,#fff7cc 34%,#facc15 46%,#92400e 58%,#fde68a 70%,#d97706 82%,#fef3c7 92%,#78350f)'
     : isSilver
       ? 'conic-gradient(from 0deg,#334155,#94a3b8 12%,#ffffff 26%,#cbd5e1 40%,#f8fafc 52%,#64748b 64%,#e2e8f0 78%,#ffffff 90%,#334155)'
@@ -752,7 +755,8 @@ function AvatarFrame({ src, name = '', size = 52, level = 'Free', verified = fal
       {sparkles.map((sp, i) => (
         <span key={i} aria-hidden="true" className="sotto-frame-sparkle" style={{ position: 'absolute', top: sp.top, bottom: sp.bottom, left: sp.left, right: sp.right, color: sparkleColor, fontSize: Math.round(size * 0.2 * sp.scale), lineHeight: 1, textShadow: '0 0 7px ' + sparkleColor + ', 0 1px 2px rgba(0,0,0,.35)', animationDelay: sp.delay, pointerEvents: 'none', zIndex: 2 }}>✦</span>
       ))}
-      {verified && size >= 44 && (
+      {isCrown && size >= 44 && (<span aria-hidden="true" style={{ position: 'absolute', left: '50%', bottom: -Math.max(7, Math.round(size * 0.11)), transform: 'translateX(-50%)', zIndex: 4, whiteSpace: 'nowrap', background: 'linear-gradient(135deg,#7c3aed,#facc15)', border: '2px solid #fff', borderRadius: 999, padding: '1px 8px', color: '#fff', fontSize: size >= 72 ? 11 : 9, fontWeight: 1000, boxShadow: '0 3px 9px rgba(124,58,237,.6)', pointerEvents: 'none' }}>👑 Crown</span>)}
+      {verified && !isCrown && size >= 44 && (
         <span aria-hidden="true" style={{ position: 'absolute', left: '50%', bottom: -Math.max(7, Math.round(size * 0.11)), transform: 'translateX(-50%)', zIndex: 3, display: 'inline-flex', alignItems: 'center', gap: 3, whiteSpace: 'nowrap', background: 'linear-gradient(145deg,#38bdf8,#1d9bf0 55%,#0369a1)', border: '2px solid #fff', borderRadius: 999, padding: size >= 72 ? '2px 9px' : '1px 6px', color: '#fff', fontSize: size >= 72 ? 11 : 9, fontWeight: 1000, lineHeight: 1.25, boxShadow: '0 3px 9px rgba(3,105,161,.6)', pointerEvents: 'none' }}>
           ✓{size >= 72 ? ' Verified' : ''}
         </span>
