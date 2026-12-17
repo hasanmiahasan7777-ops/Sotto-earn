@@ -504,6 +504,13 @@ const BN_EN = {
   '🔍 পোস্ট বা ইউজারের নাম সার্চ করো': '🔍 Search posts or user name',
   'পোস্ট মনিটাইজেশন': 'Post Monetization',
   'জন্ম তারিখ (Date of Birth)': 'Date of Birth',
+  '👁️ Reach / ভিউ': '👁️ Reach / Views',
+  '💰 আয় কয়েন': '💰 Coins Earned',
+  '👍 লাইক —': '👍 Likes —',
+  '💬 কমেন্ট —': '💬 Comments —',
+  '↗️ শেয়ার —': '↗️ Shares —',
+  '🔁 রিপোস্ট —': '🔁 Reposts —',
+  'ভিউ কোথা থেকে এসেছে': 'Where views came from',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -1757,6 +1764,7 @@ function MonetizationPage() {
   const [income, setIncome] = useState(null);
   const [mStatus, setMStatus] = useState(null);
   const [sources, setSources] = useState({});
+  const [detail, setDetail] = useState(null);
   const [applyMsg, setApplyMsg] = useState('');
   const [applying, setApplying] = useState(false);
   function loadMStatus() { supabase.rpc('get_monetization_status').then(({ data }) => { if (data?.success) setMStatus(data); }).catch(() => {}); }
@@ -1853,7 +1861,7 @@ function MonetizationPage() {
       ) : posts.length === 0 ? (
         <EmptyState icon="📸" title="এখনো কোনো পোস্ট নাই" sub="For You পেজে গিয়ে ছবি পোস্ট করো, ভিউ এলেই এখানে দেখা যাবে।" />
       ) : posts.map((post) => (
-        <div key={post.id} style={{ display: 'flex', gap: 12, background: '#fff', border: '1px solid #d1fae5', borderRadius: 16, padding: 10, marginBottom: 10, boxShadow: '0 6px 18px rgba(4,35,26,.08)' }}>
+        <div key={post.id} onClick={() => setDetail(post)} style={{ display: 'flex', gap: 12, background: '#fff', border: '1px solid #e4e6eb', borderRadius: 16, padding: 10, marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,.1)', cursor: 'pointer' }}>
           <img src={post.media_url} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 12, flexShrink: 0, background: '#ecfdf5' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <strong style={{ color: '#064e3b', fontSize: 14, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.caption || 'ক্যাপশন নাই'}</strong>
@@ -1879,6 +1887,51 @@ function MonetizationPage() {
           </div>
         </div>
       ))}
+      {detail && (
+        <div onClick={() => setDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 9998, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, maxHeight: '92vh', overflowY: 'auto', boxSizing: 'border-box' }}>
+            <img src={detail.media_url} alt="" style={{ width: '100%', maxHeight: 320, objectFit: 'cover', display: 'block', borderRadius: '20px 20px 0 0' }} />
+            <div style={{ padding: 18 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: 17, color: '#050505' }}>📊 পোস্ট অ্যানালিটিক্স</strong>
+                <button onClick={() => setDetail(null)} style={{ width: 34, height: 34, borderRadius: '50%', border: 'none', background: '#e4e6eb', fontSize: 15, cursor: 'pointer' }}>✕</button>
+              </div>
+              <p style={{ margin: '6px 0 0', color: '#65676b', fontWeight: 700, fontSize: 13 }}>{detail.caption || 'ক্যাপশন নাই'} · {feedTimeLabel(detail.created_at)}</p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+                <div style={{ flex: 1, background: '#e7f3ff', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
+                  <strong style={{ fontSize: 20, display: 'block', color: '#1877f2' }}>{toBnNum(detail.view_count || 0)}</strong><small style={{ fontWeight: 800, color: '#65676b' }}>👁️ Reach / ভিউ</small>
+                </div>
+                <div style={{ flex: 1, background: '#f0f2f5', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
+                  <strong style={{ fontSize: 20, display: 'block', color: '#050505' }}>{toBnNum((detail.like_count || 0) + (detail.comment_count || 0) + (detail.share_count || 0) + (detail.repost_count || 0))}</strong><small style={{ fontWeight: 800, color: '#65676b' }}>Engagement</small>
+                </div>
+                <div style={{ flex: 1, background: '#fef3c7', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
+                  <strong style={{ fontSize: 20, display: 'block', color: '#92400e' }}>{toBnNum(Math.floor((detail.view_count || 0) / 1000) * 10)}</strong><small style={{ fontWeight: 800, color: '#65676b' }}>💰 আয় কয়েন</small>
+                </div>
+              </div>
+              <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 9, fontSize: 14.5, fontWeight: 700, color: '#050505' }}>
+                <span>👍 লাইক — {toBnNum(detail.like_count || 0)}</span>
+                <span>💬 কমেন্ট — {toBnNum(detail.comment_count || 0)}</span>
+                <span>↗️ শেয়ার — {toBnNum(detail.share_count || 0)}</span>
+                <span>🔁 রিপোস্ট — {toBnNum(detail.repost_count || 0)}</span>
+              </div>
+              <strong style={{ display: 'block', marginTop: 18, color: '#050505', fontSize: 15 }}>ভিউ কোথা থেকে এসেছে</strong>
+              <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {[['📸 For You', sources[detail.id]?.foryou || 0], ['🔥 ট্রেন্ডিং', sources[detail.id]?.trending || 0], ['👥 Following', sources[detail.id]?.following || 0], ['🔍 সার্চ', sources[detail.id]?.search || 0]].map(([label, val]) => (
+                  <div key={label}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, fontWeight: 800, color: '#65676b' }}>
+                      <span>{label}</span><span>{toBnNum(val)} ভিউ</span>
+                    </div>
+                    <div style={{ height: 8, background: '#f0f2f5', borderRadius: 999, marginTop: 4, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: (detail.view_count ? Math.round((val / detail.view_count) * 100) : 0) + '%', background: '#1877f2', borderRadius: 999 }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
