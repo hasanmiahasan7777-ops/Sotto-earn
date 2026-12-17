@@ -1591,7 +1591,10 @@ function GroupsPanel({ session }) {
         <p style={{ textAlign: 'center', color: '#65676b', fontWeight: 900, margin: '24px 0' }}>Groups লোড হচ্ছে...</p>
       ) : groups.length === 0 ? (
         <EmptyState icon="👥" title="এখনো কোনো group নাই" sub="প্রথম group টা তুমিই তৈরি করো!" />
-      ) : groups.map((g) => (
+      ) : (
+        <>
+          {groups.some((g) => !g.is_member) && <strong style={{ display: 'block', fontSize: 17, color: '#050505', margin: '4px 2px 10px' }}>✨ Suggested for you</strong>}
+          {groups.filter((g) => !g.is_member).map((g) => (
         <div key={g.id} style={{ background: '#fff', borderRadius: 16, padding: 14, marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,.1)', display: 'flex', gap: 12, alignItems: 'center' }}>
           <span style={{ width: 64, height: 64, borderRadius: 16, background: 'linear-gradient(135deg,#1877f2,#42b883)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, flexShrink: 0 }}>👥</span>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -1605,7 +1608,21 @@ function GroupsPanel({ session }) {
             <button onClick={() => toggleJoin(g)} style={{ padding: '10px 20px', borderRadius: 10, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Join</button>
           )}
         </div>
-      ))}
+          ))}
+          {groups.some((g) => g.is_member) && <strong style={{ display: 'block', fontSize: 17, color: '#050505', margin: '16px 2px 10px' }}>👥 Your groups</strong>}
+          {groups.filter((g) => g.is_member).map((g) => (
+        <div key={g.id} style={{ background: '#fff', borderRadius: 16, padding: 14, marginBottom: 10, boxShadow: '0 1px 4px rgba(0,0,0,.1)', display: 'flex', gap: 12, alignItems: 'center' }}>
+          <span style={{ width: 64, height: 64, borderRadius: 16, background: 'linear-gradient(135deg,#1877f2,#42b883)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 30, flexShrink: 0 }}>👥</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ color: '#050505', fontSize: 16, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name}</strong>
+            <small style={{ color: '#65676b', fontWeight: 700, display: 'block' }}>{toBnNum(g.member_count || 0)} members{g.is_owner ? ' · তুমি Owner' : ''}</small>
+            {g.description && <small style={{ color: '#65676b', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.description}</small>}
+          </div>
+          <button onClick={() => setOpen(g)} style={{ padding: '10px 18px', borderRadius: 10, border: 'none', background: '#e7f3ff', color: '#1877f2', fontWeight: 900, fontSize: 14, cursor: 'pointer', flexShrink: 0 }}>Open</button>
+        </div>
+          ))}
+        </>
+      )}
     </div>
   );
 }
