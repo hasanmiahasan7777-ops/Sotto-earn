@@ -1137,6 +1137,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const [viewCount, setViewCount] = useState(Number(post.view_count || 0));
   const [captionText, setCaptionText] = useState(post.caption || '');
   const [editingCaption, setEditingCaption] = useState(false);
+  const [profileCard, setProfileCard] = useState(null);
   const [captionDraft, setCaptionDraft] = useState(post.caption || '');
   const cardRef = useRef(null);
   const isAdmin = userRole === 'admin' || userRole === 'moderator';
@@ -1165,6 +1166,13 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
     setReported(!!post.reported_by_me);
   }, [post.id, post.feed_id]);
 
+  async function openProfile() {
+    setProfileCard({ name: post.name, avatar_url: post.avatar, is_verified: post.is_verified, follower_count: post.follower_count || 0, loading: true });
+    try {
+      const { data } = await supabase.rpc('get_public_profile', { p_user_id: post.user_id });
+      if (data?.success) setProfileCard(data.profile);
+    } catch (e) {}
+  }
   async function toggleLike() {
     if (busy) return;
     const prevLiked = liked;
@@ -1338,10 +1346,10 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         </div>
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 10px' }}>
-        <AvatarFrame src={post.avatar} name={post.name} size={46} level={post.level || 'Free'} verified={!!post.is_verified} />
+        <div onClick={openProfile} style={{ cursor: 'pointer', flexShrink: 0 }}><AvatarFrame src={post.avatar} name={post.name} size={46} level={post.level || 'Free'} verified={!!post.is_verified} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <strong style={{ color: '#064e3b', fontSize: 15.5 }}>{post.name || 'ইউজার'}</strong>
+            <strong onClick={openProfile} style={{ color: '#064e3b', fontSize: 15.5, cursor: 'pointer' }}>{post.name || 'ইউজার'}</strong>
             {post.is_verified && <BlueTick size={16} />}
             {post.level === 'Gold' && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>👑 Gold</span>}
             {post.level === 'Silver' && <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>🥈 Silver</span>}
