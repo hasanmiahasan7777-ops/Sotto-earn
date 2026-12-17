@@ -26,6 +26,11 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  'SottoEarn App Install করো': 'Install SottoEarn App',
+  'Home স্ক্রিন থেকে সরাসরি খুলো': 'Open directly from home screen',
+  'ইনস্টল': 'Install',
+  'মনিটাইজেশন চালু': 'Monetization ON',
+  'ট্রেন্ডিং': 'Trending',
   'মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!': 'People are now earning the most coins by playing games!',
   '১ মিনিট গেম খেললেই ১ কয়েন': 'Play games for 1 minute, get 1 coin',
   '১০০টি নতুন গেম এসেছে, এখনই খেলুন!': '100 new games are here, play now!',
