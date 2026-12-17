@@ -1247,7 +1247,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   });
 
   return (
-    <article style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 12, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 4px 16px rgba(245,158,11,.35)' : '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12, textAlign: 'left' }}>
+    <article style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 0, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 4px 16px rgba(245,158,11,.35)' : '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12, textAlign: 'left' }}>
       {post.is_repost && post.reposted_by && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', background: 'linear-gradient(90deg,#ecfdf5,#fef3c7)', borderBottom: '1px solid #d1fae5' }}>
           <span style={{ fontSize: 15 }}>🔁</span>
@@ -1375,6 +1375,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
   const [posting, setPosting] = useState(false);
   const [msg, setMsg] = useState('');
   const [showReports, setShowReports] = useState(false);
+  const [showComposer, setShowComposer] = useState(false);
   const [reports, setReports] = useState(null);
   const fileRef = useRef(null);
   const isAdmin = userRole === 'admin' || userRole === 'moderator';
@@ -1437,7 +1438,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
       if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
       setCaption('');
       clearFile();
-      setMsg('🎉 পোস্ট হয়েছে!');
+      setMsg('🎉 পোস্ট হয়েছে!'); setShowComposer(false);
       if (filter !== 'all') setFilter('all');
       else loadFeed('all');
     } catch (e) {
@@ -1455,8 +1456,14 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
   });
 
   return (
-    <div style={{ marginTop: 10, textAlign: 'left', background: '#f0f2f5', borderRadius: 14, padding: '10px 8px 4px', marginLeft: -6, marginRight: -6 }}>
-      <div style={{ background: '#fff', border: '1px solid #e4e6eb', borderRadius: 12, padding: 14, boxShadow: '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12 }}>
+    <div style={{ textAlign: 'left', background: '#f0f2f5', minHeight: '100vh', padding: '0 0 90px', margin: '0 -16px' }}>
+      {showComposer && (
+      <div onClick={() => setShowComposer(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 9998, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: '18px 18px 0 0', padding: 16, width: '100%', maxWidth: 560, boxSizing: 'border-box', maxHeight: '88vh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <strong style={{ fontSize: 17, color: '#050505' }}>পোস্ট তৈরি করো</strong>
+          <button onClick={() => setShowComposer(false)} style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: '#e4e6eb', fontSize: 16, cursor: 'pointer' }}>✕</button>
+        </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <AvatarFrame src={profileAvatar} name={profileName} size={42} level={myLevel || 'Free'} verified={!!profileVerified} />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -1499,8 +1506,10 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         <small style={{ display: 'block', marginTop: 9, color: '#65676b', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 20MB</small>
         {msg && <p style={{ margin: '10px 0 0', color: '#1877f2', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
       </div>
+      </div>
+      )}
 
-      <div style={{ display: 'flex', gap: 6, background: '#fff', border: '1px solid #e4e6eb', borderRadius: 12, padding: 5, marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,.12)' }}>
+      <div style={{ display: 'flex', gap: 6, background: '#fff', borderBottom: '1px solid #e4e6eb', padding: '6px 8px 0', marginBottom: 10, position: 'sticky', top: 0, zIndex: 50, boxShadow: '0 1px 4px rgba(0,0,0,.12)' }}>
         <button onClick={() => setFilter('all')} style={tabBtn(filter === 'all')}>📸 For You</button>
         <button onClick={() => setFilter('trending')} style={tabBtn(filter === 'trending')}>🔥 ট্রেন্ডিং</button>
         <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
@@ -1544,6 +1553,8 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
           onRepostRemoved={(fid) => setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid))}
           onDeleted={(id) => setPosts((prev) => (prev || []).filter((x) => x.id !== id))} />
       ))}
+      <button onClick={() => setShowComposer(true)} aria-label="নতুন পোস্ট"
+        style={{ position: 'fixed', right: 18, bottom: 92, width: 60, height: 60, borderRadius: '50%', border: 'none', background: '#1877f2', color: '#fff', fontSize: 34, fontWeight: 300, lineHeight: 1, cursor: 'pointer', boxShadow: '0 8px 24px rgba(24,119,242,.55)', zIndex: 9997 }}>+</button>
     </div>
   );
 }
@@ -2338,6 +2349,8 @@ async function submitWithdraw() {
               <p>SottoEarn-এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে।</p>
             </section>
           </>
+        ) : page === 'Feed' ? (
+          <FeedPage session={session} userRole={userRole} profileAvatar={profileAvatar} profileName={profileName} profileVerified={profileVerified} myLevel={myLevel} />
         ) : (
           <section className="page-card">
             <button className="back-btn" onClick={() => setPage('Home')}>
@@ -2737,8 +2750,6 @@ async function submitWithdraw() {
   <SettingsPage session={session} darkMode={darkMode} setDarkMode={setDarkMode} reminderOn={reminderOn} setReminderOn={setReminderOn} />
 )}{page === 'Leaderboard' && (
   <WeeklyLeaderboard />
-)}{page === 'Feed' && (
-  <FeedPage session={session} userRole={userRole} profileAvatar={profileAvatar} profileName={profileName} profileVerified={profileVerified} myLevel={myLevel} />
 )}{page === 'Faq' && (
   <FaqPage />
 )}{page === 'Terms' && (
