@@ -257,6 +257,16 @@ const BN_EN = {
   'বন্ধ': 'Off',
   'ফেরত': 'Refund',
   'নাই': 'none',
+  'এখন অনলাইন:': 'Online now:',
+  'জন': 'people',
+  'গেম খেলছে': 'playing games',
+  'টাস্ক করছে': 'doing tasks',
+  'ভিডিও অ্যাড দেখছে': 'watching video ads',
+  'অ্যাপে আছে': 'in the app',
+  'ইউজার —': 'User —',
+  'এখন:': 'Now:',
+  'এইমাত্র active': 'Active just now',
+  'মিনিট আগে active': 'minutes ago active',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -380,7 +390,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -465,7 +475,7 @@ useEffect(() => {
   supabase.rpc('touch_last_seen');
   loadMyLimit();
   loadProfile();
-  const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 120000);
+  const hb = setInterval(() => { supabase.rpc('touch_last_seen'); }, 60000);
   return () => clearInterval(hb);
 }, [session]);async function loadProfile() {
   const { data: { user } } = await supabase.auth.getUser();
@@ -693,6 +703,14 @@ async function loadLiveActs() {
   } catch (e) { /* ticker how-to text dekhabe */ }
 }
 useEffect(() => { loadLiveActs(); const t = setInterval(loadLiveActs, 60000); return () => clearInterval(t); }, []);
+async function loadOnlineUsers() {
+  try {
+    const { data, error } = await supabase.rpc('get_online_users');
+    if (!error && data?.success && Array.isArray(data.users)) setOnlineUsers(data);
+    else setOnlineUsers(null);
+  } catch (e) { setOnlineUsers(null); }
+}
+useEffect(() => { loadOnlineUsers(); const t = setInterval(loadOnlineUsers, 30000); return () => clearInterval(t); }, []);
 
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
@@ -883,6 +901,50 @@ async function submitWithdraw() {
                 এখন উত্তোলন করুন →
               </button>
             </section>
+
+            {onlineUsers && (
+              <section style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '12px 14px', marginBottom: 12 }}>
+                <h3 style={{ color: '#a7f3d0', margin: '0 0 8px', fontSize: 16 }}>{`🟢 এখন অনলাইন: ${onlineUsers.count} জন`}</h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {onlineUsers.users.map((u, i) => {
+                    const actLabel = { game_reward: '🎮 গেম খেলছে', task_reward: '📋 টাস্ক করছে', task_approve: '📋 টাস্ক করছে', video_ad: '🎬 ভিডিও অ্যাড দেখছে', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', daily_bonus: '🎁 ডেইলি বোনাস', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', active: 'অ্যাপে আছে' }[u.activity] || 'অ্যাপে আছে';
+                    const isOpen = openOnline && openOnline.idx === i;
+                    return (
+                      <button key={i} onClick={() => setOpenOnline(isOpen ? null : { idx: i, user: u, actLabel })} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: isOpen ? 'rgba(167,243,208,0.3)' : 'rgba(255,255,255,0.12)', color: '#ecfdf5', border: '1px solid rgba(167,243,208,0.4)', borderRadius: 999, padding: '4px 10px 4px 4px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                        <span style={{ position: 'relative', width: 26, height: 26, flexShrink: 0 }}>
+                          {u.avatar
+                            ? <img src={u.avatar} alt={u.name} style={{ width: 26, height: 26, borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
+                            : <span style={{ width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800 }}>{(u.name || 'ই').charAt(0)}</span>}
+                          <span style={{ position: 'absolute', right: -1, bottom: -1, width: 9, height: 9, borderRadius: '50%', background: '#22c55e', border: '2px solid #065f46' }}></span>
+                        </span>
+                        {`${u.name} — ${actLabel}`}
+                      </button>
+                    );
+                  })}
+                </div>
+                {openOnline && (
+                  <div style={{ marginTop: 12, background: '#1e1f22', borderRadius: 14, overflow: 'hidden', border: '1px solid #3f4147', maxWidth: 340 }}>
+                    <div style={{ height: 52, background: 'linear-gradient(135deg,#0aa15f,#f59e0b)', position: 'relative' }}>
+                      <button onClick={() => setOpenOnline(null)} aria-label="Close" style={{ position: 'absolute', top: 6, right: 8, background: 'rgba(0,0,0,0.45)', color: '#fff', border: 'none', borderRadius: '50%', width: 26, height: 26, fontSize: 14, cursor: 'pointer', lineHeight: 1 }}>✕</button>
+                    </div>
+                    <div style={{ padding: '0 16px 16px' }}>
+                      <span style={{ position: 'relative', display: 'block', width: 72, height: 72, marginTop: -36 }}>
+                        {openOnline.user.avatar
+                          ? <img src={openOnline.user.avatar} alt={openOnline.user.name} style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', border: '5px solid #1e1f22', display: 'block', boxSizing: 'border-box' }} />
+                          : <span style={{ width: 72, height: 72, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 800, border: '5px solid #1e1f22', boxSizing: 'border-box' }}>{(openOnline.user.name || 'ই').charAt(0)}</span>}
+                        <span style={{ position: 'absolute', right: 4, bottom: 4, width: 16, height: 16, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
+                      </span>
+                      <h4 style={{ color: '#fff', margin: '8px 0 2px', fontSize: 20 }}>{openOnline.user.name}</h4>
+                      <p style={{ color: '#23a55a', margin: '0 0 10px', fontSize: 13, fontWeight: 700 }}>🟢 Online</p>
+                      <div style={{ background: '#2b2d31', borderRadius: 10, padding: '10px 12px' }}>
+                        <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${openOnline.actLabel}`}</p>
+                        <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{openOnline.user.minutes_ago > 0 ? `${openOnline.user.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
 
             <div className="earning-stats">
               <div>
