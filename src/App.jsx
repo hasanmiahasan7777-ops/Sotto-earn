@@ -128,7 +128,7 @@ const BN_EN = {
   'ভিডিও': 'Video',
   'ছবি/ভিডিও পাঠাও': 'Send photo/video',
   'আপলোড হচ্ছে...': 'Uploading...',
-  'ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB': 'Photo max 5MB, video max 20MB',
+  'ছবি সর্বোচ্চ 20MB, ভিডিও সর্বোচ্চ 50MB': 'Photo max 20MB, video max 50MB',
   'শুধু ছবি বা ভিডিও দেওয়া যাবে': 'Only photo or video allowed',
   'আপলোড হয়নি': 'Upload failed',
   'ধন্যবাদ! অনুগ্রহ করে অপেক্ষা করুন, আমাদের এজেন্ট শীঘ্রই রিপ্লাই করবে।': 'Thank you! Please wait, our agent will reply soon.',
@@ -1364,7 +1364,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   );
 }
 
-function FeedPage({ session, userRole }) {
+function FeedPage({ session, userRole, profileAvatar, profileName, profileVerified, myLevel }) {
   const uid = session?.user?.id;
   const [filter, setFilter] = useState('all');
   const [posts, setPosts] = useState(null);
@@ -1405,8 +1405,8 @@ function FeedPage({ session, userRole }) {
     const isImage = f.type && f.type.startsWith('image/');
     const isVideo = f.type && f.type.startsWith('video/');
     if (!isImage && !isVideo) { setMsg('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
-    const maxBytes = isImage ? 5 * 1024 * 1024 : 20 * 1024 * 1024;
-    if (f.size > maxBytes) { setMsg('ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB'); return; }
+    const maxBytes = isImage ? 20 * 1024 * 1024 : 50 * 1024 * 1024;
+    if (f.size > maxBytes) { setMsg('ছবি সর্বোচ্চ 20MB, ভিডিও সর্বোচ্চ 50MB'); return; }
     if (preview) { try { URL.revokeObjectURL(preview); } catch (e) {} }
     setFile(f);
     try { setPreview(URL.createObjectURL(f)); } catch (e) { setPreview(''); }
@@ -1458,7 +1458,9 @@ function FeedPage({ session, userRole }) {
   return (
     <div style={{ marginTop: 10, textAlign: 'left', background: '#f0f2f5', borderRadius: 14, padding: '10px 8px 4px', marginLeft: -6, marginRight: -6 }}>
       <div style={{ background: '#fff', border: '1px solid #e4e6eb', borderRadius: 12, padding: 14, boxShadow: '0 1px 4px rgba(0,0,0,.16)', marginBottom: 12 }}>
-        <strong style={{ color: '#050505', fontSize: 16, display: 'block', marginBottom: 10 }}>পোস্ট তৈরি করো</strong>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+          <AvatarFrame src={profileAvatar} name={profileName} size={42} level={myLevel || 'Free'} verified={!!profileVerified} />
+          <div style={{ flex: 1, minWidth: 0 }}>
         <textarea
           placeholder="তুমি কি ভাবছো?"
           value={caption}
@@ -1467,6 +1469,8 @@ function FeedPage({ session, userRole }) {
           onChange={(e) => setCaption(e.target.value)}
           style={{ width: '100%', padding: '12px 14px', borderRadius: 20, border: '1px solid #e4e6eb', fontSize: 15, background: '#f0f2f5', color: '#1f2937', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
         />
+          </div>
+        </div>
         {preview && file && (
           <div style={{ position: 'relative', marginTop: 10, borderRadius: 16, overflow: 'hidden', background: '#000' }}>
             {file.type.startsWith('video/')
@@ -1493,7 +1497,7 @@ function FeedPage({ session, userRole }) {
             {posting ? 'আপলোড হচ্ছে...' : '📤 পোস্ট করো'}
           </button>
         </div>
-        <small style={{ display: 'block', marginTop: 9, color: '#65676b', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB</small>
+        <small style={{ display: 'block', marginTop: 9, color: '#65676b', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 20MB, ভিডিও সর্বোচ্চ 50MB</small>
         {msg && <p style={{ margin: '10px 0 0', color: '#1877f2', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
       </div>
 
@@ -2340,8 +2344,8 @@ async function submitWithdraw() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            {page !== 'Online' && (page === 'Profile' ? <div style={{ display: 'flex', justifyContent: 'center', margin: '16px auto 14px' }}><AvatarFrame src={profileAvatar} name={profileName} size={76} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div> : <div className="page-icon">{page === 'NotifDetail' ? '🔔' : (page === 'Messages' ? '📩' : (currentItem?.icon || '👤'))}</div>)}
-            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? 'এখন অনলাইন' : (page === 'Messages' ? 'মেসেজ' : (currentItem?.title || page)))}</h2>
+            {page !== 'Online' && page !== 'Feed' && (page === 'Profile' ? <div style={{ display: 'flex', justifyContent: 'center', margin: '16px auto 14px' }}><AvatarFrame src={profileAvatar} name={profileName} size={76} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" /></div> : <div className="page-icon">{page === 'NotifDetail' ? '🔔' : (page === 'Messages' ? '📩' : (currentItem?.icon || '👤'))}</div>)}
+            {page !== 'Feed' && <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? 'এখন অনলাইন' : (page === 'Messages' ? 'মেসেজ' : (currentItem?.title || page)))}</h2>}
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
               {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
@@ -2362,7 +2366,7 @@ async function submitWithdraw() {
               {page === 'Faq' && 'সাধারণ প্রশ্নের উত্তর এখানে পাবে।'}
               {page === 'Terms' && 'SottoEarn ব্যবহারের নিয়ম ও গোপনীয়তা নীতি।'}
               {page === 'Leaderboard' && 'সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।'}
-              {page === 'Feed' && 'সবার ছবি, ভিডিও আর রিলস দেখো।'}
+              
             </p>
 
             {page === 'Online' && (
@@ -2735,7 +2739,7 @@ async function submitWithdraw() {
 )}{page === 'Leaderboard' && (
   <WeeklyLeaderboard />
 )}{page === 'Feed' && (
-  <FeedPage session={session} userRole={userRole} />
+  <FeedPage session={session} userRole={userRole} profileAvatar={profileAvatar} profileName={profileName} profileVerified={profileVerified} myLevel={myLevel} />
 )}{page === 'Faq' && (
   <FaqPage />
 )}{page === 'Terms' && (
@@ -3750,8 +3754,8 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
     const isImage = file.type && file.type.startsWith('image/');
     const isVideo = file.type && file.type.startsWith('video/');
     if (!isImage && !isVideo) { setErr('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
-    const maxBytes = isImage ? 5 * 1024 * 1024 : 20 * 1024 * 1024;
-    if (file.size > maxBytes) { setErr('ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB'); return; }
+    const maxBytes = isImage ? 20 * 1024 * 1024 : 50 * 1024 * 1024;
+    if (file.size > maxBytes) { setErr('ছবি সর্বোচ্চ 20MB, ভিডিও সর্বোচ্চ 50MB'); return; }
     setUploading(true);
     setErr('');
     try {
