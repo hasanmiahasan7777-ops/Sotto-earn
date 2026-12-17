@@ -1184,11 +1184,18 @@ async function submitWithdraw() {
                               </div>
                               <h4 style={{ color: '#fde68a', margin: '16px 0 8px', fontSize: 15 }}>কিভাবে আয় করেছে</h4>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                {(topDetail.data.breakdown || []).map((b, bi) => {
+                                {(() => {
+                                  const bd = {};
+                                  (topDetail.data.breakdown || []).forEach((x) => { bd[x.source] = (bd[x.source] || 0) + Number(x.coins || 0); });
+                                  const rows = ['game', 'task', 'video_ad', 'referral', 'daily_bonus', 'spin'].map((s) => ({ source: s, coins: bd[s] || 0 }));
+                                  if ((bd.other || 0) > 0) rows.push({ source: 'other', coins: bd.other });
+                                  rows.sort((a, b) => b.coins - a.coins);
+                                  return rows;
+                                })().map((b, bi) => {
                                   const srcLabel = { game: '🎮 গেম খেলে আয়', task: '📋 টাস্ক করে আয়', video_ad: '🎬 ভিডিও অ্যাড দেখে আয়', referral: '👥 রেফার করে আয়', daily_bonus: '🎁 ডেইলি বোনাস থেকে আয়', spin: '🎡 লাকি স্পিন থেকে আয়', other: '✨ অন্যান্য আয়' }[b.source] || '✨ অন্যান্য আয়';
-                                  const pct = topDetail.data.total_income_coin > 0 ? Math.max(3, Math.round((b.coins / topDetail.data.total_income_coin) * 100)) : 0;
+                                  const pct = b.coins > 0 && topDetail.data.total_income_coin > 0 ? Math.max(3, Math.round((b.coins / topDetail.data.total_income_coin) * 100)) : 0;
                                   return (
-                                    <div key={bi}>
+                                    <div key={b.source} style={{ opacity: b.coins > 0 ? 1 : 0.55 }}>
                                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                                         <span style={{ color: '#ecfdf5', fontSize: 13, fontWeight: 700 }}>{srcLabel}</span>
                                         <span style={{ color: '#fde68a', fontSize: 13, fontWeight: 900, flexShrink: 0 }}>{b.coins.toLocaleString('en-US')} কয়েন · {'৳' + (b.coins / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
