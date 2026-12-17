@@ -1477,6 +1477,8 @@ function GroupsPanel({ session }) {
   const [gDesc, setGDesc] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [members, setMembers] = useState(null);
+  const [myGroupRole, setMyGroupRole] = useState('member');
   const chatEndRef = useRef(null);
 
   async function loadGroups() {
@@ -1523,6 +1525,19 @@ function GroupsPanel({ session }) {
     } catch (e) { setMsg('হয়নি, আবার চেষ্টা করো'); }
   }
 
+  async function loadMembers() {
+    try {
+      const { data } = await supabase.rpc('get_group_members', { p_group_id: open.id });
+      if (data?.success) { setMembers(data.members || []); setMyGroupRole(data.my_role || 'member'); }
+    } catch (e) {}
+  }
+  async function memberAction(m, action) {
+    try {
+      const { data } = await supabase.rpc('group_member_action', { p_group_id: open.id, p_user_id: m.user_id, p_action: action });
+      setMsg(data?.message || 'হয়েছে');
+      loadMembers(); loadGroups();
+    } catch (e) { setMsg('হয়নি, আবার চেষ্টা করো'); }
+  }
   async function sendMsg() {
     if (!open || !text.trim()) return;
     const t = text.trim(); setText('');
@@ -1541,7 +1556,7 @@ function GroupsPanel({ session }) {
           <span style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#1877f2,#42b883)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>👥</span>
           <div style={{ minWidth: 0 }}>
             <strong style={{ color: '#050505', fontSize: 16, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{open.name}</strong>
-            <small style={{ color: '#65676b', fontWeight: 700 }}>{toBnNum(open.member_count || 0)} members</small>
+            <small onClick={() => { setMembers([]); loadMembers(); }} style={{ color: '#1877f2', fontWeight: 800, cursor: 'pointer' }}>{toBnNum(open.member_count || 0)} members · দেখো</small>
           </div>
         </div>
         <div style={{ padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 10, minHeight: 320, background: '#f0f2f5' }}>
@@ -1565,6 +1580,32 @@ function GroupsPanel({ session }) {
           <button onClick={sendMsg} style={{ width: 44, height: 44, borderRadius: '50%', border: 'none', background: '#1877f2', color: '#fff', fontSize: 18, cursor: 'pointer', flexShrink: 0 }}>➤</button>
         </div>
         {msg && <p style={{ padding: '0 14px 10px', color: '#dc2626', fontWeight: 800, fontSize: 13 }}>{msg}</p>}
+        {members !== null && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.5)', zIndex: 200, display: 'flex', alignItems: 'flex-end' }} onClick={() => setMembers(null)}>
+            <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', width: '100%', maxHeight: '78dvh', overflowY: 'auto', borderRadius: '22px 22px 0 0', padding: 18, boxSizing: 'border-box' }}>
+              <strong style={{ fontSize: 18, color: '#050505', display: 'block', marginBottom: 12 }}>👥 Members ({toBnNum(members.length)})</strong>
+              {members.map((m) => (
+                <div key={m.user_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderBottom: '1px solid #e4e6eb' }}>
+                  <AvatarFrame src={m.avatar_url} name={m.name} size={42} level="Free" verified={!!m.is_verified} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <strong style={{ color: '#050505', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}{m.is_me ? ' (তুমি)' : ''}</strong>
+                    <small style={{ color: m.role === 'owner' ? '#b45309' : m.role === 'admin' ? '#1877f2' : '#65676b', fontWeight: 900 }}>{m.role === 'owner' ? '👑 Owner' : m.role === 'admin' ? '🛡️ Admin' : 'Member'}</small>
+                  </div>
+                  {!m.is_me && m.role !== 'owner' && myGroupRole === 'owner' && m.role !== 'admin' && (
+                    <button onClick={() => memberAction(m, 'make_admin')} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: '#e7f3ff', color: '#1877f2', fontWeight: 900, fontSize: 12.5, cursor: 'pointer' }}>Admin বানাও</button>
+                  )}
+                  {!m.is_me && m.role === 'admin' && myGroupRole === 'owner' && (
+                    <button onClick={() => memberAction(m, 'remove_admin')} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: '#fef3c7', color: '#92400e', fontWeight: 900, fontSize: 12.5, cursor: 'pointer' }}>Admin সরাও</button>
+                  )}
+                  {!m.is_me && m.role !== 'owner' && (myGroupRole === 'owner' || myGroupRole === 'admin') && (
+                    <button onClick={() => memberAction(m, 'kick')} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: '#fee2e2', color: '#991b1b', fontWeight: 900, fontSize: 12.5, cursor: 'pointer' }}>Remove</button>
+                  )}
+                </div>
+              ))}
+              <button onClick={() => setMembers(null)} style={{ width: '100%', marginTop: 14, padding: 13, borderRadius: 12, border: 'none', background: '#f0f2f5', color: '#050505', fontWeight: 900, cursor: 'pointer' }}>বন্ধ করো</button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
