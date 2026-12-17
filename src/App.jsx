@@ -70,6 +70,9 @@ const BN_EN = {
   'নতুন মেসেজ': 'new messages',
   'উত্তর লিখো...': 'Write a reply...',
   'উত্তর পাঠাও': 'Send Reply',
+  'ধন্যবাদ! অনুগ্রহ করে অপেক্ষা করুন, আমাদের এজেন্ট শীঘ্রই রিপ্লাই করবে।': 'Thank you! Please wait, our agent will reply soon.',
+  'এজেন্টের নাম': 'Agent Name',
+  'এজেন্টের নাম লিখো': 'Write agent name',
   'ইউজার বাছো': 'Choose a user',
   'হ্যালো, আর্নার!': 'Hello, Earner!',
   'হ্যালো,': 'Hello,',
@@ -1663,6 +1666,7 @@ function SupportChat({ session }) {
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [showWait, setShowWait] = useState(false);
   const bottomRef = useRef(null);
   const uid = session?.user?.id;
 
@@ -1676,6 +1680,8 @@ function SupportChat({ session }) {
       .limit(300);
     if (!error && data) {
       setMsgs(data);
+      // Admin reply diye dile auto wait bubble ar dekhabe na
+      if (data.length > 0 && data[data.length - 1].sender === 'admin') setShowWait(false);
       // Admin er reply gula read mark koro
       const unread = data.filter((m) => m.sender === 'admin' && !m.is_read);
       if (unread.length > 0) {
@@ -1694,7 +1700,7 @@ function SupportChat({ session }) {
 
   useEffect(() => {
     try { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
-  }, [msgs.length]);
+  }, [msgs.length, showWait]);
 
   async function sendMsg() {
     const message = text.trim();
@@ -1710,6 +1716,8 @@ function SupportChat({ session }) {
     if (error) { setErr('মেসেজ পাঠানো যায়নি: ' + error.message); return; }
     setText('');
     if (data) setMsgs((prev) => [...prev, data]);
+    // Auto wait message (local display, database e save hoy na)
+    setShowWait(true);
     loadMsgs();
   }
 
@@ -1723,11 +1731,16 @@ function SupportChat({ session }) {
         )}
         {msgs.map((m) => (
           <div key={m.id} style={supportBubbleStyle(m.sender === 'user')}>
-            <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'user' ? 'তুমি' : '🛟 সাপোর্ট টিম'}</strong>
+            <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'user' ? 'তুমি' : ('🛟 ' + (m.agent_name ? m.agent_name + ' • সাপোর্ট টিম' : 'সাপোর্ট টিম'))}</strong>
             {m.message}
             <span style={supportTimeStyle}>{new Date(m.created_at).toLocaleString('bn-BD')}</span>
           </div>
         ))}
+        {showWait && msgs.length > 0 && msgs[msgs.length - 1].sender === 'user' && (
+          <div style={{ ...supportBubbleStyle(false), background: '#fef9c3', border: '1px solid #fde68a' }}>
+            🤖 ধন্যবাদ! অনুগ্রহ করে অপেক্ষা করুন, আমাদের এজেন্ট শীঘ্রই রিপ্লাই করবে।
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
       {err && <p style={{ color: '#dc2626', fontSize: 13 }}>{err}</p>}
@@ -1762,7 +1775,15 @@ function AdminSupportChat() {
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [agentName, setAgentName] = useState(() => {
+    try { return localStorage.getItem('sottoearn-agent-name') || 'Hasan'; } catch (e) { return 'Hasan'; }
+  });
   const bottomRef = useRef(null);
+
+  function changeAgentName(v) {
+    setAgentName(v);
+    try { localStorage.setItem('sottoearn-agent-name', v); } catch (e) {}
+  }
 
   async function loadThreads() {
     const { data, error } = await supabase
@@ -1824,11 +1845,21 @@ function AdminSupportChat() {
     if (!message || sending || !selected) return;
     setSending(true);
     setErr('');
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('support_messages')
-      .insert({ user_id: selected, sender: 'admin', message })
+      .insert({ user_id: selected, sender: 'admin', message, agent_name: agentName.trim() || 'Hasan' })
       .select()
       .single();
+    // agent_name column ekhono SQL diye add na hole name chara pathao (reply atkabe na)
+    if (error && /agent_name/.test(error.message || '')) {
+      const retry = await supabase
+        .from('support_messages')
+        .insert({ user_id: selected, sender: 'admin', message })
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
     setSending(false);
     if (error) { setErr('মেসেজ পাঠানো যায়নি: ' + error.message); return; }
     setText('');
@@ -1857,7 +1888,7 @@ function AdminSupportChat() {
                   </span>
                 )}
                 <p style={{ margin: '5px 0 2px', color: '#374151', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {t.last.sender === 'admin' ? '🛟 ' : ''}{t.last.message}
+                  {t.last.sender === 'admin' ? ('🛟 ' + (t.last.agent_name ? t.last.agent_name + ': ' : '')) : ''}{t.last.message}
                 </p>
                 <small style={{ color: '#6b7280' }}>🕒 {new Date(t.last.created_at).toLocaleString('bn-BD')}</small>
               </button>
@@ -1874,12 +1905,29 @@ function AdminSupportChat() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, minHeight: 240, maxHeight: 420, overflowY: 'auto' }}>
             {msgs.map((m) => (
               <div key={m.id} style={supportBubbleStyle(m.sender === 'admin')}>
-                <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'admin' ? '🛟 সাপোর্ট টিম' : 'তুমি'}</strong>
+                <strong style={{ fontSize: 11, display: 'block', opacity: 0.85 }}>{m.sender === 'admin' ? ('🛟 ' + (m.agent_name ? m.agent_name + ' • সাপোর্ট টিম' : 'সাপোর্ট টিম')) : 'তুমি'}</strong>
                 {m.message}
                 <span style={supportTimeStyle}>{new Date(m.created_at).toLocaleString('bn-BD')}</span>
               </div>
             ))}
             <div ref={bottomRef} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
+            <label style={{ fontSize: 13, fontWeight: 800, color: '#065f46', whiteSpace: 'nowrap' }}>🛟 এজেন্টের নাম:</label>
+            <input
+              type="text"
+              list="support-agent-names"
+              placeholder="এজেন্টের নাম লিখো"
+              value={agentName}
+              maxLength={30}
+              onChange={(e) => changeAgentName(e.target.value)}
+              style={{ flex: 1, padding: '9px 12px', borderRadius: 12, border: '1px solid #a7f3d0', fontSize: 14, fontWeight: 700 }}
+            />
+            <datalist id="support-agent-names">
+              <option value="Hasan" />
+              <option value="Akash" />
+              <option value="Rakib" />
+            </datalist>
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <input
