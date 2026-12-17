@@ -1345,7 +1345,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           <small style={{ marginLeft: 'auto', color: '#6b7280', fontSize: 11.5, fontWeight: 700, flexShrink: 0 }}>{feedTimeLabel(post.reposted_at)}</small>
         </div>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 14px 12px' }}>
         <div onClick={openProfile} style={{ cursor: 'pointer', flexShrink: 0 }}><AvatarFrame src={post.avatar} name={post.name} size={46} level={post.level || 'Free'} verified={!!post.is_verified} /></div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
