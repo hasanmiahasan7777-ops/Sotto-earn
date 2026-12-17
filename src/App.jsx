@@ -1403,8 +1403,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
     setMsg('');
     if (!f) return;
     const isImage = f.type && f.type.startsWith('image/');
-    const isVideo = f.type && f.type.startsWith('video/');
-    if (!isImage && !isVideo) { setMsg('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
+    if (!isImage) { setMsg('শুধু ছবি দেওয়া যাবে'); return; }
     const maxBytes = isImage ? 20 * 1024 * 1024 : 50 * 1024 * 1024;
     if (f.size > maxBytes) { setMsg('ছবি সর্বোচ্চ 20MB, ভিডিও সর্বোচ্চ 50MB'); return; }
     if (preview) { try { URL.revokeObjectURL(preview); } catch (e) {} }
@@ -1419,7 +1418,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
 
   async function createPost() {
     if (posting || !uid) return;
-    if (!file) { setMsg('আগে ছবি বা ভিডিও বাছো'); return; }
+    if (!file) { setMsg('আগে ছবি বাছো'); return; }
     const isImage = file.type.startsWith('image/');
     setPosting(true); setMsg('');
     try {
@@ -1483,21 +1482,21 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         <input
           ref={fileRef}
           type="file"
-          accept="image/*,video/*"
+          accept="image/*"
           style={{ display: 'none' }}
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; pickFile(f); }}
         />
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <button onClick={() => fileRef.current && fileRef.current.click()} disabled={posting}
             style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: '1px solid #e4e6eb', background: '#fff', color: '#050505', fontWeight: 900, fontSize: 14, cursor: 'pointer' }}>
-            🖼️ ছবি / 🎬 ভিডিও
+            🖼️ ছবি
           </button>
           <button onClick={createPost} disabled={posting || !file}
             style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 14.5, cursor: 'pointer', opacity: posting || !file ? 0.55 : 1 }}>
             {posting ? 'আপলোড হচ্ছে...' : '📤 পোস্ট করো'}
           </button>
         </div>
-        <small style={{ display: 'block', marginTop: 9, color: '#65676b', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 20MB, ভিডিও সর্বোচ্চ 50MB</small>
+        <small style={{ display: 'block', marginTop: 9, color: '#65676b', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 20MB</small>
         {msg && <p style={{ margin: '10px 0 0', color: '#1877f2', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
       </div>
 
