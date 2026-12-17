@@ -267,6 +267,11 @@ const BN_EN = {
   'এখন:': 'Now:',
   'এইমাত্র active': 'Active just now',
   'মিনিট আগে active': 'minutes ago active',
+  'এখন অনলাইন': 'Online now',
+  'এখন কেউ অনলাইন নেই': 'No one is online now',
+  'কেউ অ্যাপে এলেই এখানে দেখা যাবে।': 'They will appear here when someone opens the app.',
+  'জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।': 'people are online now. Tap a card to see their profile.',
+  'অনলাইন তালিকা লোড হচ্ছে...': 'Loading online list...',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -390,7 +395,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [onlineExpanded, setOnlineExpanded] = useState(true);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -910,52 +915,10 @@ async function submitWithdraw() {
             </section>
 
             {onlineUsers && (
-              <section style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '12px 14px', marginBottom: 12 }}>
-                <button onClick={() => setOnlineExpanded(!onlineExpanded)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
-                  <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800 }}>{`🟢 এখন অনলাইন: ${onlineUsers.count} জন`}</span>
-                  <span style={{ color: '#a7f3d0', fontSize: 14 }}>{onlineExpanded ? '▲' : '▼'}</span>
-                </button>
-                {onlineExpanded && (<>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                  {onlineUsers.users.map((u, i) => {
-                    const actLabel = { game_reward: '🎮 গেম খেলছে', task_reward: '📋 টাস্ক করছে', task_approve: '📋 টাস্ক করছে', video_ad: '🎬 ভিডিও অ্যাড দেখছে', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', daily_bonus: '🎁 ডেইলি বোনাস', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', active: 'অ্যাপে আছে' }[u.activity] || 'অ্যাপে আছে';
-                    const isOpen = openOnline && openOnline.idx === i;
-                    return (
-                      <button key={i} onClick={() => setOpenOnline(isOpen ? null : { idx: i, user: u, actLabel })} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: isOpen ? 'rgba(167,243,208,0.3)' : 'rgba(255,255,255,0.12)', color: '#ecfdf5', border: '1px solid rgba(167,243,208,0.4)', borderRadius: 999, padding: '4px 10px 4px 4px', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                        <span style={{ position: 'relative', width: 26, height: 26, flexShrink: 0 }}>
-                          {u.avatar
-                            ? <img src={u.avatar} alt={u.name} style={{ width: 26, height: 26, borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
-                            : <span style={{ width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800 }}>{(u.name || 'ই').charAt(0)}</span>}
-                          <span style={{ position: 'absolute', right: -1, bottom: -1, width: 9, height: 9, borderRadius: '50%', background: '#22c55e', border: '2px solid #065f46' }}></span>
-                        </span>
-                        {`${u.name} — ${actLabel}`}
-                      </button>
-                    );
-                  })}
-                </div>
-                {openOnline && (
-                  <div style={{ marginTop: 12, background: '#1e1f22', borderRadius: 14, overflow: 'hidden', border: '1px solid #3f4147', maxWidth: 340 }}>
-                    <div style={{ height: 52, background: 'linear-gradient(135deg,#0aa15f,#f59e0b)', position: 'relative' }}>
-                      <button onClick={() => setOpenOnline(null)} aria-label="Close" style={{ position: 'absolute', top: 6, right: 8, background: 'rgba(0,0,0,0.45)', color: '#fff', border: 'none', borderRadius: '50%', width: 26, height: 26, fontSize: 14, cursor: 'pointer', lineHeight: 1 }}>✕</button>
-                    </div>
-                    <div style={{ padding: '0 16px 16px' }}>
-                      <span style={{ position: 'relative', display: 'block', width: 72, height: 72, marginTop: -36 }}>
-                        {openOnline.user.avatar
-                          ? <img src={openOnline.user.avatar} alt={openOnline.user.name} style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', border: '5px solid #1e1f22', display: 'block', boxSizing: 'border-box' }} />
-                          : <span style={{ width: 72, height: 72, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 800, border: '5px solid #1e1f22', boxSizing: 'border-box' }}>{(openOnline.user.name || 'ই').charAt(0)}</span>}
-                        <span style={{ position: 'absolute', right: 4, bottom: 4, width: 16, height: 16, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
-                      </span>
-                      <h4 style={{ color: '#fff', margin: '8px 0 2px', fontSize: 20 }}>{openOnline.user.name}</h4>
-                      <p style={{ color: '#23a55a', margin: '0 0 10px', fontSize: 13, fontWeight: 700 }}>🟢 Online</p>
-                      <div style={{ background: '#2b2d31', borderRadius: 10, padding: '10px 12px' }}>
-                        <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${openOnline.actLabel}`}</p>
-                        <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{openOnline.user.minutes_ago > 0 ? `${openOnline.user.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                </>)}
-              </section>
+              <button onClick={() => { setOpenOnline(null); setPage('Online'); window.scrollTo({ top: 0, behavior: 'smooth' }); loadOnlineUsers(); }} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '14px 16px', marginBottom: 12, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}>
+                <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800 }}>{`🟢 এখন অনলাইন: ${onlineUsers.count} জন`}</span>
+                <span style={{ color: '#a7f3d0', fontSize: 22, fontWeight: 800, lineHeight: 1 }}>›</span>
+              </button>
             )}
 
             <div className="earning-stats">
@@ -997,8 +960,8 @@ async function submitWithdraw() {
             <button className="back-btn" onClick={() => setPage('Home')}>
               ← হোমে ফিরুন
             </button>
-            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (currentItem?.icon || '👤'))}</div>
-            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (currentItem?.title || page)}</h2>
+            <div className="page-icon">{page === 'Profile' && profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="page-icon-img" /> : (page === 'NotifDetail' ? '🔔' : (page === 'Online' ? '🟢' : (currentItem?.icon || '👤')))}</div>
+            <h2>{page === 'NotifDetail' ? '🔔 নোটিফিকেশন' : (page === 'Online' ? '🟢 এখন অনলাইন' : (currentItem?.title || page))}</h2>
             <p>
               {page === 'Tasks' && 'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন।'}
               {page === 'Services' && 'কয়েন দিয়ে সার্ভিস অর্ডার করো।'}
@@ -1012,7 +975,66 @@ async function submitWithdraw() {
 {page === 'Deposit' && 'বিকাশ / নগদ Transaction ID দিয়ে টাকা জমা করো।'} {page === 'Support' && 'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।'}
               {page === 'Profile' && session.user.email}
               {page === 'NotifDetail' && 'নোটিফিকেশনের পুরো বিবরণ।'}
+              {page === 'Online' && (onlineUsers ? `এখন ${onlineUsers.count} জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।` : 'অনলাইন তালিকা লোড হচ্ছে...')}
             </p>
+
+            {page === 'Online' && (
+              <div style={{ marginTop: 16 }}>
+                {(!onlineUsers || onlineUsers.users.length === 0) ? (
+                  <div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '28px 16px', textAlign: 'center' }}>
+                    <div style={{ fontSize: 40, marginBottom: 8 }}>🟢</div>
+                    <p style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 16, margin: 0 }}>এখন কেউ অনলাইন নেই</p>
+                    <p style={{ color: '#6ee7b7', fontSize: 13, margin: '6px 0 0' }}>কেউ অ্যাপে এলেই এখানে দেখা যাবে।</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {onlineUsers.users.map((u, i) => {
+                      const actLabel = { game_reward: '🎮 গেম খেলছে', task_reward: '📋 টাস্ক করছে', task_approve: '📋 টাস্ক করছে', video_ad: '🎬 ভিডিও অ্যাড দেখছে', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', daily_bonus: '🎁 ডেইলি বোনাস', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', active: 'অ্যাপে আছে' }[u.activity] || 'অ্যাপে আছে';
+                      const isOpen = openOnline && openOnline.idx === i;
+                      return (
+                        <div key={i}>
+                          <button onClick={() => setOpenOnline(isOpen ? null : { idx: i, user: u, actLabel })} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: isOpen ? 'linear-gradient(135deg,#065f46,#0aa15f)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
+                            <span style={{ position: 'relative', width: 52, height: 52, flexShrink: 0 }}>
+                              {u.avatar
+                                ? <img src={u.avatar} alt={u.name} style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box' }} />
+                                : <span style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box' }}>{(u.name || 'ই').charAt(0)}</span>}
+                              <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: '#22c55e', border: '3px solid #065f46' }}></span>
+                            </span>
+                            <span style={{ flex: 1, minWidth: 0 }}>
+                              <span style={{ display: 'block', color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>
+                              <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel}</span>
+                              <span style={{ display: 'block', color: '#6ee7b7', fontSize: 12, marginTop: 2 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</span>
+                            </span>
+                            <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800 }}>{isOpen ? '⌄' : '›'}</span>
+                          </button>
+                          {isOpen && (
+                            <div style={{ marginTop: 10, background: '#1e1f22', borderRadius: 16, overflow: 'hidden', border: '1px solid #3f4147', boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
+                              <div style={{ height: 64, background: 'linear-gradient(135deg,#0aa15f,#f59e0b)', position: 'relative' }}>
+                                <button onClick={() => setOpenOnline(null)} aria-label="Close" style={{ position: 'absolute', top: 8, right: 10, background: 'rgba(0,0,0,0.45)', color: '#fff', border: 'none', borderRadius: '50%', width: 28, height: 28, fontSize: 14, cursor: 'pointer', lineHeight: 1 }}>✕</button>
+                              </div>
+                              <div style={{ padding: '0 18px 18px' }}>
+                                <span style={{ position: 'relative', display: 'block', width: 84, height: 84, marginTop: -42 }}>
+                                  {u.avatar
+                                    ? <img src={u.avatar} alt={u.name} style={{ width: 84, height: 84, borderRadius: '50%', objectFit: 'cover', border: '5px solid #1e1f22', display: 'block', boxSizing: 'border-box' }} />
+                                    : <span style={{ width: 84, height: 84, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, fontWeight: 800, border: '5px solid #1e1f22', boxSizing: 'border-box' }}>{(u.name || 'ই').charAt(0)}</span>}
+                                  <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
+                                </span>
+                                <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22 }}>{u.name}</h4>
+                                <p style={{ color: '#23a55a', margin: '0 0 12px', fontSize: 13, fontWeight: 700 }}>🟢 Online</p>
+                                <div style={{ background: '#2b2d31', borderRadius: 12, padding: '12px 14px' }}>
+                                  <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${actLabel}`}</p>
+                                  <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {page === 'Tasks' && (
             <div>
