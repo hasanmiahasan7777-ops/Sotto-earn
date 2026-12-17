@@ -37,7 +37,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
@@ -285,6 +285,13 @@ async function loadLivePays() {
   } catch (e) { /* ticker generic text dekhabe */ }
 }
 useEffect(() => { loadLivePays(); const t = setInterval(loadLivePays, 60000); return () => clearInterval(t); }, []);
+async function loadLiveActs() {
+  try {
+    const { data, error } = await supabase.rpc('get_recent_activity');
+    if (!error && data?.success && Array.isArray(data.activity)) setLiveActs(data.activity);
+  } catch (e) { /* ticker how-to text dekhabe */ }
+}
+useEffect(() => { loadLiveActs(); const t = setInterval(loadLiveActs, 60000); return () => clearInterval(t); }, []);
 
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
@@ -391,7 +398,7 @@ async function submitWithdraw() {
       </div>
       <div style={{ background: 'linear-gradient(90deg,#04231a,#065f46,#04231a)', color: '#a7f3d0', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #0aa15f' }}>
         <div style={{ display: 'inline-block', animation: 'sottoTicker 34s linear infinite' }}>
-          <span>💡 কিভাবে ইনকাম করবেন:&nbsp;&nbsp;•&nbsp;&nbsp;🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;📋 টাস্ক করুন — কাজ শেষে কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎁 প্রতিদিন ডেইলি বোনাস নিন&nbsp;&nbsp;•&nbsp;&nbsp;🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন&nbsp;&nbsp;•&nbsp;&nbsp;👥 বন্ধুকে রেফার করুন — বোনাস পান&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন&nbsp;&nbsp;•&nbsp;&nbsp;💡 কিভাবে ইনকাম করবেন:&nbsp;&nbsp;•&nbsp;&nbsp;🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;📋 টাস্ক করুন — কাজ শেষে কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🎁 প্রতিদিন ডেইলি বোনাস নিন&nbsp;&nbsp;•&nbsp;&nbsp;🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন&nbsp;&nbsp;•&nbsp;&nbsp;👥 বন্ধুকে রেফার করুন — বোনাস পান&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+          <span>{(() => { const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে' }; const items = liveActs.length > 0 ? liveActs.map(a => `🔥 একজন ইউজার ${srcBn[a.source_type] || '🪙 ইনকাম করে'} +${a.coins_delta} কয়েন পেলেন`) : ['💡 কিভাবে ইনকাম করবেন: 🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন', '📋 টাস্ক করুন — কাজ শেষে কয়েন', '🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন', '🎁 প্রতিদিন ডেইলি বোনাস নিন', '🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন', '👥 বন্ধুকে রেফার করুন — বোনাস পান', '🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
         </div>
       </div>
 {showNotifs && (
