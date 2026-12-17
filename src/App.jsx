@@ -250,7 +250,10 @@ function i18nWalk(root, fn) {
   });
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(fn);
+  // NOTE: nodes.forEach(fn) dile forEach index ke 2nd arg hisabe pathay,
+  // fn(node, attr) te attr=index hoye attribute branch e crash korto —
+  // shudhu prothom text node tai translate hoto. Tai arrow diye wrap.
+  nodes.forEach((n) => fn(n));
   root.querySelectorAll('[placeholder],[aria-label],[title]').forEach((el) => {
     if (el.closest('[data-no-i18n]')) return;
     ['placeholder', 'aria-label', 'title'].forEach((attr) => fn(el, attr));
@@ -260,7 +263,7 @@ function applyLang(lang) {
   if (typeof document === 'undefined' || !document.body) return;
   if (lang === 'en') {
     i18nWalk(document.body, (node, attr) => {
-      if (attr) {
+      if (typeof attr === 'string') {
         const cur = node.getAttribute(attr);
         if (!cur) return;
         const key = attr;
@@ -282,7 +285,7 @@ function applyLang(lang) {
     });
   } else {
     i18nWalk(document.body, (node, attr) => {
-      if (attr) {
+      if (typeof attr === 'string') {
         const rec = i18nOrig.get(node);
         const last = i18nLast.get(node);
         if (rec && rec[attr] != null && last && node.getAttribute(attr) === last[attr]) node.setAttribute(attr, rec[attr]);
@@ -962,7 +965,8 @@ async function submitWithdraw() {
         <span>Mobile Recharge</span>
       </button>
       <button className={wdMethod === 'Binance' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('Binance')}>
-        <span className="wd-mobile-icon">🟡</span>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Binance_logo.svg/250px-Binance_logo.svg.png" alt="Binance" onError={(e) => { e.currentTarget.style.display = 'none'; if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = ''; }} />
+        <span className="wd-mobile-icon" style={{ display: 'none' }}>🟡</span>
         <span>Binance</span>
       </button>
     </div>
