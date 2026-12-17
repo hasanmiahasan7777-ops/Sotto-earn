@@ -399,7 +399,7 @@ const menuItems = [
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
-  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Online', scrollTo: 'top-earners' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
@@ -754,6 +754,7 @@ async function loadTopEarners() {
   } catch (e) { /* ranking section loading dekhabe */ }
 }
 useEffect(() => { loadTopEarners(); const t = setInterval(loadTopEarners, 60000); return () => clearInterval(t); }, []);
+useEffect(() => { if (page === 'Top') loadTopEarners(); }, [page]);
 
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
@@ -911,11 +912,7 @@ async function submitWithdraw() {
                   onClick={() => {
                     setPage(item.page);
                     setMenuOpen(false);
-                    if (item.scrollTo) {
-                      loadOnlineUsers();
-                      loadTopEarners();
-                      setTimeout(() => { document.getElementById(item.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350);
-                    }
+                    if (item.page === 'Top') { loadTopEarners(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
                   }}
                 >
                   <span>{item.icon}</span>
@@ -961,7 +958,7 @@ async function submitWithdraw() {
             </section>
 
             {onlineUsers && (
-              <button onClick={() => { setOpenOnline(null); setPage('Online'); window.scrollTo({ top: 0, behavior: 'smooth' }); loadOnlineUsers(); loadTopEarners(); }} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '14px 16px', marginBottom: 12, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}>
+              <button onClick={() => { setOpenOnline(null); setPage('Online'); window.scrollTo({ top: 0, behavior: 'smooth' }); loadOnlineUsers(); }} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '14px 16px', marginBottom: 12, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}>
                 <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e', flexShrink: 0, display: 'inline-block' }}></span>{`এখন অনলাইন: ${onlineUsers.count} জন`}</span>
                 <span style={{ color: '#a7f3d0', fontSize: 22, fontWeight: 800, lineHeight: 1 }}>›</span>
               </button>
@@ -1022,6 +1019,7 @@ async function submitWithdraw() {
               {page === 'Profile' && session.user.email}
               {page === 'NotifDetail' && 'নোটিফিকেশনের পুরো বিবরণ।'}
               {page === 'Online' && (onlineUsers ? `এখন ${onlineUsers.count} জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।` : 'অনলাইন তালিকা লোড হচ্ছে...')}
+              {page === 'Top' && 'সবচেয়ে বেশি আয় করা ইউজারদের ranking। ১০০০ টাকার বেশি আয় করলেই 🏆 Top badge!'}
             </p>
 
             {page === 'Online' && (
@@ -1087,36 +1085,37 @@ async function submitWithdraw() {
                     })}
                   </div>
                 )}
-                <div id="top-earners" style={{ marginTop: 26, scrollMarginTop: 80 }}>
-                  <h3 style={{ margin: '0 0 4px', fontSize: 20 }}>🏆 Top Earners</h3>
-                  <p style={{ margin: '0 0 12px', fontSize: 13, opacity: 0.75 }}>সবচেয়ে বেশি আয় করা ইউজারদের ranking। ১০০০ টাকার বেশি আয় করলেই 🏆 Top badge!</p>
-                  {(!topEarners || topEarners.length === 0) ? (
-                    <div style={{ background: 'linear-gradient(135deg,#2e1065,#7c3aed)', border: '1px solid #a78bfa', borderRadius: 16, padding: '22px 16px', textAlign: 'center' }}>
-                      <div style={{ fontSize: 34, marginBottom: 6 }}>🏆</div>
-                      <p style={{ color: '#ede9fe', fontWeight: 800, fontSize: 15, margin: 0 }}>Ranking লোড হচ্ছে...</p>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {topEarners.map((e, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, background: i === 0 ? 'linear-gradient(135deg,#451a03,#b45309)' : i === 1 ? 'linear-gradient(135deg,#1f2937,#4b5563)' : i === 2 ? 'linear-gradient(135deg,#431407,#9a3412)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid ' + (i < 3 ? '#f59e0b' : '#0aa15f'), borderRadius: 16, padding: '10px 14px', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
-                          <span style={{ width: 38, textAlign: 'center', fontSize: i < 3 ? 26 : 16, fontWeight: 900, color: '#fde68a', flexShrink: 0 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
-                          {e.avatar
-                            ? <span style={{ width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={e.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
-                            : <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(e.name || 'ই').charAt(0)}</span>}
-                          <span style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{(e.name || 'ই').charAt(0) + '***'}</span>{e.level === 'Gold'
-                              ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
-                              : e.level === 'Silver'
-                              ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
-                              : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{e.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
-                            <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>মোট আয়</span>
-                          </span>
-                          <span style={{ color: '#fde68a', fontSize: 17, fontWeight: 900, flexShrink: 0 }}>{'৳' + (e.total_income_coin / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              </div>
+            )}
+
+            {page === 'Top' && (
+              <div style={{ marginTop: 16 }}>
+                {(!topEarners || topEarners.length === 0) ? (
+                  <div style={{ background: 'linear-gradient(135deg,#2e1065,#7c3aed)', border: '1px solid #a78bfa', borderRadius: 16, padding: '22px 16px', textAlign: 'center' }}>
+                    <div style={{ fontSize: 34, marginBottom: 6 }}>🏆</div>
+                    <p style={{ color: '#ede9fe', fontWeight: 800, fontSize: 15, margin: 0 }}>Ranking লোড হচ্ছে...</p>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {topEarners.map((e, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, background: i === 0 ? 'linear-gradient(135deg,#451a03,#b45309)' : i === 1 ? 'linear-gradient(135deg,#1f2937,#4b5563)' : i === 2 ? 'linear-gradient(135deg,#431407,#9a3412)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid ' + (i < 3 ? '#f59e0b' : '#0aa15f'), borderRadius: 16, padding: '10px 14px', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
+                        <span style={{ width: 38, textAlign: 'center', fontSize: i < 3 ? 26 : 16, fontWeight: 900, color: '#fde68a', flexShrink: 0 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
+                        {e.avatar
+                          ? <span style={{ width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={e.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
+                          : <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(e.name || 'ই').charAt(0)}</span>}
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{(e.name || 'ই').charAt(0) + '***'}</span>{e.level === 'Gold'
+                            ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
+                            : e.level === 'Silver'
+                            ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
+                            : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{e.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
+                          <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>মোট আয়</span>
+                        </span>
+                        <span style={{ color: '#fde68a', fontSize: 17, fontWeight: 900, flexShrink: 0 }}>{'৳' + (e.total_income_coin / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
