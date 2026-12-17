@@ -480,7 +480,7 @@ function applyLang(lang) {
 // Blue verification tick — admin panel theke deya hoy (profiles.is_verified)
 // Professional scalloped seal (X/Facebook style): SVG path, blue gradient,
 // majhe sada check, halka shadow. Sob jaygay ei ek component use hoy.
-function BlueTick({ size = 17, grey = false }) {
+function BlueTick({ size = 17, grey = false, label = false }) {
   const gid = 'btg' + useId().replace(/[^a-zA-Z0-9]/g, '');
   // 12-lobe scalloped seal path (viewBox 24x24): valley theke shuru,
   // prottek lobe quadratic curve diye peak ghure porer valley te jay.
@@ -497,7 +497,7 @@ function BlueTick({ size = 17, grey = false }) {
   }
   d += 'Z';
   const px = Math.round(size * 1.08);
-  return (
+  const badge = (
     <span title="Verified" aria-label="ভেরিফাইড" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: px, height: px, flexShrink: 0, verticalAlign: '-0.14em', marginLeft: 1, lineHeight: 0 }}>
       <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', filter: grey ? 'drop-shadow(0 1px 2px rgba(75,85,99,0.4))' : 'drop-shadow(0 1px 2px rgba(29,155,240,0.45))' }}>
         <defs>
@@ -521,6 +521,13 @@ function BlueTick({ size = 17, grey = false }) {
         <ellipse cx="9" cy="6.4" rx="5.2" ry="2.6" fill="#fff" opacity="0.16" transform="rotate(-24 9 6.4)" />
         <path d="M7.4 12.6 L10.6 15.7 L16.8 8.6" fill="none" stroke="#fff" strokeWidth="2.55" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
+    </span>
+  );
+  if (!label) return badge;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, background: grey ? 'rgba(107,114,128,0.14)' : 'rgba(14,165,233,0.14)', border: '1px solid ' + (grey ? 'rgba(107,114,128,0.35)' : 'rgba(56,189,248,0.45)'), borderRadius: 999, padding: '2px 9px 2px 5px', verticalAlign: 'middle', boxShadow: grey ? 'none' : '0 2px 8px rgba(29,155,240,0.18)' }}>
+      {badge}
+      <span style={{ color: grey ? '#6b7280' : '#0ea5e9', fontSize: Math.max(10, Math.round(size * 0.62)), fontWeight: 900, lineHeight: 1.2, letterSpacing: 0.2 }}>ভেরিফাইড</span>
     </span>
   );
 }
@@ -1238,7 +1245,7 @@ async function submitWithdraw() {
                                     : <span style={{ width: 84, height: 84, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#ef4444)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 36, fontWeight: 800, border: '5px solid #1e1f22', boxSizing: 'border-box' }}>{(u.name || 'ই').charAt(0)}</span>}
                                   <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
                                 </span>
-                                <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22, display: 'flex', alignItems: 'center', gap: 6 }}>{u.name}{u.is_verified && <BlueTick size={19} />}</h4>
+                                <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22, display: 'flex', alignItems: 'center', gap: 6 }}>{u.name}{u.is_verified && <BlueTick size={19} label />}</h4>
                                 <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: '#22c55e', display: 'inline-block', marginRight: 6 }}></span>Online {u.level === 'Gold'
                                   ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
                                   : u.level === 'Silver'
@@ -1305,7 +1312,7 @@ async function submitWithdraw() {
                                   ? <span style={{ width: 52, height: 52, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={topDetail.data.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
                                   : <span style={{ width: 52, height: 52, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(topDetail.data.name || 'ই').charAt(0)}</span>}
                                 <span style={{ flex: 1, minWidth: 0 }}>
-                                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{(topDetail.data.name || 'ই').charAt(0) + '***'}</span>{topDetail.data.is_verified && <BlueTick size={18} />}{topDetail.data.level === 'Gold'
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{(topDetail.data.name || 'ই').charAt(0) + '***'}</span>{topDetail.data.is_verified && <BlueTick size={18} label />}{topDetail.data.level === 'Gold'
                                     ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
                                     : topDetail.data.level === 'Silver'
                                     ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
@@ -1577,7 +1584,7 @@ async function submitWithdraw() {
 ) : (
 <>
 {profileAvatar ? <img src={profileAvatar} alt="প্রোফাইল ছবি" className="profile-avatar" /> : <div className="page-icon">👤</div>}
-<h3 className="profile-view-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={20} />}</h3>
+<h3 className="profile-view-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={20} label />}</h3>
 <p className="profile-view-phone">📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
 <button onClick={() => setIsEditing(true)}>✏️ এডিট করুন</button>
 {profileMsg && <p>{profileMsg}</p>}
@@ -2512,7 +2519,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
         <button onClick={() => setChatTarget(null)} style={{ background: 'none', border: 'none', color: '#065f46', fontWeight: 800, fontSize: 14, cursor: 'pointer', padding: '4px 0 10px' }}>← ইনবক্সে ফিরুন</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '10px 14px', marginBottom: 10 }}>
           {avatarEl(chatTarget.avatar, chatTarget.name, 44)}
-          <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>{chatTarget.is_verified && <BlueTick size={18} />}
+          <span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{chatTarget.name || 'ইউজার'}</span>{chatTarget.is_verified && <BlueTick size={18} label />}
           {msgOff && <span style={{ background: '#374151', color: '#d1d5db', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 10px' }}>🔕 মেসেজ বন্ধ</span>}
         </div>
         {msgOff && (
@@ -3405,7 +3412,7 @@ const filteredUsers = adminUsers.filter((u) =>
       const days = Math.floor((Date.now() - new Date(u.joined_at).getTime()) / (1000 * 60 * 60 * 24));
       return (
         <div key={u.id} className="admin-item">
-          <p>👤 {u.name || 'নাম নাই'} {u.is_verified && <BlueTick />}</p>
+          <p style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>👤 {u.name || 'নাম নাই'} {u.is_verified && <BlueTick label />}</p>
           <p>📧 {u.email}</p>
           <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
           <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
