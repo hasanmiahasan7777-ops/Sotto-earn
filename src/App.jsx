@@ -2276,6 +2276,7 @@ const menuItems = [
   { icon: '📊', title: 'সাপ্তাহিক লিডারবোর্ড', page: 'Leaderboard' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
+  { icon: '🤖', title: 'AI Chat', page: 'AiChat' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
   { icon: '❓', title: 'সাহায্য ও সাধারণ প্রশ্ন', page: 'Faq' },
@@ -3385,7 +3386,7 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{page === 'Support' && (
+)}{page === 'AiChat' && (<AiChat />)}{page === 'Support' && (
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
@@ -3399,7 +3400,7 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'AiChat'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -4159,6 +4160,57 @@ const supportBubbleStyle = (mine) => ({
   whiteSpace: 'pre-wrap'
 });
 const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, marginTop: 3 };
+
+
+function AiChat() {
+  const [msgs, setMsgs] = useState([{ role: 'ai', text: 'আসসালামু আলাইকুম! আমি SottoEarn AI 🤖 আমাকে যেকোনো প্রশ্ন করো — আয়, গেম, টাস্ক, যেকোনো কিছু!' }]);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const bottomRef = useRef(null);
+  useEffect(() => { try { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); } catch (e) {} }, [msgs.length, busy]);
+  function localReply(q) {
+    const s = q.toLowerCase();
+    if (/withdraw|উত্তোলন|taka|টাকা|bkash|বিকাশ/.test(s)) return 'মাত্র ২০ টাকা হলেই বিকাশ/নগদে উত্তোলন করতে পারবে। Wallet পেজ থেকে উত্তোলন করো। ১০ কয়েন = ১ টাকা।';
+    if (/game|গেম/.test(s)) return 'গেমস পেজে ১০০টা গেম আছে। ১ মিনিট খেললেই ১ কয়েন পাবে!';
+    if (/task|টাস্ক/.test(s)) return 'টাস্ক পেজে YouTube, Facebook, Telegram টাস্ক করে কয়েন আয় করো।';
+    if (/refer|রেফার/.test(s)) return 'বন্ধুকে রেফার করো, সাপ্তাহিক Referral Contest এ ৩০০/২০০/১০০ কয়েন prize আছে!';
+    if (/monetiz|মনিটাইজ/.test(s)) return 'For You তে ছবি পোস্ট করো, Monetization ON থাকলে view থেকে আয় হবে। Menu থেকে Monetization এ Apply করো।';
+    if (/spin|স্পিন/.test(s)) return 'স্পিন ও জিতুন পেজে ফ্রি স্পিন করে কয়েন জিতো!';
+    if (/level|crown|gold|লেভেল/.test(s)) return 'Level: Free → Silver → Gold → Crown 👑 ১০,০০০ টাকা deposit/withdraw করলেই Crown!';
+    if (/hi|hello|হাই|সালাম/.test(s)) return 'হ্যালো! কেমন আছো? আজ কয়েন আয় করতে চাও? গেম খেলো বা টাস্ক করো!';
+    return null;
+  }
+  async function send() {
+    const q = text.trim(); if (!q || busy) return;
+    setText(''); setMsgs((m) => [...m, { role: 'user', text: q }]); setBusy(true);
+    let reply = localReply(q);
+    if (!reply) {
+      try {
+        const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent('Answer in Bangla, short and friendly: ' + q));
+        reply = (await r.text()).slice(0, 900);
+      } catch (e) { reply = 'দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করো।'; }
+    }
+    setBusy(false); setMsgs((m) => [...m, { role: 'ai', text: reply }]);
+  }
+  return (
+    <div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: 'linear-gradient(160deg,#022c22,#064e3b)', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, minHeight: 320, maxHeight: 480, overflowY: 'auto' }}>
+        {msgs.map((m, i) => (
+          <div key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: '10px 14px', borderRadius: 16, background: m.role === 'user' ? 'linear-gradient(135deg,#f59e0b,#facc15)' : '#ffffff', color: m.role === 'user' ? '#451a03' : '#1a1a1a', fontWeight: 700, fontSize: 14.5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+            {m.role === 'ai' && <strong style={{ display: 'block', fontSize: 11, color: '#065f46' }}>🤖 SottoEarn AI</strong>}
+            {m.text}
+          </div>
+        ))}
+        {busy && <div style={{ alignSelf: 'flex-start', padding: '10px 14px', borderRadius: 16, background: '#fef9c3', fontWeight: 800, fontSize: 14 }}>🤖 ভাবছি...</div>}
+        <div ref={bottomRef} />
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <input type="text" placeholder="AI কে প্রশ্ন করো..." value={text} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} style={{ flex: 1, padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14 }} />
+        <button onClick={send} disabled={busy || !text.trim()} style={{ padding: '12px 20px', borderRadius: 14, border: 'none', fontWeight: 900, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#059669,#34d399)', color: '#fff', opacity: busy || !text.trim() ? 0.6 : 1 }}>📤 পাঠাও</button>
+      </div>
+    </div>
+  );
+}
 
 function SupportChat({ session }) {
   const [msgs, setMsgs] = useState([]);
