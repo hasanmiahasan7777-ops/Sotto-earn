@@ -310,6 +310,17 @@ const BN_EN = {
   'সবচেয়ে বেশি আয় করা ইউজারদের ranking।': 'Ranking of the highest earning users.',
   '১০০০ টাকার বেশি আয় করলেই': 'Earn more than 1000 taka to get the',
   'Ranking লোড হচ্ছে...': 'Loading ranking...',
+  'কে কয়টা রেফার করেছে': 'Who referred how many',
+  'মোট রেফার': 'Total referrals',
+  'সব রেফারেল': 'All referrals',
+  'কোনো রেফারেল নাই': 'No referrals yet',
+  'রেফারেল লোড হয় নাই': 'Referrals did not load',
+  'রেফার করেছে': 'referred',
+  'ভেরিফাইড': 'Verified',
+  'পেন্ডিং': 'Pending',
+  'রিওয়ার্ড': 'Reward',
+  'লগইন দিন': 'Login days',
+  'অনুমোদিত টাস্ক': 'Approved tasks',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -2717,6 +2728,31 @@ useEffect(() => {
   if (userRole === 'admin') { loadStats(); loadCoinReport(); }
 }, [userRole]);
 const [adminUsers, setAdminUsers] = useState([]);
+const [refSummary, setRefSummary] = useState([]);
+const [refRows, setRefRows] = useState([]);
+const [refLoading, setRefLoading] = useState(false);
+const [refError, setRefError] = useState('');
+
+async function loadAdminReferrals() {
+  setRefLoading(true);
+  const { data, error } = await supabase.rpc('admin_get_referrals');
+  if (error) {
+    setRefError(error.message);
+    setRefSummary([]); setRefRows([]);
+  } else if (data?.success) {
+    setRefSummary(data.summary || []);
+    setRefRows(data.referrals || []);
+    setRefError('');
+  } else {
+    setRefError(data?.message || 'রেফারেল লোড হয় নাই');
+    setRefSummary([]); setRefRows([]);
+  }
+  setRefLoading(false);
+}
+
+useEffect(() => {
+  if (userRole === 'admin' && adminTab === 'referrals') loadAdminReferrals();
+}, [userRole, adminTab]);
 const [limitPick, setLimitPick] = useState(null);
 const [usersLoading, setUsersLoading] = useState(false);
 const [userSearch, setUserSearch] = useState('');
@@ -2766,7 +2802,7 @@ const filteredUsers = adminUsers.filter((u) =>
         {[
           ['tasks', '📋 টাস্ক'],
           ['support', '💬 সাপোর্ট চ্যাট'],
-          ...(userRole === 'admin' ? [['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
+          ...(userRole === 'admin' ? [['referrals', '👥 রেফারেল'], ['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
         ].map(([k, label]) => (
           <button key={k} onClick={() => setAdminTab(k)} style={{ flex: '0 0 auto', padding: '9px 14px', borderRadius: 20, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: adminTab === k ? '#0f766e' : '#e2e8f0', color: adminTab === k ? '#fff' : '#334155', whiteSpace: 'nowrap' }}>{label}</button>
         ))}
@@ -2807,6 +2843,37 @@ const filteredUsers = adminUsers.filter((u) =>
           ))}
         </div>
       )}</>)}{adminTab === 'support' && (<AdminSupportChat />)}{userRole === 'admin' && (<>
+{adminTab === 'referrals' && (<><h2 style={{ marginTop: '24px' }}>👥 কে কয়টা রেফার করেছে</h2>
+<button className="admin-refresh" onClick={loadAdminReferrals} disabled={refLoading}>{refLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
+{refLoading ? (
+  <p>লোড হচ্ছে...</p>
+) : refError ? (
+  <p className="admin-empty">⚠️ {refError}</p>
+) : refSummary.length === 0 ? (
+  <p className="admin-empty">কোনো রেফারেল নাই</p>
+) : (<>
+  <div className="admin-list">
+    {refSummary.map((r, i) => (
+      <div className="admin-item" key={(r.email || r.name) + i}>
+        <strong>#{i + 1} 👤 {r.name} — {r.total_refers} জন রেফার করেছে</strong>
+        <p>📧 {r.email || '—'}</p>
+        <p>✅ ভেরিফাইড: {r.verified_count} · ⏳ পেন্ডিং: {r.pending_count} · 🪙 রিওয়ার্ড: {r.total_reward_coin} কয়েন</p>
+      </div>
+    ))}
+  </div>
+  <h2 style={{ marginTop: '24px' }}>👥 সব রেফারেল ({refRows.length} টি)</h2>
+  <div className="admin-list">
+    {refRows.map((r) => (
+      <div className="admin-item" key={r.id}>
+        <strong>👤 {r.referrer_name} → {r.referred_name}</strong>
+        <p>📧 {r.referrer_email || '—'} → {r.referred_email || '—'}</p>
+        <p>{r.display_status === 'verified' ? '✅ ভেরিফাইড' : r.display_status === 'checking' ? '🔍 চেক হচ্ছে' : '⏳ পেন্ডিং'} · 🪙 রিওয়ার্ড: {r.reward_coins} কয়েন</p>
+        <p>📅 লগইন দিন: {r.login_days} · ✅ অনুমোদিত টাস্ক: {r.approved_tasks}</p>
+        <p>🕒 {new Date(r.created_at).toLocaleString('bn-BD')}</p>
+      </div>
+    ))}
+  </div>
+</>)}</>)}
 {adminTab === 'users' && (<><h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
 <input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
 <button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
