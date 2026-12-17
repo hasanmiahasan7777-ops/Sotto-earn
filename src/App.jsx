@@ -393,7 +393,7 @@ async function submitWithdraw() {
       </div>
       <div style={{ background: 'linear-gradient(90deg,#1a1405,#3a2c07,#1a1405)', color: '#fbbf24', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #b8860b' }}>
         <div style={{ display: 'inline-block', animation: 'sottoTicker 30s linear infinite' }}>
-          <span>{(() => { const items = livePays.length > 0 ? livePays.map(p => `💸 ${p.masked_number} — পেমেন্ট সফল ৳${p.amount_taka} (${p.method === 'bkash' || p.method === 'bKash' ? 'বিকাশ' : p.method === 'nagad' || p.method === 'Nagad' ? 'নগদ' : p.method})`) : ['💸 পেমেন্ট সফল হলে এখানে লাইভ দেখাবে', '✅ টাকা তুললেই সবার আগে এখানে নাম উঠবে', '🪙 গেম খেলে, টাস্ক করে কয়েন আয় করুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
+          <span>{(() => { const items = livePays.length > 0 ? livePays.map(p => `💸 ${p.user_name ? p.user_name + ' ' : ''}${p.masked_number} — পেমেন্ট সফল ৳${p.amount_taka} (${p.method === 'bkash' || p.method === 'bKash' ? 'বিকাশ' : p.method === 'nagad' || p.method === 'Nagad' ? 'নগদ' : p.method})`) : ['💸 পেমেন্ট সফল হলে এখানে লাইভ দেখাবে', '✅ টাকা তুললেই সবার আগে এখানে নাম উঠবে', '🪙 গেম খেলে, টাস্ক করে কয়েন আয় করুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
         </div>
       </div>
       <div style={{ background: 'linear-gradient(90deg,#04231a,#065f46,#04231a)', color: '#a7f3d0', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #0aa15f' }}>
