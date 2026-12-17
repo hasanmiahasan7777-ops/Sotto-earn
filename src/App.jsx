@@ -878,8 +878,8 @@ async function submitWithdraw() {
                   onClick={() => setPage(item.page)}
                 >
                   <span className="feature-icon">{item.icon}</span>
-                  <strong>{item.title}</strong>
-                  <small>এখন দেখুন</small>
+                  <strong style={{color:'#1a1a1a'}}>{item.title}</strong>
+                  <small style={{color:'#333333'}}>এখন দেখুন</small>
                 </button>))}
 </div>
  
