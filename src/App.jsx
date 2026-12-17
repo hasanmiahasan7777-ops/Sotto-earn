@@ -1351,6 +1351,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <strong onClick={openProfile} style={{ color: '#064e3b', fontSize: 15.5, cursor: 'pointer' }}>{post.name || 'ইউজার'}</strong>
             {post.is_verified && <BlueTick size={16} />}
+            {post.level === 'Crown' && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#facc15)', color: '#fff', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>👑 Crown</span>}
             {post.level === 'Gold' && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>👑 Gold</span>}
             {post.level === 'Silver' && <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>🥈 Silver</span>}
             {trendRank > 0 && trendRank <= 10 && (
@@ -2425,7 +2426,7 @@ useEffect(() => {
       if (!level || !uid) return;
       const key = 'sottoearn-level-' + uid;
       const prev = localStorage.getItem(key);
-      const rank = { Free: 0, Silver: 1, Gold: 2 };
+      const rank = { Free: 0, Silver: 1, Gold: 2, Crown: 3 };
       if (prev && (rank[level] ?? 0) > (rank[prev] ?? 0)) setShowLevelPopup(level);
       localStorage.setItem(key, level);
     } catch (e) {}
@@ -3443,7 +3444,7 @@ async function submitWithdraw() {
       <div style={{ position: 'absolute', top: 15, left: '17%', width: myLevel === 'Gold' ? '66%' : myLevel === 'Silver' ? '33%' : '0%', height: 5, borderRadius: 999, background: 'linear-gradient(90deg,#f59e0b,#fde68a,#facc15)', boxShadow: '0 0 12px rgba(250,204,21,.75)', transition: 'width .6s ease' }} />
       <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between' }}>
         {[{ key: 'Free', label: 'Free', icon: '✦' }, { key: 'Silver', label: 'Silver', icon: '🥈' }, { key: 'Gold', label: 'Gold', icon: '👑' }].map((st, i) => {
-          const rank = { Free: 0, Silver: 1, Gold: 2 };
+          const rank = { Free: 0, Silver: 1, Gold: 2, Crown: 3 };
           const cur = rank[myLevel] ?? 0;
           const done = i <= cur;
           const isCur = i === cur;
@@ -3457,13 +3458,13 @@ async function submitWithdraw() {
       </div>
     </div>
     <div style={{ position: 'relative', marginTop: 14, padding: '12px 14px', borderRadius: 16, background: 'linear-gradient(135deg,rgba(250,204,21,.20),rgba(255,255,255,.06))', border: '1px solid rgba(253,230,138,.50)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18)', color: '#fef3c7', fontSize: 15, fontWeight: 800, lineHeight: 1.5, textAlign: 'center' }}>
-      {myLevel === 'Gold' ? 'তুমি সর্বোচ্চ লেভেলে আছো! 👑' : myLevel === 'Silver' ? 'পরের লেভেল পেতে: ২০ টাকা জমা করলেই Gold পাবে' : 'পরের লেভেল পেতে: উত্তোলন অনুমোদিত হলেই Silver পাবে'}
+      {myLevel === 'Crown' ? 'তুমি সর্বোচ্চ লেভেলে আছো! 👑 Crown' : myLevel === 'Gold' ? 'পরের লেভেল পেতে: ১০,০০০ টাকা deposit অথবা withdraw করলেই Crown পাবে' : myLevel === 'Silver' ? 'পরের লেভেল পেতে: ২০ টাকা জমা করলেই Gold পাবে' : 'পরের লেভেল পেতে: উত্তোলন অনুমোদিত হলেই Silver পাবে'}
     </div>
     {(() => {
       const dep = Number(levelDetail?.best_deposit_coins || 0);
       const wd = Number(levelDetail?.best_withdraw_taka || 0);
-      const pct = myLevel === 'Gold' ? 100 : myLevel === 'Silver' ? Math.min(100, Math.round((dep / 200) * 100)) : Math.min(100, Math.round((wd / 20) * 100));
-      const label = myLevel === 'Gold' ? 'সর্বোচ্চ লেভেলে আছো 👑' : myLevel === 'Silver' ? `Gold হতে বাকি: ${toBnNum(Math.max(0, 200 - dep))} কয়েন জমা (২০ টাকা)` : `Silver হতে বাকি: ২০ টাকার উত্তোলন অনুমোদন`;
+      const pct = myLevel === 'Crown' ? 100 : myLevel === 'Gold' ? Math.min(100, Math.round((Math.max(dep/10, wd) / 10000) * 100)) : myLevel === 'Silver' ? Math.min(100, Math.round((dep / 200) * 100)) : Math.min(100, Math.round((wd / 20) * 100));
+      const label = myLevel === 'Crown' ? 'সর্বোচ্চ লেভেলে আছো 👑 Crown' : myLevel === 'Gold' ? 'Crown হতে বাকি: ১০,০০০ টাকা deposit অথবা withdraw' : myLevel === 'Silver' ? `Gold হতে বাকি: ${toBnNum(Math.max(0, 200 - dep))} কয়েন জমা (২০ টাকা)` : `Silver হতে বাকি: ২০ টাকার উত্তোলন অনুমোদন`;
       return (
         <div style={{ position: 'relative', marginTop: 14, padding: '13px 14px', borderRadius: 16, background: 'rgba(255,255,255,.07)', border: '1px solid rgba(253,230,138,.4)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', fontSize: 13.5, fontWeight: 800, color: '#fef3c7' }}>
@@ -3480,6 +3481,7 @@ async function submitWithdraw() {
       {[
         { key: 'Free', title: 'Free', icon: '✦', tint: 'linear-gradient(135deg,rgba(52,211,153,.20),rgba(255,255,255,.05))', edge: 'rgba(110,231,183,.45)', benefits: ['কাজ করে কয়েন আয় করো', '২০ টাকা হলেই উত্তোলন করতে পারবে'] },
         { key: 'Silver', title: 'Silver', icon: '🥈', tint: 'linear-gradient(135deg,rgba(209,213,219,.28),rgba(255,255,255,.05))', edge: 'rgba(229,231,235,.55)', benefits: ['প্রথম উত্তোলন অনুমোদিত হলেই Silver', 'বিশ্বাসের ব্যাজ', 'প্রোফাইলে Silver ব্যাজ দেখাবে'] },
+        { key: 'Crown', title: 'Crown', icon: '👑', tint: 'linear-gradient(135deg,rgba(168,85,247,.35),rgba(250,204,21,.15))', edge: 'rgba(192,132,252,.8)', benefits: ['১০,০০০ টাকা deposit অথবা withdraw করলেই Crown', 'সবচেয়ে বড় লেভেল', 'প্রোফাইলে Crown ব্যাজ', 'Priority support — সবার আগে রিপ্লাই'] },
         { key: 'Gold', title: 'Gold', icon: '👑', tint: 'linear-gradient(135deg,rgba(250,204,21,.30),rgba(245,158,11,.10))', edge: 'rgba(250,204,21,.65)', benefits: ['২০ টাকা জমা করলেই Gold', 'প্রোফাইলে Gold ব্যাজ দেখাবে', 'Top ranking-এ Gold ব্যাজ', 'Priority support — সাপোর্ট চ্যাটে আগে রিপ্লাই'] },
       ].map((lv) => {
         const active = myLevel === lv.key;
