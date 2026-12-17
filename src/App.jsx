@@ -258,6 +258,8 @@ const BN_EN = {
   'ফেরত': 'Refund',
   'নাই': 'none',
   'এখন অনলাইন:': 'Online now:',
+  'অভিনন্দন! তুমি এখন 👑 Gold Level': 'Congratulations! You are now 👑 Gold Level',
+  'ধন্যবাদ 🎉': 'Thank you 🎉',
   'জন': 'people',
   'গেম খেলছে': 'playing games',
   'টাস্ক করছে': 'doing tasks',
@@ -397,7 +399,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -486,6 +488,18 @@ useEffect(() => {
     } catch (e) { console.error('touch_last_seen failed:', e); }
   };
   heartbeat();
+  (async () => {
+    try {
+      const { data: lv } = await supabase.rpc('get_my_level');
+      const level = lv?.level;
+      const uid = session.user?.id;
+      if (!level || !uid) return;
+      const key = 'sottoearn-level-' + uid;
+      const prev = localStorage.getItem(key);
+      if (prev === 'Free' && level === 'Gold') setShowLevelPopup(true);
+      localStorage.setItem(key, level);
+    } catch (e) {}
+  })();
   const hbRetry = setTimeout(heartbeat, 5000);
   loadMyLimit();
   loadProfile();
@@ -836,7 +850,17 @@ async function submitWithdraw() {
           <span>{(() => { const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে' }; const items = liveActs.length > 0 ? liveActs.map(a => `🔥 একজন ইউজার ${srcBn[a.source_type] || '🪙 ইনকাম করে'} +${a.coins_delta} কয়েন পেলেন`) : ['💡 কিভাবে ইনকাম করবেন: 🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন', '📋 টাস্ক করুন — কাজ শেষে কয়েন', '🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন', '🎁 প্রতিদিন ডেইলি বোনাস নিন', '🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন', '👥 বন্ধুকে রেফার করুন — বোনাস পান', '🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
         </div>
       </div>
-{showNotifs && (
+{showLevelPopup && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '32px 24px', textAlign: 'center', maxWidth: 340, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
+            <div style={{ fontSize: 56 }}>👑</div>
+            <h2 style={{ color: '#facc15', margin: '8px 0', fontSize: 26 }}>🎉 Level Unlock!</h2>
+            <p style={{ color: '#fff', fontSize: 16, margin: '0 0 20px' }}>অভিনন্দন! তুমি এখন 👑 Gold Level</p>
+            <button onClick={() => setShowLevelPopup(false)} style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', border: 'none', borderRadius: 999, padding: '12px 36px', fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>ধন্যবাদ 🎉</button>
+          </div>
+        </div>
+      )}
+      {showNotifs && (
   <div className="notif-drop">
     <h3>🔔 নোটিফিকেশন</h3>
     {notifs.length === 0 ? <p>কোনো নোটিফিকেশন নাই।</p> : notifs.map((n) => (
@@ -1005,8 +1029,7 @@ async function submitWithdraw() {
                             <span style={{ flex: 1, minWidth: 0 }}>
                               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.level === 'Gold'
                                 ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
-                                : u.level === 'Silver'
-                                ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
+                                
                                 : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}</span>
                               <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel}</span>
                               <span style={{ display: 'block', color: '#6ee7b7', fontSize: 12, marginTop: 2 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</span>
@@ -1028,8 +1051,7 @@ async function submitWithdraw() {
                                 <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22 }}>{u.name}</h4>
                                 <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>🟢 Online {u.level === 'Gold'
                                   ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
-                                  : u.level === 'Silver'
-                                  ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🥈 Silver</span>
+                                  
                                   : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>Free</span>}</p>
                                 <div style={{ background: '#2b2d31', borderRadius: 12, padding: '12px 14px' }}>
                                   <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${actLabel}`}</p>
