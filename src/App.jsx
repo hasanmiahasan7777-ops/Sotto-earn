@@ -1275,14 +1275,14 @@ p_social_name: socialName.trim()
 <p className="services-sub">কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
       <div className="service-list">
         {SERVICES.map((s) => (
-          <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); }}>
+          <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); setTimeout(() => { document.getElementById('service-order-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100); }}>
             <span className="service-name">{s.logo ? <img className="service-logo" style={{ width: '30px', height: '30px', objectFit: 'contain', verticalAlign: 'middle', marginRight: '6px' }} src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</span>
             <span>{s.unit} — {s.price} কয়েন</span>
           </button>
         ))}
       </div>
       {selected && (
-        <div className="service-order-form">
+        <div className="service-order-form" id="service-order-form">
           <p>{selected.logo ? <img className="service-logo" style={{ width: '30px', height: '30px', objectFit: 'contain', verticalAlign: 'middle', marginRight: '6px' }} src={selected.logo} alt={selected.platform} /> : <span className="service-logo">🎮</span>}{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
           <input type="text" placeholder={selected.platform === 'Muse AI' ? 'তোমার নাম / যোগাযোগের নম্বর দাও' : selected.adminOnly ? 'Game UID / Player ID দাও' : 'ভিডিও / প্রোফাইল লিংক দাও'} value={link} onChange={(e) => setLink(e.target.value)} />
 {!selected.adminOnly && <input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />}
