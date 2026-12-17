@@ -2203,6 +2203,15 @@ const menuItems = [
 export default function App() {
   const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+const [installPrompt, setInstallPrompt] = useState(null);
+const [installDismissed, setInstallDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-install-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
+useEffect(() => {
+  const onPrompt = (e) => { e.preventDefault(); setInstallPrompt(e); };
+  const onInstalled = () => setInstallPrompt(null);
+  window.addEventListener('beforeinstallprompt', onPrompt);
+  window.addEventListener('appinstalled', onInstalled);
+  return () => { window.removeEventListener('beforeinstallprompt', onPrompt); window.removeEventListener('appinstalled', onInstalled); };
+}, []);
 const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('sottoearn-theme') === 'dark'; } catch (e) { return false; } });
 const [reminderOn, setReminderOn] = useState(() => { try { return localStorage.getItem('sottoearn-reminder') !== 'off'; } catch (e) { return true; } });
 const [reminderDismissed, setReminderDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-reminder-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
@@ -2729,6 +2738,15 @@ async function submitWithdraw() {
 <button className="profile-btn" onClick={() => setPage('Profile')}><AvatarFrame src={profileAvatar} name={profileName} size={34} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" />
         </button>
       </header>
+      {installPrompt && !installDismissed && page !== 'ForYou' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '10px 12px 0', padding: '12px 14px', borderRadius: 16, background: 'linear-gradient(90deg,#022c22,#065f46)', border: '1.5px solid #facc15', color: '#fff', boxShadow: '0 10px 26px rgba(2,44,34,.35)' }}>
+          <span style={{ fontSize: 26 }}>📱</span>
+          <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block', color: '#fde68a' }}>SottoEarn অ্যাপ ইনস্টল করো</strong><small style={{ color: '#d1fae5' }}>হোম স্ক্রিন থেকে সরাসরি খুলো</small></span>
+          <button onClick={async () => { try { installPrompt.prompt(); await installPrompt.userChoice; } catch (e) {} setInstallPrompt(null); }} style={{ padding: '10px 16px', borderRadius: 999, border: 'none', background: 'linear-gradient(90deg,#f59e0b,#facc15)', color: '#451a03', fontWeight: 900, cursor: 'pointer' }}>ইনস্টল</button>
+          <button onClick={() => { setInstallDismissed(true); try { localStorage.setItem('sottoearn-install-dismissed', new Date().toDateString()); } catch (e) {} }} style={{ padding: '8px 10px', borderRadius: 999, border: 'none', background: 'rgba(255,255,255,.15)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>✕</button>
+        </div>
+      )}
+
       <style>{DARK_CSS}</style>
       <style>{FRAME_CSS + `@keyframes sottoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
