@@ -465,6 +465,16 @@ const BN_EN = {
   'দিন আগে': 'days ago',
   'রিলস': 'Reels',
   'সবার ছবি, ভিডিও আর রিলস দেখো।': 'See everyone\'s photos, videos and reels.',
+  'ট্রেন্ডিং': 'Trending',
+  'রিপোস্ট': 'Reposts',
+  'রিপোস্ট করেছে': 'reposted this',
+  'তুমি রিপোস্ট করেছো': 'You reposted this',
+  'রিপোস্ট হয়েছে!': 'Reposted!',
+  'রিপোস্ট সরানো হয়েছে': 'Repost removed',
+  'রিপোস্ট হয়নি, আবার চেষ্টা করো': 'Repost failed, try again',
+  'এখনো ট্রেন্ডিং পোস্ট নাই': 'No trending posts yet',
+  'লাইক, কমেন্ট, শেয়ার আর রিপোস্ট বেশি পেলে পোস্ট এখানে আসবে।': 'Posts with more likes, comments, shares and reposts will appear here.',
+  'আমার পোস্ট ও রিপোস্ট': 'My Posts & Reposts',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -1065,11 +1075,13 @@ function FeedVideo({ src, big = false }) {
   );
 }
 
-function PostCard({ post, userRole, onChanged, onDeleted }) {
+function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trendRank = 0 }) {
   const [liked, setLiked] = useState(!!post.liked_by_me);
   const [likeCount, setLikeCount] = useState(Number(post.like_count || 0));
   const [commentCount, setCommentCount] = useState(Number(post.comment_count || 0));
   const [shareCount, setShareCount] = useState(Number(post.share_count || 0));
+  const [reposted, setReposted] = useState(!!(post.is_reposted || post.reposted_by_me));
+  const [repostCount, setRepostCount] = useState(Number(post.repost_count || 0));
   const [reported, setReported] = useState(!!post.reported_by_me);
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState(null);
@@ -1083,8 +1095,10 @@ function PostCard({ post, userRole, onChanged, onDeleted }) {
     setLikeCount(Number(post.like_count || 0));
     setCommentCount(Number(post.comment_count || 0));
     setShareCount(Number(post.share_count || 0));
+    setReposted(!!(post.is_reposted || post.reposted_by_me));
+    setRepostCount(Number(post.repost_count || 0));
     setReported(!!post.reported_by_me);
-  }, [post.id]);
+  }, [post.id, post.feed_id]);
 
   async function toggleLike() {
     if (busy) return;
@@ -1132,6 +1146,32 @@ function PostCard({ post, userRole, onChanged, onDeleted }) {
       if (typeof data.comment_count === 'number') setCommentCount(data.comment_count);
       await loadComments();
     } catch (e) { setMsg('কমেন্ট হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
+  async function toggleRepost() {
+    if (busy || post.is_mine) return;
+    const prevReposted = reposted;
+    const prevCount = repostCount;
+    setReposted(!prevReposted);
+    setRepostCount(Math.max(0, prevCount + (prevReposted ? -1 : 1)));
+    setBusy('repost'); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('toggle_repost', { p_post_id: post.id });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      const nowReposted = !!(data.reposted ?? data.is_reposted);
+      setReposted(nowReposted);
+      setRepostCount(Number(data.repost_count || 0));
+      setMsg(nowReposted ? '🔁 রিপোস্ট হয়েছে!' : 'রিপোস্ট সরানো হয়েছে');
+      // Nijer repost entry theke undo korle feed theke soriye daw
+      if (!nowReposted && post.is_repost && post.reposted_by?.is_me && onRepostRemoved) {
+        onRepostRemoved(post.feed_id || post.id);
+      }
+      if (onChanged) onChanged();
+    } catch (e) {
+      setReposted(prevReposted); setRepostCount(prevCount);
+      setMsg('রিপোস্ট হয়নি, আবার চেষ্টা করো');
+    }
     setBusy('');
   }
 
@@ -1203,11 +1243,22 @@ function PostCard({ post, userRole, onChanged, onDeleted }) {
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
     background: active ? 'linear-gradient(135deg,#fef3c7,#fde68a)' : 'transparent',
-    color: active ? '#b45309' : '#374151', fontSize: 14, fontWeight: 900, minWidth: 0,
+    color: active ? '#b45309' : '#374151', fontSize: 13, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
   });
 
   return (
-    <article style={{ background: '#fff', border: '1px solid #d1fae5', borderRadius: 22, overflow: 'hidden', boxShadow: '0 12px 30px rgba(4,35,26,.14)', marginBottom: 16, textAlign: 'left' }}>
+    <article style={{ background: '#fff', border: trendRank > 0 && trendRank <= 3 ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: 22, overflow: 'hidden', boxShadow: trendRank > 0 && trendRank <= 3 ? '0 14px 34px rgba(245,158,11,.35)' : '0 12px 30px rgba(4,35,26,.14)', marginBottom: 16, textAlign: 'left' }}>
+      {post.is_repost && post.reposted_by && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 14px', background: 'linear-gradient(90deg,#ecfdf5,#fef3c7)', borderBottom: '1px solid #d1fae5' }}>
+          <span style={{ fontSize: 15 }}>🔁</span>
+          <AvatarFrame src={post.reposted_by.avatar} name={post.reposted_by.name} size={24} verified={!!post.reposted_by.is_verified} />
+          <span style={{ color: '#065f46', fontSize: 13, fontWeight: 900, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {post.reposted_by.is_me ? 'তুমি রিপোস্ট করেছো' : `${post.reposted_by.name || 'ইউজার'} রিপোস্ট করেছে`}
+          </span>
+          {post.reposted_by.is_verified && <BlueTick size={13} />}
+          <small style={{ marginLeft: 'auto', color: '#6b7280', fontSize: 11.5, fontWeight: 700, flexShrink: 0 }}>{feedTimeLabel(post.reposted_at)}</small>
+        </div>
+      )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 10px' }}>
         <AvatarFrame src={post.avatar} name={post.name} size={46} level={post.level || 'Free'} verified={!!post.is_verified} />
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -1216,6 +1267,9 @@ function PostCard({ post, userRole, onChanged, onDeleted }) {
             {post.is_verified && <BlueTick size={16} />}
             {post.level === 'Gold' && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>👑 Gold</span>}
             {post.level === 'Silver' && <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>🥈 Silver</span>}
+            {trendRank > 0 && trendRank <= 3 && Number(post.trend_score || 0) > 0 && (
+              <span style={{ background: 'linear-gradient(135deg,#dc2626,#f59e0b)', color: '#fff', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 9px', boxShadow: '0 4px 12px rgba(220,38,38,.4)' }}>🔥 ট্রেন্ডিং #{toBnNum(trendRank)}</span>
+            )}
           </div>
           <small style={{ color: '#6b7280', fontWeight: 700, fontSize: 12 }}>{feedTimeLabel(post.created_at)} · 👥 {toBnNum(post.follower_count || 0)} ফলোয়ার</small>
         </div>
@@ -1241,6 +1295,15 @@ function PostCard({ post, userRole, onChanged, onDeleted }) {
         <button onClick={toggleLike} style={actionBtn(liked)}>{liked ? '❤️' : '🤍'} {toBnNum(likeCount)} লাইক</button>
         <button onClick={toggleComments} style={actionBtn(showComments)}>💬 {toBnNum(commentCount)} কমেন্ট</button>
         <button onClick={sharePost} style={actionBtn(false)}>↗️ {toBnNum(shareCount)} শেয়ার</button>
+        {!post.is_mine && (
+          <button onClick={toggleRepost} disabled={busy === 'repost'}
+            style={{ ...actionBtn(reposted), background: reposted ? 'linear-gradient(135deg,#d1fae5,#a7f3d0)' : 'transparent', color: reposted ? '#047857' : '#374151' }}>
+            🔁 {toBnNum(repostCount)} রিপোস্ট
+          </button>
+        )}
+        {post.is_mine && repostCount > 0 && (
+          <span style={{ ...actionBtn(false), cursor: 'default', color: '#047857' }}>🔁 {toBnNum(repostCount)} রিপোস্ট</span>
+        )}
         {!post.is_mine && (
           <button onClick={reportPost} disabled={reported} style={{ ...actionBtn(reported), flex: '0 0 auto', padding: '10px 10px', opacity: reported ? 0.65 : 1 }}>
             {reported ? '🚩 রিপোর্ট হয়েছে' : '🚩'}
@@ -1380,8 +1443,8 @@ function FeedPage({ session, userRole }) {
   }
 
   const tabBtn = (active) => ({
-    flex: 1, padding: '11px 8px', borderRadius: 999, border: 'none', cursor: 'pointer',
-    fontSize: 14.5, fontWeight: 900,
+    flex: 1, padding: '11px 4px', borderRadius: 999, border: 'none', cursor: 'pointer',
+    fontSize: 13.5, fontWeight: 900, whiteSpace: 'nowrap', minWidth: 0,
     background: active ? 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)' : 'rgba(255,255,255,.10)',
     color: active ? '#451a03' : '#d1fae5',
     boxShadow: active ? '0 6px 18px rgba(245,158,11,.45)' : 'none',
@@ -1429,8 +1492,9 @@ function FeedPage({ session, userRole }) {
         {msg && <p style={{ margin: '10px 0 0', color: '#fde68a', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 999, padding: 5, marginBottom: 16 }}>
+      <div style={{ display: 'flex', gap: 6, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 999, padding: 5, marginBottom: 16 }}>
         <button onClick={() => setFilter('all')} style={tabBtn(filter === 'all')}>📸 For You</button>
+        <button onClick={() => setFilter('trending')} style={tabBtn(filter === 'trending')}>🔥 ট্রেন্ডিং</button>
         <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
       </div>
 
@@ -1462,12 +1526,14 @@ function FeedPage({ session, userRole }) {
         <EmptyState icon="⚠️" title="ফিড লোড হয়নি" sub="আবার চেষ্টা করো।" />
       ) : posts.length === 0 ? (
         <EmptyState
-          icon="📸"
-          title={filter === 'following' ? 'Following ফিড খালি' : 'এখনো কোনো পোস্ট নাই'}
-          sub={filter === 'following' ? 'কাউকে ফলো করলে তার পোস্ট এখানে আসবে।' : 'প্রথম পোস্টটা তুমিই করো!'}
+          icon={filter === 'trending' ? '🔥' : '📸'}
+          title={filter === 'following' ? 'Following ফিড খালি' : filter === 'trending' ? 'এখনো ট্রেন্ডিং পোস্ট নাই' : 'এখনো কোনো পোস্ট নাই'}
+          sub={filter === 'following' ? 'কাউকে ফলো করলে তার পোস্ট এখানে আসবে।' : filter === 'trending' ? 'লাইক, কমেন্ট, শেয়ার আর রিপোস্ট বেশি পেলে পোস্ট এখানে আসবে।' : 'প্রথম পোস্টটা তুমিই করো!'}
         />
-      ) : posts.map((p) => (
-        <PostCard key={p.id} post={p} userRole={userRole}
+      ) : posts.map((p, i) => (
+        <PostCard key={p.feed_id || p.id} post={p} userRole={userRole}
+          trendRank={filter === 'trending' ? (Number(p.trend_rank || 0) || i + 1) : 0}
+          onRepostRemoved={(fid) => setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid))}
           onDeleted={(id) => setPosts((prev) => (prev || []).filter((x) => x.id !== id))} />
       ))}
     </div>
@@ -1491,7 +1557,7 @@ function MyPostsGrid({ session, userRole }) {
   return (
     <div style={{ marginTop: 16, textAlign: 'left' }}>
       <h3 style={{ color: '#065f46', fontSize: 17, fontWeight: 900, margin: '0 0 10px' }}>
-        📸 আমার পোস্ট{posts && posts.length > 0 ? ` (${toBnNum(posts.length)})` : ''}
+        📸 আমার পোস্ট ও রিপোস্ট{posts && posts.length > 0 ? ` (${toBnNum(posts.length)})` : ''}
       </h3>
       {posts === null ? (
         <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14, margin: '18px 0' }}>পোস্ট লোড হচ্ছে...</p>
@@ -1500,7 +1566,7 @@ function MyPostsGrid({ session, userRole }) {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5, borderRadius: 18, overflow: 'hidden' }}>
           {posts.map((p) => (
-            <button key={p.id} onClick={() => setOpen(p)}
+            <button key={p.feed_id || p.id} onClick={() => setOpen(p)}
               style={{ position: 'relative', padding: 0, border: 'none', cursor: 'pointer', background: '#04231a', aspectRatio: '1 / 1', overflow: 'hidden', display: 'block' }}>
               {p.media_type === 'video'
                 ? <video src={p.media_url} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none' }} />
@@ -1508,8 +1574,11 @@ function MyPostsGrid({ session, userRole }) {
               {p.media_type === 'video' && (
                 <span style={{ position: 'absolute', right: 6, top: 6, fontSize: 15, textShadow: '0 1px 5px rgba(0,0,0,.8)' }}>🎬</span>
               )}
+              {p.is_repost && (
+                <span style={{ position: 'absolute', left: 6, top: 6, background: 'linear-gradient(135deg,#059669,#10b981)', color: '#fff', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px', boxShadow: '0 4px 12px rgba(0,0,0,.45)' }}>🔁 রিপোস্ট</span>
+              )}
               <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px 7px 5px', background: 'linear-gradient(transparent, rgba(0,0,0,.72))', color: '#fff', fontSize: 11.5, fontWeight: 900, textAlign: 'left' }}>
-                ❤️ {toBnNum(p.like_count || 0)} · 💬 {toBnNum(p.comment_count || 0)}
+                ❤️ {toBnNum(p.like_count || 0)} · 💬 {toBnNum(p.comment_count || 0)} · 🔁 {toBnNum(p.repost_count || 0)}
               </span>
             </button>
           ))}
@@ -1523,6 +1592,7 @@ function MyPostsGrid({ session, userRole }) {
             <button onClick={() => setOpen(null)} aria-label="বন্ধ করো"
               style={{ display: 'block', marginLeft: 'auto', marginBottom: 8, width: 38, height: 38, borderRadius: '50%', border: '1px solid rgba(255,255,255,.6)', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: 16, cursor: 'pointer' }}>✕</button>
             <PostCard post={open} userRole={userRole}
+              onRepostRemoved={(fid) => { setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid)); setOpen(null); }}
               onDeleted={(id) => { setPosts((prev) => (prev || []).filter((x) => x.id !== id)); setOpen(null); }} />
           </div>
         </div>
@@ -2778,7 +2848,7 @@ async function submitWithdraw() {
 {page === 'Profile' && <CoinGraph />}
 {page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
-                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট', post_repost: 'রিপোস্ট'})[openNotif.type] || 'নোটিফিকেশন'}</span>
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
                 <p>{openNotif.message}</p>
                 <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
