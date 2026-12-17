@@ -4183,6 +4183,10 @@ function AiChat() {
   async function send() {
     const q = text.trim(); if (!q || busy) return;
     setText(''); setMsgs((m) => [...m, { role: 'user', text: q }]); setBusy(true);
+    if (/photo|image|chobi|ছবি|draw|banaw|বানাও|picture/i.test(q)) {
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(q) + '?width=1024&height=1024&nologo=true';
+      setBusy(false); setMsgs((m) => [...m, { role: 'ai', text: 'তোমার ছবি তৈরি 🎨', image: url }]); return;
+    }
     let reply = localReply(q);
     if (!reply) {
       try {
@@ -4198,7 +4202,7 @@ function AiChat() {
         {msgs.map((m, i) => (
           <div key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: '10px 14px', borderRadius: 16, background: m.role === 'user' ? 'linear-gradient(135deg,#f59e0b,#facc15)' : '#ffffff', color: m.role === 'user' ? '#451a03' : '#1a1a1a', fontWeight: 700, fontSize: 14.5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
             {m.role === 'ai' && <strong style={{ display: 'block', fontSize: 11, color: '#065f46' }}>🤖 SottoEarn AI</strong>}
-            {m.text}
+            {m.text}{m.image && <img src={m.image} alt="AI" style={{ width: '100%', borderRadius: 12, marginTop: 8, display: 'block' }} />}
           </div>
         ))}
         {busy && <div style={{ alignSelf: 'flex-start', padding: '10px 14px', borderRadius: 16, background: '#fef9c3', fontWeight: 800, fontSize: 14 }}>🤖 ভাবছি...</div>}
