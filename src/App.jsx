@@ -385,6 +385,35 @@ const BN_EN = {
   'নতুন কিছু হলেই এখানে জানানো হবে।': 'You will be notified here when something new happens.',
   'পরের লেভেলের অগ্রগতি': 'Progress to next level',
   'সর্বোচ্চ লেভেলে আছো': 'You are at the highest level',
+  'সাপ্তাহিক লিডারবোর্ড': 'Weekly Leaderboard',
+  'সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।': 'Top earners of the last 7 days.',
+  'লিডারবোর্ড লোড হচ্ছে...': 'Loading leaderboard...',
+  'এই সপ্তাহে এখনো কেউ আয় করেনি।': 'Nobody has earned this week yet.',
+  'তুমি এই সপ্তাহে': 'You this week',
+  'নম্বরে আছো': 'rank',
+  'অর্জন ব্যাজ': 'Achievement Badges',
+  'ব্যাজ লোড হচ্ছে...': 'Loading badges...',
+  'প্রথম উত্তোলন': 'First Withdrawal',
+  '১০০ টাস্ক সম্পূর্ণ': '100 Tasks Done',
+  '৭ দিনের চেক-ইন': '7-Day Check-in',
+  'প্রথম রেফারেল': 'First Referral',
+  '১০০০ কয়েন আয়': '1000 Coins Earned',
+  '১০ বন্ধু রেফার': '10 Friends Referred',
+  'ডার্ক মোড': 'Dark Mode',
+  'চোখের জন্য আরামদায়ক গাঢ় থিম।': 'A comfortable dark theme for your eyes.',
+  '🌙 ডার্ক মোড চালু': '🌙 Dark mode on',
+  '☀️ লাইট মোড চালু': '☀️ Light mode on',
+  'রিমাইন্ডার': 'Reminder',
+  'চেক-ইন বাকি থাকলে মনে করিয়ে দেব।': 'We will remind you if check-in is pending.',
+  '🔔 রিমাইন্ডার চালু': '🔔 Reminder on',
+  '🔕 রিমাইন্ডার বন্ধ': '🔕 Reminder off',
+  'আজকের চেক-ইন বাকি!': "Today's check-in is pending!",
+  'এখনই চেক-ইন করে ফ্রি কয়েন নাও।': 'Check in now and get free coins.',
+  'চেক-ইন করো': 'Check in',
+  'পরে': 'Later',
+  'সেশ ৭ দিনের আয়': 'Last 7 Days Earning',
+  'গ্রাফ লোড হচ্ছে...': 'Loading graph...',
+  'এই সপ্তাহে মোট': 'Total this week',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -644,6 +673,131 @@ function TermsPage() {
   );
 }
 
+// ===== Weekly leaderboard / achievements / coin graph (2026-12-17) =====
+const darkCard = { position: 'relative', overflow: 'hidden', marginTop: 16, padding: 18, borderRadius: 22, background: 'linear-gradient(155deg,#022c22,#064e3b 60%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', boxShadow: '0 16px 36px rgba(2,44,34,.35), inset 0 1px 0 rgba(255,255,255,.15)', color: '#fff' };
+
+function WeeklyLeaderboard() {
+  const [data, setData] = useState(null);
+  useEffect(() => { let alive = true; (async () => {
+    try { const { data: d } = await supabase.rpc('get_weekly_leaderboard'); if (alive) setData(d?.success ? d : { leaders: [] }); }
+    catch (e) { if (alive) setData({ leaders: [] }); }
+  })(); return () => { alive = false; }; }, []);
+  if (!data) return <div style={darkCard}><p style={{ margin: 0, color: '#a7f3d0', fontWeight: 800 }}>লিডারবোর্ড লোড হচ্ছে...</p></div>;
+  const leaders = data.leaders || [];
+  const medal = ['🥇', '🥈', '🥉'];
+  return (
+    <div style={darkCard}>
+      <h3 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 900 }}>📊 সাপ্তাহিক লিডারবোর্ড</h3>
+      <p style={{ margin: '0 0 14px', color: '#a7f3d0', fontSize: 13.5, fontWeight: 700 }}>সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।</p>
+      {data.my_rank > 0 && <div style={{ marginBottom: 14, padding: '11px 14px', borderRadius: 14, background: 'linear-gradient(135deg,rgba(250,204,21,.25),rgba(255,255,255,.06))', border: '1px solid rgba(253,230,138,.6)', color: '#fef3c7', fontWeight: 900, fontSize: 14.5, textAlign: 'center' }}>তুমি এই সপ্তাহে {toBnNum(data.my_rank)} নম্বরে আছো — {toBnNum(data.my_coins)} কয়েন</div>}
+      {leaders.length === 0 ? <EmptyState icon="📊" title="এই সপ্তাহে এখনো কেউ আয় করেনি।" sub="টাস্ক বা গেম করে প্রথম হও!" /> : (
+        <div style={{ display: 'grid', gap: 9 }}>
+          {leaders.map((l) => (
+            <div key={l.rank} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', borderRadius: 15, background: l.is_me ? 'linear-gradient(135deg,rgba(250,204,21,.32),rgba(245,158,11,.14))' : 'rgba(255,255,255,.07)', border: l.is_me ? '1.5px solid #facc15' : '1px solid rgba(255,255,255,.14)' }}>
+              <span style={{ fontSize: l.rank <= 3 ? 24 : 16, fontWeight: 900, minWidth: 36, textAlign: 'center', color: '#fde68a' }}>{medal[l.rank - 1] || toBnNum(l.rank)}</span>
+              <strong style={{ flex: 1, minWidth: 0, fontSize: 16, display: 'flex', alignItems: 'center', gap: 6 }}>{l.masked_name}{l.is_verified && <BlueTick size={16} />}</strong>
+              <span style={{ fontWeight: 900, color: '#fde68a', whiteSpace: 'nowrap' }}>🪙 {toBnNum(l.coins)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Achievements() {
+  const [st, setSt] = useState(null);
+  useEffect(() => { let alive = true; (async () => {
+    try { const { data: d } = await supabase.rpc('get_my_achievements'); if (alive) setSt(d?.success ? d : {}); }
+    catch (e) { if (alive) setSt({}); }
+  })(); return () => { alive = false; }; }, []);
+  const badges = [
+    { icon: '💸', title: 'প্রথম উত্তোলন', cur: Number(st?.approved_withdrawals || 0), goal: 1 },
+    { icon: '📋', title: '১০০ টাস্ক সম্পূর্ণ', cur: Number(st?.approved_tasks || 0), goal: 100 },
+    { icon: '🔥', title: '৭ দিনের চেক-ইন', cur: Number(st?.best_streak || 0), goal: 7 },
+    { icon: '👥', title: 'প্রথম রেফারেল', cur: Number(st?.referrals || 0), goal: 1 },
+    { icon: '🪙', title: '১০০০ কয়েন আয়', cur: Number(st?.total_earned || 0), goal: 1000 },
+    { icon: '🏆', title: '১০ বন্ধু রেফার', cur: Number(st?.referrals || 0), goal: 10 },
+  ];
+  return (
+    <div style={darkCard}>
+      <h3 style={{ margin: '0 0 14px', fontSize: 20, fontWeight: 900 }}>🎖️ অর্জন ব্যাজ</h3>
+      {!st ? <p style={{ margin: 0, color: '#a7f3d0', fontWeight: 800 }}>ব্যাজ লোড হচ্ছে...</p> : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', gap: 11 }}>
+          {badges.map((b) => {
+            const done = b.cur >= b.goal;
+            const pct = Math.min(100, Math.round((b.cur / b.goal) * 100));
+            return (
+              <div key={b.title} style={{ textAlign: 'center', padding: '16px 10px 13px', borderRadius: 18, background: done ? 'linear-gradient(160deg,rgba(250,204,21,.30),rgba(245,158,11,.12))' : 'rgba(255,255,255,.06)', border: done ? '1.5px solid #facc15' : '1px solid rgba(255,255,255,.15)', boxShadow: done ? '0 8px 22px rgba(250,204,21,.35)' : 'none', opacity: done ? 1 : .85 }}>
+                <div style={{ fontSize: 36, lineHeight: 1, filter: done ? 'none' : 'grayscale(1) opacity(.55)' }}>{b.icon}</div>
+                <strong style={{ display: 'block', marginTop: 8, fontSize: 14, color: done ? '#fde68a' : '#d1fae5' }}>{b.title}</strong>
+                <small style={{ display: 'block', marginTop: 4, color: '#a7f3d0', fontWeight: 800 }}>{done ? '✅ অর্জিত' : `${toBnNum(Math.min(b.cur, b.goal))} / ${toBnNum(b.goal)}`}</small>
+                <div style={{ height: 7, borderRadius: 999, background: 'rgba(255,255,255,.16)', overflow: 'hidden', marginTop: 9 }}>
+                  <div style={{ height: '100%', width: pct + '%', borderRadius: 999, background: 'linear-gradient(90deg,#f59e0b,#fde68a,#facc15)' }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CoinGraph() {
+  const [days, setDays] = useState(null);
+  useEffect(() => { let alive = true; (async () => {
+    try { const { data: d } = await supabase.rpc('get_my_coin_history'); if (alive) setDays(d?.success && Array.isArray(d.days) ? d.days : []); }
+    catch (e) { if (alive) setDays([]); }
+  })(); return () => { alive = false; }; }, []);
+  const bnDay = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+  const max = Math.max(1, ...(days || []).map((d) => Number(d.coins || 0)));
+  const total = (days || []).reduce((a, d) => a + Number(d.coins || 0), 0);
+  return (
+    <div style={darkCard}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0, fontSize: 19, fontWeight: 900 }}>📈 সেশ ৭ দিনের আয়</h3>
+        {days && <span style={{ padding: '5px 12px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontSize: 12.5, fontWeight: 900 }}>এই সপ্তাহে মোট 🪙 {toBnNum(total)}</span>}
+      </div>
+      {!days ? <p style={{ margin: '14px 0 0', color: '#a7f3d0', fontWeight: 800 }}>গ্রাফ লোড হচ্ছে...</p> : (
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 150, marginTop: 18 }}>
+          {days.map((d) => {
+            const coins = Number(d.coins || 0);
+            const h = Math.max(4, Math.round((coins / max) * 105));
+            const dow = bnDay[new Date(d.day + 'T12:00:00').getDay()];
+            return (
+              <div key={d.day} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%', minWidth: 0 }}>
+                <small style={{ color: '#fde68a', fontWeight: 900, fontSize: 11.5, marginBottom: 5 }}>{toBnNum(coins)}</small>
+                <div style={{ width: '100%', maxWidth: 38, height: h, borderRadius: '9px 9px 3px 3px', background: coins > 0 ? 'linear-gradient(180deg,#fde68a,#f59e0b 70%,#b45309)' : 'rgba(255,255,255,.14)', boxShadow: coins > 0 ? '0 6px 16px rgba(245,158,11,.45)' : 'none', transition: 'height .6s ease' }} />
+                <small style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 11.5, marginTop: 7 }}>{dow}</small>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const DARK_CSS = `
+html[data-se-theme="dark"] body { background:#04120c !important; }
+html[data-se-theme="dark"] .earn-app { background:linear-gradient(180deg,#04120c,#071a12) !important; color:#ecfdf5 !important; }
+html[data-se-theme="dark"] .earn-header { background:linear-gradient(90deg,#022c22,#064e3b) !important; color:#fff !important; }
+html[data-se-theme="dark"] .side-menu { background:linear-gradient(180deg,#022c22,#04120c) !important; color:#ecfdf5 !important; }
+html[data-se-theme="dark"] .page-card, html[data-se-theme="dark"] .profile-form, html[data-se-theme="dark"] .withdraw-form,
+html[data-se-theme="dark"] .task-item, html[data-se-theme="dark"] .wd-item, html[data-se-theme="dark"] .notif-item,
+html[data-se-theme="dark"] .admin-item, html[data-se-theme="dark"] .coming-soon, html[data-se-theme="dark"] .referral-box,
+html[data-se-theme="dark"] .my-orders, html[data-se-theme="dark"] .service-card, html[data-se-theme="dark"] .earning-stats > div,
+html[data-se-theme="dark"] .feature-card { background:linear-gradient(160deg,#0a2e22,#06231a) !important; color:#ecfdf5 !important; border-color:rgba(250,204,21,.35) !important; box-shadow:0 10px 26px rgba(0,0,0,.45) !important; }
+html[data-se-theme="dark"] .feature-card strong, html[data-se-theme="dark"] .section-heading h3,
+html[data-se-theme="dark"] .page-card h2, html[data-se-theme="dark"] .profile-view-name { color:#fde68a !important; }
+html[data-se-theme="dark"] .page-card p, html[data-se-theme="dark"] .profile-view-phone,
+html[data-se-theme="dark"] .section-heading span { color:#a7f3d0 !important; }
+html[data-se-theme="dark"] input, html[data-se-theme="dark"] textarea, html[data-se-theme="dark"] select {
+  background:#0a2e22 !important; color:#ecfdf5 !important; border-color:rgba(110,231,183,.45) !important; }
+html[data-se-theme="dark"] .bottom-nav, html[data-se-theme="dark"] .earn-footer { background:#022c22 !important; color:#d1fae5 !important; }
+`;
+
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
@@ -652,7 +806,8 @@ const menuItems = [
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
-  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },
+  { icon: '📊', title: 'সাপ্তাহিক লিডারবোর্ড', page: 'Leaderboard' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
@@ -664,6 +819,24 @@ const menuItems = [
 export default function App() {
   const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('sottoearn-theme') === 'dark'; } catch (e) { return false; } });
+const [reminderOn, setReminderOn] = useState(() => { try { return localStorage.getItem('sottoearn-reminder') !== 'off'; } catch (e) { return true; } });
+const [reminderDismissed, setReminderDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-reminder-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
+useEffect(() => {
+  try { localStorage.setItem('sottoearn-theme', darkMode ? 'dark' : 'light'); } catch (e) {}
+  try { document.documentElement.setAttribute('data-se-theme', darkMode ? 'dark' : 'light'); } catch (e) {}
+}, [darkMode]);
+useEffect(() => { try { localStorage.setItem('sottoearn-reminder', reminderOn ? 'on' : 'off'); } catch (e) {} }, [reminderOn]);
+useEffect(() => {
+  if (!session || !reminderOn || !checkin || checkin.claimed_today) return;
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted'
+        && localStorage.getItem('sottoearn-reminder-notified') !== new Date().toDateString()) {
+      new Notification('🎁 আজকের চেক-ইন বাকি!', { body: 'SottoEarn এ চেক-ইন করে ফ্রি কয়েন নাও।' });
+      localStorage.setItem('sottoearn-reminder-notified', new Date().toDateString());
+    }
+  } catch (e) {}
+}, [session, reminderOn, checkin]);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
 useEffect(() => {
@@ -1170,6 +1343,7 @@ async function submitWithdraw() {
 <button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
       </header>
+      <style>{DARK_CSS}</style>
       <style>{`@keyframes sottoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
         <div style={{ display: 'inline-block', animation: 'sottoTicker 22s linear infinite' }}>
@@ -1297,6 +1471,17 @@ async function submitWithdraw() {
               </div>
             </div>
 
+            {reminderOn && checkin && !checkin.claimed_today && !reminderDismissed && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, padding: '14px 16px', borderRadius: 18, background: 'linear-gradient(135deg,#451a03,#92400e 55%,#b45309)', border: '1.5px solid #facc15', boxShadow: '0 12px 28px rgba(146,64,14,.45)', color: '#fff' }}>
+                <span style={{ fontSize: 30 }}>🎁</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <strong style={{ display: 'block', fontSize: 15.5 }}>আজকের চেক-ইন বাকি!</strong>
+                  <small style={{ color: '#fde68a', fontWeight: 700 }}>এখনই চেক-ইন করে ফ্রি কয়েন নাও।</small>
+                </span>
+                <button onClick={claimCheckin} disabled={checkinClaiming} style={{ padding: '10px 14px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontWeight: 900, cursor: 'pointer', whiteSpace: 'nowrap' }}>চেক-ইন করো</button>
+                <button aria-label="পরে" onClick={() => { try { localStorage.setItem('sottoearn-reminder-dismissed', new Date().toDateString()); } catch (e) {} setReminderDismissed(true); }} style={{ padding: '10px 10px', borderRadius: 12, border: '1px solid rgba(255,255,255,.4)', background: 'transparent', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>পরে</button>
+              </div>
+            )}
             <CheckinCalendar status={checkin} claiming={checkinClaiming} onClaim={claimCheckin} msg={checkinMsg} />
             <div className="section-heading">
               <h3>আরও কয়েন আয় করুন</h3>
@@ -1347,6 +1532,7 @@ async function submitWithdraw() {
               {page === 'Settings' && 'তোমার সেটিংস বদলাও।'}
               {page === 'Faq' && 'সাধারণ প্রশ্নের উত্তর এখানে পাবে।'}
               {page === 'Terms' && 'SottoEarn ব্যবহারের নিয়ম ও গোপনীয়তা নীতি।'}
+              {page === 'Leaderboard' && 'সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।'}
             </p>
 
             {page === 'Online' && (
@@ -1636,6 +1822,7 @@ async function submitWithdraw() {
       <span>ব্যালেন্স উত্তোলন করো</span>
     </button>
   </div>
+  <CoinGraph />
   <h3 style={{ margin: '20px 0 4px', color: '#064e3b' }}>🧾 উত্তোলনের ইতিহাস</h3>
   {myWds.length === 0 ? <EmptyState icon="💸" title="এখনো কোনো উত্তোলন নাই।" sub="কয়েন জমলেই প্রথম উত্তোলন এখানে দেখা যাবে।" /> : myWds.map((w) => (
     <div key={w.id} className="wd-item">
@@ -1716,12 +1903,14 @@ async function submitWithdraw() {
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
 )}{page === 'Settings' && (
-  <SettingsPage session={session} />
+  <SettingsPage session={session} darkMode={darkMode} setDarkMode={setDarkMode} reminderOn={reminderOn} setReminderOn={setReminderOn} />
+)}{page === 'Leaderboard' && (
+  <WeeklyLeaderboard />
 )}{page === 'Faq' && (
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -1828,6 +2017,8 @@ async function submitWithdraw() {
     </div>
   </div>
 )}
+{page === 'Profile' && <Achievements />}
+{page === 'Profile' && <CoinGraph />}
 {page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
                 <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম'})[openNotif.type] || 'নোটিফিকেশন'}</span>
@@ -2553,7 +2744,7 @@ function SupportChat({ session }) {
 
 
 // ===== Settings (message on/off) =====
-function SettingsPage({ session }) {
+function SettingsPage({ session, darkMode, setDarkMode, reminderOn, setReminderOn }) {
   const [enabled, setEnabled] = useState(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
@@ -2603,6 +2794,21 @@ function SettingsPage({ session }) {
       </div>
       {msg && <p style={{ color: '#4ade80', fontSize: 13, fontWeight: 800, margin: '12px 0 0' }}>✅ {msg}</p>}
       {err && <p style={{ color: '#fca5a5', fontSize: 13, fontWeight: 800, margin: '12px 0 0' }}>{err}</p>}
+      {[
+        { icon: '🌙', title: 'ডার্ক মোড', sub: 'চোখের জন্য আরামদায়ক গাঢ় থিম।', on: !!darkMode, status: darkMode ? '🌙 ডার্ক মোড চালু' : '☀️ লাইট মোড চালু', flip: () => setDarkMode && setDarkMode(!darkMode) },
+        { icon: '🔔', title: 'রিমাইন্ডার', sub: 'চেক-ইন বাকি থাকলে মনে করিয়ে দেব।', on: !!reminderOn, status: reminderOn ? '🔔 রিমাইন্ডার চালু' : '🔕 রিমাইন্ডার বন্ধ', flip: () => { const next = !reminderOn; setReminderOn && setReminderOn(next); if (next) { try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} } } },
+      ].map((row) => (
+        <div key={row.title} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 18, paddingTop: 18, borderTop: '1px solid rgba(255,255,255,.15)' }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', color: '#fff', fontSize: 17, fontWeight: 900 }}>{row.icon} {row.title}</span>
+            <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 4 }}>{row.sub}</span>
+            <span style={{ display: 'block', color: row.on ? '#4ade80' : '#fca5a5', fontSize: 13, fontWeight: 900, marginTop: 6 }}>{row.status}</span>
+          </span>
+          <button onClick={row.flip} aria-label={row.title} style={{ width: 64, height: 36, borderRadius: 999, border: 'none', padding: 4, cursor: 'pointer', background: row.on ? 'linear-gradient(135deg,#059669,#22c55e)' : '#4b5563', flexShrink: 0, boxSizing: 'border-box', transition: 'background 0.2s' }}>
+            <span style={{ display: 'block', width: 28, height: 28, borderRadius: '50%', background: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.35)', transform: row.on ? 'translateX(28px)' : 'translateX(0)', transition: 'transform 0.2s' }}></span>
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
