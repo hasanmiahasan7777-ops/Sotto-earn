@@ -1632,7 +1632,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
     } catch (e) { setPosts([]); setLoadErr(true); }
   }
 
-  useEffect(() => { if (filter !== 'search' && filter !== 'groups') { setPosts(null); loadFeed(filter); } }, [filter]);
+  useEffect(() => { if (filter !== 'search' && filter !== 'groups') { setPosts(null); loadFeed(filter); } if (isAdmin) loadReports(); }, [filter]);
   async function doSearch() {
     if (!searchText.trim()) return;
     setPosts(null);
@@ -1777,7 +1777,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         </div>
       )}
 
-      {isAdmin && (
+      {isAdmin && reports && reports.length > 0 && (
         <div style={{ marginBottom: 16 }}>
           <button
             onClick={() => { const next = !showReports; setShowReports(next); if (next && reports === null) loadReports(); }}
