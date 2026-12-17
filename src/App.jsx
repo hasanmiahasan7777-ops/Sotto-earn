@@ -95,6 +95,8 @@ const BN_EN = {
   'Blue Tick সরাও': 'Remove Blue Tick',
   'Blue Tick দেওয়া হয়েছে': 'Blue Tick given',
   'Blue Tick সরানো হয়েছে': 'Blue Tick removed',
+  '✔️ Blue Tick দেওয়া হয়েছে': '✔️ Blue Tick given',
+  'হয় নাই, আবার চেষ্টা করো': 'Failed, try again',
   'মেসেজ চালু': 'Messages On',
   'এই ইউজার মেসেজ বন্ধ রেখেছে': 'This user has turned off messages',
   'সেটিংস লোড হচ্ছে...': 'Loading settings...',
@@ -3146,14 +3148,20 @@ async function adminUnlimitUser(uid) {
 }
 
 const [verifyBusyId, setVerifyBusyId] = useState(null);
+const [adminToast, setAdminToast] = useState(null);
+useEffect(() => {
+  if (!adminToast) return;
+  const t = setTimeout(() => setAdminToast(null), 3000);
+  return () => clearTimeout(t);
+}, [adminToast]);
 async function adminToggleVerified(u) {
   setVerifyBusyId(u.id);
   const { data, error } = await supabase.rpc('admin_set_verified', { p_user_id: u.id, p_verified: !u.is_verified });
   setVerifyBusyId(null);
   if (!error && data?.success) {
     setAdminUsers((prev) => prev.map((x) => x.id === u.id ? { ...x, is_verified: !u.is_verified } : x));
-    alert(u.is_verified ? 'Blue Tick সরানো হয়েছে' : 'Blue Tick দেওয়া হয়েছে');
-  } else alert(data?.message || error?.message || 'Hoy nai');
+    setAdminToast({ ok: true, text: u.is_verified ? 'Blue Tick সরানো হয়েছে' : '✔️ Blue Tick দেওয়া হয়েছে' });
+  } else setAdminToast({ ok: false, text: '❌ ' + (data?.message || error?.message || 'হয় নাই, আবার চেষ্টা করো') });
 }
 
 async function adminZeroBalance(uid) {
@@ -3229,6 +3237,9 @@ const filteredUsers = adminUsers.filter((u) =>
 );
   return (
     <div className="admin-panel">
+      {adminToast && (
+        <div style={{ position: 'fixed', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 9999, maxWidth: '92vw', padding: '13px 20px', borderRadius: 999, background: adminToast.ok ? 'linear-gradient(135deg,#059669,#0aa15f)' : 'linear-gradient(135deg,#dc2626,#b91c1c)', color: '#fff', fontSize: 15, fontWeight: 900, textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.35)' }}>{adminToast.text}</div>
+      )}
       <h2>🛡️ অ্যাডমিন প্যানেল</h2>
       <p>উপরের মেনু থেকে সেকশন বেছে নাও।</p>
 <div className="admin-stats">
