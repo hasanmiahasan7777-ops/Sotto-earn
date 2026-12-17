@@ -1487,7 +1487,7 @@ function GroupsPanel({ session }) {
       setGroups(!error && data?.success && Array.isArray(data.groups) ? data.groups : []);
     } catch (e) { setGroups([]); }
   }
-  useEffect(() => { loadGroups(); }, []);
+  useEffect(() => { loadGroups(); try { const gid = new URLSearchParams(window.location.search).get('group'); if (gid) supabase.rpc('toggle_group_join', { p_group_id: gid }).then(() => loadGroups()).catch(() => {}); } catch (e) {} }, []);
 
   async function loadMessages(gid) {
     try {
@@ -1554,10 +1554,11 @@ function GroupsPanel({ session }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: '1px solid #e4e6eb', position: 'sticky', top: 52, background: '#fff', zIndex: 40 }}>
           <button onClick={() => setOpen(null)} style={{ width: 36, height: 36, borderRadius: '50%', border: 'none', background: '#e4e6eb', fontSize: 16, cursor: 'pointer' }}>←</button>
           <span style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#1877f2,#42b883)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>👥</span>
-          <div style={{ minWidth: 0 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <strong style={{ color: '#050505', fontSize: 16, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{open.name}</strong>
             <small onClick={() => { setMembers([]); loadMembers(); }} style={{ color: '#1877f2', fontWeight: 800, cursor: 'pointer' }}>{toBnNum(open.member_count || 0)} members · দেখো</small>
           </div>
+          <button onClick={async () => { const link = window.location.origin + '/?group=' + open.id; try { if (navigator.share) await navigator.share({ title: open.name, text: open.name + ' group e join koro!', url: link }); else { await navigator.clipboard.writeText(link); setMsg('🔗 Group link copy হয়েছে!'); } } catch (e) {} }} style={{ padding: '9px 14px', borderRadius: 999, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 13, cursor: 'pointer', flexShrink: 0 }}>🔗 Share</button>
         </div>
         <div style={{ padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 10, minHeight: 320, background: '#f0f2f5' }}>
           {messages.length === 0 && <p style={{ textAlign: 'center', color: '#65676b', fontWeight: 700 }}>এখনো কোনো message নাই, প্রথম message তুমিই দাও!</p>}
