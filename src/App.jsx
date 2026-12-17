@@ -1177,6 +1177,12 @@ async function submitWithdraw() {
     </div>
   );
 }const SERVICES = [
+  { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি সেটআপ (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta' },
+  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৯০)', price: 900, logo: '' },
+  { platform: 'PUBG Mobile', service: 'UC Top Up', unit: '৬০ UC (৳১০০)', price: 1000, logo: 'https://cdn.simpleicons.org/pubg' },
+  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১২০)', price: 1200, logo: '' },
+  { platform: 'Roblox', service: 'Robux Top Up', unit: '৮০ Robux (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/roblox' },
+  { platform: 'eFootball', service: 'Coins Top Up', unit: '৫৫০ কয়েন (৳৪৫০)', price: 4500, logo: 'https://cdn.simpleicons.org/konami' },
   { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, logo: 'https://cdn.simpleicons.org/tiktok' },
   { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, logo: 'https://cdn.simpleicons.org/tiktok' },
   { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/tiktok' },
@@ -1191,7 +1197,6 @@ async function submitWithdraw() {
   { platform: 'Facebook', service: 'Like', unit: '১ লাইক', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
   { platform: 'Facebook', service: 'Comment', unit: '১ কমেন্ট', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
   { platform: 'Facebook', service: 'Share', unit: '১ শেয়ার', price: 5, logo: 'https://cdn.simpleicons.org/facebook' },
-  { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি সেটআপ (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta' },
 ];
 function Services({ onWalletUpdated }) {
   const [selected, setSelected] = useState(null);
@@ -1264,14 +1269,14 @@ p_social_name: socialName.trim()
       <div className="service-list">
         {SERVICES.map((s) => (
           <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); }}>
-            <span className="service-name"><img className="service-logo" src={s.logo} alt={s.platform} />{s.platform} {s.service}</span>
+            <span className="service-name">{s.logo ? <img className="service-logo" src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</span>
             <span>{s.unit} — {s.price} কয়েন</span>
           </button>
         ))}
       </div>
       {selected && (
         <div className="service-order-form">
-          <p><img className="service-logo" src={selected.logo} alt={selected.platform} />{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
+          <p>{selected.logo ? <img className="service-logo" src={selected.logo} alt={selected.platform} /> : <span className="service-logo">🎮</span>}{selected.platform} {selected.service} — {selected.unit} = {selected.price} কয়েন</p>
           <input type="text" placeholder="ভিডিও / প্রোফাইল লিংক দাও" value={link} onChange={(e) => setLink(e.target.value)} />
 <input type="text" placeholder="তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম" value={socialName} onChange={(e) => setSocialName(e.target.value)} />
           <label style={{ display: 'block', textAlign: 'left', fontSize: 13, fontWeight: 800, color: '#065f46', margin: '8px 0 4px' }}>💬 মেসেজ (ঐচ্ছিক)</label>
