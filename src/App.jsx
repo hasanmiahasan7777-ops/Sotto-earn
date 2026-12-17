@@ -262,6 +262,22 @@ const BN_EN = {
   'অভিনন্দন! তুমি এখন 👑 Gold Level': 'Congratulations! You are now 👑 Gold Level',
   'অভিনন্দন! তুমি এখন 🥈 Silver Level': 'Congratulations! You are now 🥈 Silver Level',
   'ধন্যবাদ 🎉': 'Thank you 🎉',
+  'আমার লেভেল': 'My Level',
+  'লেভেল সুবিধা': 'Level Benefits',
+  'Level বাড়লেই নতুন সুবিধা পাবে': 'Level up to unlock new benefits',
+  'পরের লেভেল পেতে: উত্তোলন অনুমোদিত হলেই Silver পাবে': 'Next level: Get Silver when your withdrawal is approved',
+  'পরের লেভেল পেতে: ২০ টাকা জমা করলেই Gold পাবে': 'Next level: Deposit 20 taka to get Gold',
+  'তুমি সর্বোচ্চ লেভেলে আছো!': 'You are at the highest level!',
+  'এখন তুমি এখানে': 'You are here',
+  'কাজ করে কয়েন আয় করো': 'Earn coins by working',
+  '২০ টাকা হলেই উত্তোলন করতে পারবে': 'Withdraw when you reach 20 taka',
+  'প্রথম উত্তোলন অনুমোদিত হলেই Silver': 'Silver after your first approved withdrawal',
+  'বিশ্বাসের ব্যাজ': 'Trusted badge',
+  'প্রোফাইলে Silver ব্যাজ দেখাবে': 'Silver badge shown on your profile',
+  '২০ টাকা জমা করলেই Gold': 'Gold when you deposit 20 taka',
+  'প্রোফাইলে Gold ব্যাজ দেখাবে': 'Gold badge shown on your profile',
+  'Top ranking-এ Gold ব্যাজ': 'Gold badge in Top ranking',
+  'Priority support — সাপোর্ট চ্যাটে আগে রিপ্লাই': 'Priority support — faster replies in support chat',
   'জন': 'people',
   'গেম খেলছে': 'playing games',
   'টাস্ক করছে': 'doing tasks',
@@ -406,7 +422,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -485,7 +501,13 @@ async function loadMyLimit() {
   if (data && data.is_limited && (!data.limited_until || new Date(data.limited_until) > new Date())) setMyLimit(data);
   else setMyLimit(null);
 }
-useEffect(() => { if (page === 'Profile') loadProfile(); if (page === 'Withdraw') loadMyWds(); }, [page]);
+async function loadMyLevel() {
+  try {
+    const { data: lv } = await supabase.rpc('get_my_level');
+    if (lv?.level) setMyLevel(lv.level);
+  } catch (e) {}
+}
+useEffect(() => { if (page === 'Profile') { loadProfile(); loadMyLevel(); } if (page === 'Withdraw') loadMyWds(); }, [page]);
 useEffect(() => {
   if (!session) return;
   const heartbeat = async () => {
@@ -499,6 +521,7 @@ useEffect(() => {
     try {
       const { data: lv } = await supabase.rpc('get_my_level');
       const level = lv?.level;
+      if (level) setMyLevel(level);
       const uid = session.user?.id;
       if (!level || !uid) return;
       const key = 'sottoearn-level-' + uid;
@@ -1334,6 +1357,43 @@ async function submitWithdraw() {
 {profileMsg && <p>{profileMsg}</p>}
 </>
 )}
+  </div>
+)}
+{page === 'Profile' && (
+  <div style={{ marginTop: 16, padding: 18, borderRadius: 20, background: 'linear-gradient(145deg,#022c22,#064e3b 58%,#065f46)', border: '1px solid rgba(250,204,21,.65)', boxShadow: '0 14px 34px rgba(2,44,34,.28)', color: '#fff', textAlign: 'left' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+      <div>
+        <small style={{ color: '#fde68a', fontWeight: 800, letterSpacing: '.04em' }}>আমার লেভেল</small>
+        <h3 style={{ margin: '4px 0 4px', fontSize: 22, lineHeight: 1.2 }}>লেভেল সুবিধা</h3>
+        <p style={{ margin: 0, color: '#d1fae5', fontSize: 14, lineHeight: 1.45 }}>Level বাড়লেই নতুন সুবিধা পাবে</p>
+      </div>
+      <div style={{ padding: '10px 16px', borderRadius: 999, fontSize: 17, fontWeight: 900, color: myLevel === 'Silver' ? '#1f2937' : '#451a03', background: myLevel === 'Gold' ? 'linear-gradient(135deg,#f59e0b,#fde68a)' : myLevel === 'Silver' ? 'linear-gradient(135deg,#e5e7eb,#f8fafc)' : 'linear-gradient(135deg,#a7f3d0,#ecfdf5)', boxShadow: '0 6px 18px rgba(0,0,0,.22)', whiteSpace: 'nowrap' }}>
+        {myLevel === 'Gold' ? '👑 Gold' : myLevel === 'Silver' ? '🥈 Silver' : myLevel === 'Free' ? 'Free' : 'লোড হচ্ছে...'}
+      </div>
+    </div>
+    <div style={{ marginTop: 14, padding: '11px 13px', borderRadius: 14, background: 'rgba(255,255,255,.09)', border: '1px solid rgba(253,230,138,.35)', color: '#fef3c7', fontSize: 15, fontWeight: 700, lineHeight: 1.5 }}>
+      {myLevel === 'Gold' ? 'তুমি সর্বোচ্চ লেভেলে আছো! 👑' : myLevel === 'Silver' ? 'পরের লেভেল পেতে: ২০ টাকা জমা করলেই Gold পাবে' : 'পরের লেভেল পেতে: উত্তোলন অনুমোদিত হলেই Silver পাবে'}
+    </div>
+    <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+      {[
+        { key: 'Free', title: 'Free', benefits: ['কাজ করে কয়েন আয় করো', '২০ টাকা হলেই উত্তোলন করতে পারবে'] },
+        { key: 'Silver', title: '🥈 Silver', benefits: ['প্রথম উত্তোলন অনুমোদিত হলেই Silver', 'বিশ্বাসের ব্যাজ', 'প্রোফাইলে Silver ব্যাজ দেখাবে'] },
+        { key: 'Gold', title: '👑 Gold', benefits: ['২০ টাকা জমা করলেই Gold', 'প্রোফাইলে Gold ব্যাজ দেখাবে', 'Top ranking-এ Gold ব্যাজ', 'Priority support — সাপোর্ট চ্যাটে আগে রিপ্লাই'] },
+      ].map((lv) => {
+        const active = myLevel === lv.key;
+        return (
+          <div key={lv.key} style={{ padding: '13px 14px', borderRadius: 16, background: active ? 'linear-gradient(135deg,rgba(250,204,21,.22),rgba(255,255,255,.10))' : 'rgba(255,255,255,.06)', border: active ? '2px solid #facc15' : '1px solid rgba(255,255,255,.14)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <strong style={{ fontSize: 17, color: lv.key === 'Gold' ? '#fde68a' : '#fff' }}>{lv.title}</strong>
+              {active && <span style={{ padding: '4px 10px', borderRadius: 999, background: '#facc15', color: '#451a03', fontSize: 12, fontWeight: 900 }}>এখন তুমি এখানে</span>}
+            </div>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 20, color: '#ecfdf5', fontSize: 14.5, lineHeight: 1.6 }}>
+              {lv.benefits.map((b) => <li key={b}>{b}</li>)}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
   </div>
 )}
             {page === 'NotifDetail' && openNotif && (
