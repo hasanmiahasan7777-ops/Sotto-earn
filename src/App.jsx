@@ -37,7 +37,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
@@ -278,6 +278,14 @@ async function loadMyWds() {
   if (data?.success) setMyWds(data.withdrawals || []);
 }
 
+async function loadLivePays() {
+  try {
+    const { data, error } = await supabase.rpc('get_recent_payments');
+    if (!error && data?.success && Array.isArray(data.payments)) setLivePays(data.payments);
+  } catch (e) { /* ticker generic text dekhabe */ }
+}
+useEffect(() => { loadLivePays(); const t = setInterval(loadLivePays, 60000); return () => clearInterval(t); }, []);
+
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
   if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }if (amt > 10000) { setWdMsg('Sorboccho ৳১০,০০০ তুলতে পারবে'); return; }
@@ -374,6 +382,11 @@ async function submitWithdraw() {
       <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
         <div style={{ display: 'inline-block', animation: 'sottoTicker 22s linear infinite' }}>
           <span>🎮 মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১ মিনিট গেম খেললেই ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🔥 ১০০টি নতুন গেম এসেছে, এখনই খেলুন!&nbsp;&nbsp;•&nbsp;&nbsp;🎮 মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!&nbsp;&nbsp;•&nbsp;&nbsp;🪙 ১ মিনিট গেম খেললেই ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🔥 ১০০টি নতুন গেম এসেছে, এখনই খেলুন!&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+        </div>
+      </div>
+      <div style={{ background: 'linear-gradient(90deg,#1a1405,#3a2c07,#1a1405)', color: '#fbbf24', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #b8860b' }}>
+        <div style={{ display: 'inline-block', animation: 'sottoTicker 30s linear infinite' }}>
+          <span>{(() => { const items = livePays.length > 0 ? livePays.map(p => `💸 ${p.masked_number} — পেমেন্ট সফল ৳${p.amount_taka} (${p.method === 'bkash' || p.method === 'bKash' ? 'বিকাশ' : p.method === 'nagad' || p.method === 'Nagad' ? 'নগদ' : p.method})`) : ['💸 পেমেন্ট সফল হলে এখানে লাইভ দেখাবে', '✅ টাকা তুললেই সবার আগে এখানে নাম উঠবে', '🪙 গেম খেলে, টাস্ক করে কয়েন আয় করুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
         </div>
       </div>
 {showNotifs && (
