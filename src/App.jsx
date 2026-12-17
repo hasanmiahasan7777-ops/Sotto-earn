@@ -76,6 +76,8 @@ const BN_EN = {
   'মেসেজ (ঐচ্ছিক)': 'Message (optional)',
   'অ্যাডমিনকে কিছু বলতে চাইলে এখানে লিখো...': 'Write here if you want to tell the admin something...',
   'অর্ডার মেসেজ': 'Order Messages',
+  'গেম টপ আপ (শুধু অ্যাডমিন)': 'Game Top Up (Admin Only)',
+  'ইউজাররা এগুলো দেখতে পাবে না': 'Users cannot see these',
   'কোনো অর্ডার মেসেজ নাই': 'No order messages',
   'তোমার মেসেজ': 'Your message',
   'ইউজার বাছো': 'Choose a user',
@@ -1178,11 +1180,11 @@ async function submitWithdraw() {
   );
 }const SERVICES = [
   { platform: 'Muse AI', service: 'Account Setup Help', unit: '১টি সেটআপ (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/meta' },
-  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৮৫)', price: 850, logo: '' },
-  { platform: 'PUBG Mobile', service: 'UC Top Up', unit: '৬০ UC (৳১৩০)', price: 1300, logo: 'https://cdn.simpleicons.org/pubg' },
-  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১৭৫)', price: 1750, logo: '' },
-  { platform: 'Roblox', service: 'Robux Top Up', unit: '৮০ Robux (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/roblox' },
-  { platform: 'eFootball', service: 'Coins Top Up', unit: '৫৫০ কয়েন (৳৫৮০)', price: 5800, logo: 'https://cdn.simpleicons.org/konami' },
+  { platform: 'Free Fire', service: 'Diamond Top Up', unit: '১১৫ ডায়মন্ড (৳৮৫)', price: 850, logo: '', adminOnly: true },
+  { platform: 'PUBG Mobile', service: 'UC Top Up', unit: '৬০ UC (৳১৩০)', price: 1300, logo: 'https://cdn.simpleicons.org/pubg', adminOnly: true },
+  { platform: 'Mobile Legends', service: 'Diamond Top Up', unit: '৮৬ ডায়মন্ড (৳১৭৫)', price: 1750, logo: '', adminOnly: true },
+  { platform: 'Roblox', service: 'Robux Top Up', unit: '৮০ Robux (৳১৫০)', price: 1500, logo: 'https://cdn.simpleicons.org/roblox', adminOnly: true },
+  { platform: 'eFootball', service: 'Coins Top Up', unit: '৫৫০ কয়েন (৳৫৮০)', price: 5800, logo: 'https://cdn.simpleicons.org/konami', adminOnly: true },
   { platform: 'TikTok', service: 'View', unit: '১০০০ ভিউ', price: 15, logo: 'https://cdn.simpleicons.org/tiktok' },
   { platform: 'TikTok', service: 'Like', unit: '১ লাইক', price: 12, logo: 'https://cdn.simpleicons.org/tiktok' },
   { platform: 'TikTok', service: 'Comment', unit: '১ কমেন্ট', price: 10, logo: 'https://cdn.simpleicons.org/tiktok' },
@@ -1267,7 +1269,7 @@ p_social_name: socialName.trim()
       <h2 className="services-title">🛍️ সার্ভিস কিনুন</h2>
 <p className="services-sub">কয়েন দিয়ে সার্ভিস অর্ডার করো!</p>
       <div className="service-list">
-        {SERVICES.map((s) => (
+        {SERVICES.filter((s) => !s.adminOnly).map((s) => (
           <button key={s.platform + s.service} className={selected === s ? 'service-card selected' : 'service-card'} onClick={() => { setSelected(s); setQty(1); }}>
             <span className="service-name">{s.logo ? <img className="service-logo" src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</span>
             <span>{s.unit} — {s.price} কয়েন</span>
@@ -2741,7 +2743,17 @@ const filteredUsers = adminUsers.filter((u) =>
     ))}
   </div>
 )}</>)}
-{adminTab === 'orders' && (<><h2 style={{ marginTop: '24px' }}>💬 অর্ডার মেসেজ</h2>
+{adminTab === 'orders' && (<><h2 style={{ marginTop: '24px' }}>🎮 গেম টপ আপ (শুধু অ্যাডমিন)</h2>
+<p className="admin-empty">ইউজাররা এগুলো দেখতে পাবে না</p>
+<div className="admin-list">
+  {SERVICES.filter((s) => s.adminOnly).map((s) => (
+    <div className="admin-item" key={s.platform + s.service}>
+      <strong>{s.logo ? <img className="service-logo" src={s.logo} alt={s.platform} /> : <span className="service-logo">🎮</span>}{s.platform} {s.service}</strong>
+      <p>{s.unit} — {s.price} কয়েন</p>
+    </div>
+  ))}
+</div>
+<h2 style={{ marginTop: '24px' }}>💬 অর্ডার মেসেজ</h2>
 {orderMsgs.length === 0 ? (
   <p className="admin-empty">কোনো অর্ডার মেসেজ নাই</p>
 ) : (
