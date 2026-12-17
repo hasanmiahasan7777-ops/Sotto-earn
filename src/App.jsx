@@ -4700,6 +4700,14 @@ function AdminSupportChat() {
     try { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); } catch (e) {}
   }, [msgs.length, selected]);
 
+  async function closeChat() {
+    if (!selected) return;
+    if (!window.confirm('Problem fix hoise? Chat close kore dibo?')) return;
+    await supabase.from('support_messages').insert({ user_id: selected, sender: 'admin', message: '✅ তোমার problem fix হয়েছে। Chat close করা হলো। ধন্যবাদ!', agent_name: agentName.trim() || 'Hasan' });
+    const { error } = await supabase.from('support_messages').delete().eq('user_id', selected);
+    if (error) { setErr('Close হয়নি: ' + error.message); return; }
+    setSelected(null); setMsgs([]); loadThreads();
+  }
   async function sendReply() {
     const message = text.trim();
     if (!message || sending || !selected) return;
@@ -4761,7 +4769,10 @@ function AdminSupportChat() {
           <button className="back-btn" onClick={() => { setSelected(null); setMsgs([]); loadThreads(); }}>
             ← ইউজার বাছো
           </button>
-          <p style={{ fontWeight: 800, color: '#065f46' }}>👤 {names[selected] || ('ইউজার ' + String(selected).slice(0, 8))}</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <p style={{ fontWeight: 800, color: '#065f46', flex: 1 }}>👤 {names[selected] || ('ইউজার ' + String(selected).slice(0, 8))}</p>
+            <button onClick={closeChat} style={{ padding: '9px 16px', borderRadius: 999, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 900, fontSize: 13, cursor: 'pointer' }}>✅ Problem Fix · Chat Close</button>
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, minHeight: 240, maxHeight: 420, overflowY: 'auto' }}>
             {msgs.map((m) => (
               <div key={m.id} style={supportBubbleStyle(m.sender === 'admin')}>
