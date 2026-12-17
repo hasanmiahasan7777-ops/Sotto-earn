@@ -59,6 +59,19 @@ const BN_EN = {
   'রেফার ও আয় করুন': 'Refer & Earn',
   'লাইভ সাপোর্ট': 'Live Support',
   'টপ আর্নার': 'Top Earners',
+  'বিস্তারিত দেখতে ক্লিক করো': 'Tap to see details',
+  'কিভাবে আয় করেছে': 'How they earned',
+  'গেম খেলে আয়': 'Earned from games',
+  'টাস্ক করে আয়': 'Earned from tasks',
+  'ভিডিও অ্যাড দেখে আয়': 'Earned from video ads',
+  'রেফার করে আয়': 'Earned from referrals',
+  'ডেইলি বোনাস থেকে আয়': 'Earned from daily bonus',
+  'লাকি স্পিন থেকে আয়': 'Earned from Lucky Spin',
+  'অন্যান্য আয়': 'Other earnings',
+  'পেমেন্ট ইতিহাস': 'Payment history',
+  'এখনো পেমেন্ট নেয়নি': 'No payment taken yet',
+  'বিস্তারিত লোড হচ্ছে...': 'Loading details...',
+  'বিস্তারিত লোড হয়নি, আবার ক্লিক করো': 'Details could not load, tap again',
   'সাপোর্ট চ্যাট': 'Support Chat',
   'তোমার সমস্যা লিখো...': 'Write your problem...',
   'মেসেজ পাঠাও': 'Send Message',
@@ -422,7 +435,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
 const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
@@ -778,6 +791,15 @@ async function loadTopEarners() {
 }
 useEffect(() => { loadTopEarners(); const t = setInterval(loadTopEarners, 60000); return () => clearInterval(t); }, []);
 useEffect(() => { if (page === 'Top') loadTopEarners(); }, [page]);
+async function loadTopDetail(rank) {
+  if (topDetail && topDetail.rank === rank && !topDetail.loading) { setTopDetail(null); return; }
+  setTopDetail({ rank, loading: true, data: null, error: false });
+  try {
+    const { data, error } = await supabase.rpc('get_top_earner_detail', { p_rank: rank });
+    if (!error && data?.success) setTopDetail({ rank, loading: false, data, error: false });
+    else setTopDetail({ rank, loading: false, data: null, error: true });
+  } catch (e) { setTopDetail({ rank, loading: false, data: null, error: true }); }
+}
 
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
@@ -1121,7 +1143,8 @@ async function submitWithdraw() {
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {topEarners.map((e, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, background: i === 0 ? 'linear-gradient(135deg,#451a03,#b45309)' : i === 1 ? 'linear-gradient(135deg,#1f2937,#4b5563)' : i === 2 ? 'linear-gradient(135deg,#431407,#9a3412)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid ' + (i < 3 ? '#f59e0b' : '#0aa15f'), borderRadius: 16, padding: '10px 14px', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
+                      <div key={i}>
+                      <div onClick={() => loadTopDetail(e.rank || (i + 1))} style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', background: i === 0 ? 'linear-gradient(135deg,#451a03,#b45309)' : i === 1 ? 'linear-gradient(135deg,#1f2937,#4b5563)' : i === 2 ? 'linear-gradient(135deg,#431407,#9a3412)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid ' + (i < 3 ? '#f59e0b' : '#0aa15f'), borderRadius: 16, padding: '10px 14px', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
                         <span style={{ width: 38, textAlign: 'center', fontSize: i < 3 ? 26 : 16, fontWeight: 900, color: '#fde68a', flexShrink: 0 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
                         {e.avatar
                           ? <span style={{ width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={e.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
@@ -1132,9 +1155,69 @@ async function submitWithdraw() {
                             : e.level === 'Silver'
                             ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
                             : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{e.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
-                          <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>মোট আয়</span>
+                          <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>মোট আয় · বিস্তারিত দেখতে ক্লিক করো</span>
                         </span>
                         <span style={{ color: '#fde68a', fontSize: 17, fontWeight: 900, flexShrink: 0 }}>{'৳' + (e.total_income_coin / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
+                        <span style={{ color: '#a7f3d0', fontSize: 20, fontWeight: 800, flexShrink: 0 }}>{topDetail && topDetail.rank === (e.rank || (i + 1)) ? '⌄' : '›'}</span>
+                      </div>
+                      {topDetail && topDetail.rank === (e.rank || (i + 1)) && (
+                        <div style={{ marginTop: 8, background: 'linear-gradient(135deg,#04231a,#064e3b)', border: '1px solid #f59e0b', borderRadius: 16, padding: '14px 16px', boxSizing: 'border-box', boxShadow: '0 8px 24px rgba(4,35,26,0.35)' }}>
+                          {topDetail.loading ? (
+                            <p style={{ color: '#a7f3d0', fontWeight: 800, fontSize: 14, margin: 0, textAlign: 'center' }}>বিস্তারিত লোড হচ্ছে...</p>
+                          ) : topDetail.error || !topDetail.data ? (
+                            <p style={{ color: '#fca5a5', fontWeight: 800, fontSize: 14, margin: 0, textAlign: 'center' }}>বিস্তারিত লোড হয়নি, আবার ক্লিক করো</p>
+                          ) : (
+                            <div>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                {topDetail.data.avatar
+                                  ? <span style={{ width: 52, height: 52, borderRadius: '50%', overflow: 'hidden', display: 'block', border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0, background: '#e5e7eb' }}><img src={topDetail.data.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'blur(7px) grayscale(1)', transform: 'scale(1.4)' }} /></span>
+                                  : <span style={{ width: 52, height: 52, borderRadius: '50%', background: '#e5e7eb', color: '#6b7280', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, border: '2px solid #f59e0b', boxSizing: 'border-box', flexShrink: 0 }}>{(topDetail.data.name || 'ই').charAt(0)}</span>}
+                                <span style={{ flex: 1, minWidth: 0 }}>
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}><span style={{ color: '#fff', fontSize: 17, fontWeight: 900 }}>{(topDetail.data.name || 'ই').charAt(0) + '***'}</span>{topDetail.data.level === 'Gold'
+                                    ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
+                                    : topDetail.data.level === 'Silver'
+                                    ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
+                                    : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{topDetail.data.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
+                                  <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>মোট আয়: <span style={{ color: '#fde68a', fontWeight: 900 }}>{'৳' + (topDetail.data.total_income_coin / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span></span>
+                                </span>
+                                <button onClick={() => setTopDetail(null)} aria-label="Close" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', border: 'none', borderRadius: '50%', width: 30, height: 30, fontSize: 14, cursor: 'pointer', lineHeight: 1, flexShrink: 0 }}>✕</button>
+                              </div>
+                              <h4 style={{ color: '#fde68a', margin: '16px 0 8px', fontSize: 15 }}>কিভাবে আয় করেছে</h4>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                {(topDetail.data.breakdown || []).map((b, bi) => {
+                                  const srcLabel = { game: '🎮 গেম খেলে আয়', task: '📋 টাস্ক করে আয়', video_ad: '🎬 ভিডিও অ্যাড দেখে আয়', referral: '👥 রেফার করে আয়', daily_bonus: '🎁 ডেইলি বোনাস থেকে আয়', spin: '🎡 লাকি স্পিন থেকে আয়', other: '✨ অন্যান্য আয়' }[b.source] || '✨ অন্যান্য আয়';
+                                  const pct = topDetail.data.total_income_coin > 0 ? Math.max(3, Math.round((b.coins / topDetail.data.total_income_coin) * 100)) : 0;
+                                  return (
+                                    <div key={bi}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                                        <span style={{ color: '#ecfdf5', fontSize: 13, fontWeight: 700 }}>{srcLabel}</span>
+                                        <span style={{ color: '#fde68a', fontSize: 13, fontWeight: 900, flexShrink: 0 }}>{b.coins.toLocaleString('en-US')} কয়েন · {'৳' + (b.coins / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}</span>
+                                      </div>
+                                      <div style={{ height: 8, background: 'rgba(255,255,255,0.14)', borderRadius: 999, marginTop: 4, overflow: 'hidden' }}>
+                                        <div style={{ height: '100%', width: pct + '%', background: 'linear-gradient(90deg,#0aa15f,#f59e0b)', borderRadius: 999 }}></div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              <h4 style={{ color: '#fde68a', margin: '16px 0 8px', fontSize: 15 }}>💸 পেমেন্ট ইতিহাস</h4>
+                              {(!topDetail.data.payments || topDetail.data.payments.length === 0) ? (
+                                <p style={{ color: '#a7f3d0', fontSize: 13, fontWeight: 700, margin: 0 }}>এখনো পেমেন্ট নেয়নি</p>
+                              ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                  {topDetail.data.payments.map((pay, pi) => (
+                                    <div key={pi} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.08)', borderRadius: 10, padding: '8px 12px' }}>
+                                      <span style={{ color: '#ecfdf5', fontSize: 13, fontWeight: 800 }}>{pay.method}</span>
+                                      <span style={{ color: '#a7f3d0', fontSize: 12 }}>{pay.created_at ? new Date(pay.created_at).toLocaleDateString('en-GB') : ''}</span>
+                                      <span style={{ color: '#fde68a', fontSize: 14, fontWeight: 900 }}>{'৳' + Number(pay.amount_taka).toLocaleString('en-US')}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                       </div>
                     ))}
                   </div>
