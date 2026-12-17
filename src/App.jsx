@@ -22,6 +22,279 @@ async function getDeviceFingerprintHash() {
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 }
+// ===== Bangla/English toggle (2026-12-17) =====
+// Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
+// Bangla mode e original text ferot ashe. Choice localStorage e save thake.
+const BN_EN = {
+  'মানুষ এখন গেম খেলে সব থেকে বেশি কয়েন আয় করছে!': 'People are now earning the most coins by playing games!',
+  '১ মিনিট গেম খেললেই ১ কয়েন': 'Play games for 1 minute, get 1 coin',
+  '১০০টি নতুন গেম এসেছে, এখনই খেলুন!': '100 new games are here, play now!',
+  'পেমেন্ট সফল হলে এখানে লাইভ দেখাবে': 'Successful payments will show here live',
+  'টাকা তুললেই সবার আগে এখানে নাম উঠবে': 'Withdraw money and your name appears here first',
+  'গেম খেলে, টাস্ক করে কয়েন আয় করুন': 'Earn coins by playing games and doing tasks',
+  'কিভাবে ইনকাম করবেন:': 'How to earn:',
+  'গেম খেলুন — ১ মিনিটে ১ কয়েন': 'Play games — 1 coin per minute',
+  'টাস্ক করুন — কাজ শেষে কয়েন': 'Do tasks — coins when done',
+  'ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন': 'Watch video ads — 1 coin per ad',
+  'প্রতিদিন ডেইলি বোনাস নিন': 'Claim your daily bonus every day',
+  'লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন': 'Spin the Lucky Spin — win coins free',
+  'বন্ধুকে রেফার করুন — বোনাস পান': 'Refer friends — get a bonus',
+  '১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন': '10 coins = 1 taka, withdraw via bKash/Nagad',
+  'একজন ইউজার': 'A user',
+  'কয়েন পেলেন': 'coins',
+  'গেম খেলে': 'playing games got',
+  'ডেইলি বোনাসে': 'from daily bonus got',
+  'টাস্ক করে': 'doing a task got',
+  'রেফার বোনাসে': 'from referral bonus got',
+  'রেফার করে': 'by referring got',
+  'ভিডিও অ্যাড দেখে': 'watching a video ad got',
+  'লাকি স্পিনে': 'on Lucky Spin got',
+  'ইনকাম করে': 'earned',
+  'পেমেন্ট সফল': 'Payment successful',
+  'আবার স্বাগতম!': 'Welcome back!',
+  'মেনু খুলুন': 'Open menu',
+  'সার্ভিস কিনুন': 'Buy Services',
+  'স্পিন ও জিতুন': 'Spin & Win',
+  'দৈনিক বোনাস': 'Daily Bonus',
+  'রেফার ও আয় করুন': 'Refer & Earn',
+  'লাইভ সাপোর্ট': 'Live Support',
+  'হ্যালো, আর্নার!': 'Hello, Earner!',
+  'আজই পুরস্কার আয় শুরু করুন': 'Start earning rewards today',
+  'এখন উত্তোলন করুন': 'Withdraw Now',
+  'আজকের আয়': "Today's Earnings",
+  'আরও কয়েন আয় করুন': 'Earn More Coins',
+  'এখন দেখুন': 'Watch Now',
+  'এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে': 'Welcome! More earning opportunities coming soon',
+  'হোমে ফিরুন': 'Back to Home',
+  'টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন': 'Complete tasks and earn coins',
+  'কয়েন দিয়ে সার্ভিস অর্ডার করো': 'Order services with coins',
+  'টাকা দিয়ে পণ্য কিনুন': 'Buy products with money',
+  'গেম খেলুন এবং পুরস্কার সংগ্রহ করুন': 'Play games and collect rewards',
+  'চাকা ঘুরিয়ে কয়েন জেতার সুযোগ নিন': 'Spin the wheel for a chance to win coins',
+  'দৈনিক বোনাস পুরস্কার এখানে দেখা যাবে': 'Daily bonus rewards will appear here',
+  'বন্ধুদের আমন্ত্রণ জানান এবং রেফারেল পুরস্কার আয় করুন': 'Invite friends and earn referral rewards',
+  'আপনার উপলব্ধ ব্যালেন্স উত্তোলন করুন': 'Withdraw your available balance',
+  'ব্যালেন্স দেখো, টাকা জমা করো বা উত্তোলন করো': 'Check balance, deposit or withdraw money',
+  'সাহায্যের জন্য আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন': 'Contact our support team for help',
+  'টাকা আয় করুন - টাস্ক': 'Earn Money - Tasks',
+  'ভিডিও বিজ্ঞাপন দেখুন': 'Watch Video Ads',
+  'বিজ্ঞাপন দেখুন এবং পুরস্কার আয় করুন': 'Watch ads and earn rewards',
+  'ভিডিও দেখুন': 'Watch Video',
+  'টেলিগ্রাম জয়েন করো': 'Join Telegram',
+  'টেলিগ্রাম জয়েন': 'Telegram Join',
+  'আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও': 'Join our Telegram channel and send a screenshot',
+  'স্ক্রিনশট বাছাই হয়েছে': 'Screenshot selected',
+  'স্ক্রিনশট বাছাই করো': 'Choose Screenshot',
+  'স্ক্রিনশট আপলোড হচ্ছে...': 'Uploading screenshot...',
+  'স্ক্রিনশট দাও': 'Give a screenshot',
+  'প্রমাণ জমা দাও': 'Submit Proof',
+  'অ্যাপ ইনস্টল করুন এবং প্রয়োজনীয় টাস্ক সম্পূর্ণ করুন': 'Install the app and complete the required task',
+  'অ্যাপ ইনস্টল': 'App Install',
+  'সার্ভে সম্পূর্ণ করুন': 'Complete Survey',
+  'সার্ভের উত্তর দিন এবং কয়েন আয় করুন': 'Answer the survey and earn coins',
+  'দৈনিক চ্যালেঞ্জ সম্পূর্ণ করুন': 'Complete the daily challenge',
+  'দৈনিক চ্যালেঞ্জ': 'Daily Challenge',
+  'এখন কোনো অর্ডার টাস্ক নাই': 'No order tasks right now',
+  'লিংক খুলুন': 'Open Link',
+  'কাজ করবো': 'I will do it',
+  'জমা দিন': 'Submit',
+  'বিকাশ / নগদে টাকা জমা করো': 'Deposit money via bKash / Nagad',
+  'ব্যালেন্স উত্তোলন করো': 'Withdraw Balance',
+  'তোমার ব্যালেন্স': 'Your Balance',
+  'মাধ্যম বাছো': 'Choose Method',
+  'টাকার পরিমাণ (কমপক্ষে ৳২০)': 'Amount (minimum ৳20)',
+  'মোবাইল নম্বর': 'Mobile Number',
+  'মোট কাটবে:': 'Total deducted:',
+  'পাঠানো হচ্ছে...': 'Sending...',
+  'উত্তোলন করো': 'Withdraw',
+  'আমার উত্তোলন': 'My Withdrawals',
+  'এখনো কোনো উত্তোলন নাই': 'No withdrawals yet',
+  'এই ফিচারটি প্রস্তুত করা হচ্ছে': 'This feature is being prepared',
+  'শীঘ্রই আসছে': 'Coming Soon',
+  'তোমার নাম': 'Your Name',
+  'ফোন নম্বর দেওয়া হয়নি': 'Phone number not given',
+  'নাম দেওয়া হয়নি': 'Name not given',
+  'ফোন নম্বর': 'Phone Number',
+  'সেভ করো': 'Save',
+  'সেভ হচ্ছে...': 'Saving...',
+  'প্রোফাইল সেভ হয়েছে!': 'Profile saved!',
+  'এডিট করুন': 'Edit',
+  'লিংক দাও': 'Give Link',
+  'পরিমাণ ঠিক করো': 'Set Quantity',
+  'অর্ডার হয়েছে!': 'Order placed!',
+  'ভিডিও / প্রোফাইল লিংক দাও': 'Give video / profile link',
+  'তোমার সোশ্যাল মিডিয়া নাম / ইউজারনেম': 'Your social media name / username',
+  'অর্ডার হচ্ছে...': 'Ordering...',
+  'অর্ডার করো': 'Order Now',
+  'আমার অর্ডার': 'My Orders',
+  'স্পিন করো আর সর্বোচ্চ ১০ কয়েন জিতে নাও!': 'Spin and win up to 10 coins!',
+  'বাকি স্পিন': 'Spins Left',
+  'প্রতি ২৪ ঘণ্টায়': 'Every 24 hours',
+  'সর্বোচ্চ কয়েন': 'Max Coins',
+  'ঘুরছে...': 'Spinning...',
+  'স্পিন করো': 'Spin Now',
+  '২৪ ঘণ্টার স্পিন শেষ': 'Spins finished for 24 hours',
+  'আবার স্পিন করতে পারবে:': 'You can spin again in:',
+  'তুমি পেয়েছো ১০ কয়েন!': 'You got 10 coins!',
+  'প্রতি ২৪ ঘণ্টায় ১০ কয়েন ক্লেইম করো!': 'Claim 10 coins every 24 hours!',
+  'ক্লেইম হচ্ছে...': 'Claiming...',
+  '২৪ ঘণ্টার বোনাস নেওয়া হয়েছে': 'Bonus claimed for 24 hours',
+  '১০ কয়েন ক্লেইম করো': 'Claim 10 Coins',
+  'আবার ক্লেইম করতে পারবে:': 'You can claim again in:',
+  'রেফারেল লিংক কপি হয়েছে!': 'Referral link copied!',
+  'লিংক কপি করা যায়নি': 'Could not copy link',
+  'বন্ধুদের রেফার করো': 'Refer Friends',
+  'রেফার করলে ৫০ কয়েন পাবে': 'Refer and get 50 coins',
+  'কোড পাওয়া যায়নি': 'Code not found',
+  'কপি করো': 'Copy',
+  'এখনো কোনো রেফারেল নাই': 'No referrals yet',
+  'কোনো নোটিফিকেশন নাই': 'No notifications',
+  'নোটিফিকেশনের পুরো বিবরণ': 'Notification Details',
+  'আমার অ্যাকাউন্ট': 'My Account',
+  'মোট ব্যালেন্স': 'Total Balance',
+  'মোট আয়': 'Total Earnings',
+  'লগআউট': 'Logout',
+  'কয়েন আয় করুন': 'Earn Coins',
+  'পুরস্কার পান': 'Get Rewards',
+  'ইমেইল ঠিকানা': 'Email Address',
+  'ইমেইল লিখুন': 'Enter email',
+  'পাসওয়ার্ড লিখুন': 'Enter password',
+  'রেফারেল কোড (যদি থাকে)': 'Referral code (if any)',
+  'অনুগ্রহ করে অপেক্ষা করুন...': 'Please wait...',
+  'অ্যাকাউন্ট তৈরি করুন': 'Create Account',
+  'দিয়ে চালিয়ে যান': 'Continue with',
+  'আপনার অ্যাকাউন্ট যাচাই করতে ইমেইল চেক করুন': 'Check your email to verify your account',
+  'আমার জমার ইতিহাস': 'My Deposit History',
+  'তোমার বিকাশ/নগদ নম্বর এখানে বসাও': 'Enter your bKash/Nagad number here',
+  'কমপক্ষে ৳১০ জমা করতে হবে': 'Minimum deposit ৳10',
+  'টাকার পরিমাণ (৳)': 'Amount (৳)',
+  'তোমার নম্বর (যে নম্বর থেকে পাঠিয়েছো)': 'Your number (the one you sent from)',
+  'চেক করা হচ্ছে...': 'Checking...',
+  'জমা দাও': 'Deposit',
+  'লোড হচ্ছে...': 'Loading...',
+  'লোড হয় নাই': 'Failed to load',
+  'আবার চেষ্টা করো': 'Try again',
+  'এখনো কোনো কয়েন আয় নাই': 'No coin earnings yet',
+  'কাজ জমা হয়েছে!': 'Work submitted!',
+  'তুমি আগেই জমা দিয়েছো': 'You already submitted',
+  'অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে': 'You will get 1 coin after admin approval',
+  'ঘোষণা': 'Announcement',
+  'দেখুন': 'View',
+  'কেনাকাটা': 'Shopping',
+  'গেমস': 'Games',
+  'ওয়ালেট': 'Wallet',
+  'প্রোফাইল': 'Profile',
+  'অ্যাডমিন': 'Admin',
+  'হোম': 'Home',
+  'টাস্ক': 'Tasks',
+  'লগইন করো': 'Please log in',
+  'লগইন': 'Login',
+  'সাইন আপ': 'Sign Up',
+  'পাসওয়ার্ড': 'Password',
+  'অথবা': 'or',
+  'নোটিফিকেশন': 'Notifications',
+  'উত্তোলন': 'Withdrawal',
+  'উইথড্রয়াল': 'Withdrawal',
+  'ডিপোজিট': 'Deposit',
+  'পেমেন্ট': 'Payment',
+  'রেফারেল': 'Referral',
+  'লাকি স্পিন': 'Lucky Spin',
+  'ডেইলি বোনাস': 'Daily Bonus',
+  'ভিডিও অ্যাড': 'Video Ad',
+  'সার্ভিস কাজ': 'Service Work',
+  'অর্ডার কাজ': 'Order Work',
+  'অর্ডার': 'Order',
+  'বিকাশ': 'bKash',
+  'নগদ': 'Nagad',
+  'কয়েন': 'coins',
+  'নাম': 'Name',
+  'ছবি': 'Photo',
+  'বাতিল': 'Cancelled',
+  'অনুমোদিত': 'Approved',
+  'চেক হচ্ছে': 'Checking',
+  'রিভিউ': 'In Review',
+  'চলছে': 'Processing',
+  'পেইড': 'Paid',
+  'স্বাগতম': 'Welcome',
+  'গেম': 'Game',
+  'স্পিন': 'Spin',
+  'মোট': 'Total',
+  'নম্বর': 'Number',
+  'প্রমাণ': 'Proof',
+  'ইউজার': 'Users',
+  'হিসাব': 'Accounts',
+  'রিফ্রেশ করো': 'Refresh',
+  'রিফ্রেশ': 'Refresh',
+  'আজকে': 'Today',
+  'বন্ধ': 'Off',
+  'ফেরত': 'Refund',
+  'নাই': 'none',
+};
+const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
+function bnToEn(str) {
+  let out = str;
+  for (const k of BN_EN_KEYS) {
+    if (out.includes(k)) out = out.split(k).join(BN_EN[k]);
+  }
+  return out;
+}
+const i18nOrig = new WeakMap();
+const i18nLast = new WeakMap();
+function i18nWalk(root, fn) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => {
+      const p = n.parentElement;
+      if (!p || p.closest('[data-no-i18n]') || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return NodeFilter.FILTER_REJECT;
+      return /[\u0980-\u09FF]/.test(n.nodeValue) || i18nOrig.has(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(fn);
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach((el) => {
+    if (el.closest('[data-no-i18n]')) return;
+    ['placeholder', 'aria-label', 'title'].forEach((attr) => fn(el, attr));
+  });
+}
+function applyLang(lang) {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (lang === 'en') {
+    i18nWalk(document.body, (node, attr) => {
+      if (attr) {
+        const cur = node.getAttribute(attr);
+        if (!cur) return;
+        const key = attr;
+        let rec = i18nOrig.get(node);
+        if (!rec) { rec = {}; i18nOrig.set(node, rec); }
+        let last = i18nLast.get(node);
+        if (!last) { last = {}; i18nLast.set(node, last); }
+        if (last[key] === cur) return;
+        rec[key] = cur;
+        const t = bnToEn(cur);
+        if (t !== cur) { last[key] = t; node.setAttribute(attr, t); }
+      } else {
+        const cur = node.nodeValue;
+        if (i18nLast.get(node) === cur) return;
+        i18nOrig.set(node, cur);
+        const t = bnToEn(cur);
+        if (t !== cur) { i18nLast.set(node, t); node.nodeValue = t; }
+      }
+    });
+  } else {
+    i18nWalk(document.body, (node, attr) => {
+      if (attr) {
+        const rec = i18nOrig.get(node);
+        const last = i18nLast.get(node);
+        if (rec && rec[attr] != null && last && node.getAttribute(attr) === last[attr]) node.setAttribute(attr, rec[attr]);
+      } else {
+        const orig = i18nOrig.get(node);
+        if (orig != null && node.nodeValue === i18nLast.get(node)) node.nodeValue = orig;
+      }
+    });
+  }
+}
+// ===== /Bangla/English toggle =====
+
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
@@ -40,6 +313,16 @@ export default function App() {
   const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [checking, setChecking] = useState(true);
+const [lang, setLang] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
+useEffect(() => {
+  try { localStorage.setItem('sottoearn-lang', lang); } catch (e) {}
+  applyLang(lang);
+  if (lang !== 'en') return;
+  let timer = null;
+  const obs = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => applyLang('en'), 60); });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
+  return () => { clearTimeout(timer); obs.disconnect(); };
+}, [lang]);
 const [walletCoins, setWalletCoins] = useState(0);const [todayCoins, setTodayCoins] = useState(0);
 const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = useState('');const [videoAd, setVideoAd] = useState({ status: 'idle', secs: 0 });const [orderTasks, setOrderTasks] = useState([]);const [tgFile, setTgFile] = useState(null);
 const [tgMsg, setTgMsg] = useState('');
@@ -296,7 +579,7 @@ useEffect(() => { loadLiveActs(); const t = setInterval(loadLiveActs, 60000); re
 async function submitWithdraw() {
   const amt = parseInt(wdAmount, 10);
   if (!amt || amt < 20) { setWdMsg('Minimum ৳২০ তুলতে পারবে'); return; }if (amt > 10000) { setWdMsg('Sorboccho ৳১০,০০০ তুলতে পারবে'); return; }
-  if (!wdNumber || wdNumber.trim().length < 11) { setWdMsg('Sothik number dao'); return; }
+  if (!wdNumber || wdNumber.trim().length < (wdMethod === 'Binance' ? 5 : 11)) { setWdMsg(wdMethod === 'Binance' ? 'Sothik Binance UID / Email dao' : 'Sothik number dao'); return; }
   setWdLoading(true);
   setWdMsg('');
   const { data, error } = await supabase.rpc('request_withdrawal', { p_amount_taka: amt, p_method: wdMethod, p_number: wdNumber.trim() });
@@ -381,6 +664,7 @@ async function submitWithdraw() {
           <div className="brand">🪙 SottoEarn</div>
           <small>আবার স্বাগতম!</small>
         </div>
+<button data-no-i18n onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} style={{ background: 'linear-gradient(90deg,#3a2c07,#b8860b)', color: '#fff', border: '1px solid #fbbf24', borderRadius: '999px', padding: '5px 12px', fontWeight: 800, fontSize: 13, cursor: 'pointer', marginRight: 8 }}>{lang === 'bn' ? 'EN' : 'বাংলা'}</button>
 <button className="notif-bell" onClick={toggleNotifs}>🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
 <button className="profile-btn" onClick={() => setPage('Profile')}>{profileAvatar ? <img src={profileAvatar} alt="" className="profile-btn-img" /> : '👤'}
         </button>
@@ -677,6 +961,10 @@ async function submitWithdraw() {
         <span className="wd-mobile-icon">📱</span>
         <span>Mobile Recharge</span>
       </button>
+      <button className={wdMethod === 'Binance' ? 'wd-method selected' : 'wd-method'} onClick={() => setWdMethod('Binance')}>
+        <span className="wd-mobile-icon">🟡</span>
+        <span>Binance</span>
+      </button>
     </div>
     <label>টাকার পরিমাণ (কমপক্ষে ৳২০)</label>
     <input type="number" min="20" placeholder="২০" value={wdAmount} onChange={(e) => setWdAmount(e.target.value)} />
@@ -687,8 +975,8 @@ async function submitWithdraw() {
         <button onClick={() => setWdAmount('100')}>৳১০০</button>
       </div>
     )}
-    <label>{wdMethod === 'Mobile Recharge' ? 'মোবাইল নম্বর' : wdMethod + ' নম্বর'}</label>
-    <input type="tel" placeholder="01XXXXXXXXX" value={wdNumber} onChange={(e) => setWdNumber(e.target.value)} />
+    <label>{wdMethod === 'Binance' ? 'Binance UID / Email' : wdMethod === 'Mobile Recharge' ? 'মোবাইল নম্বর' : wdMethod + ' নম্বর'}</label>
+    <input type={wdMethod === 'Binance' ? 'text' : 'tel'} placeholder={wdMethod === 'Binance' ? 'Binance UID ba email dao' : '01XXXXXXXXX'} value={wdNumber} onChange={(e) => setWdNumber(e.target.value)} />
     {wdAmount && parseInt(wdAmount, 10) >= 20 && (
       <p className="wd-fee">মোট কাটবে: {parseInt(wdAmount, 10) * 10 + Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন (ফি ২% — {Math.round(parseInt(wdAmount, 10) * 0.2)} কয়েন) • পাবে ৳{wdAmount}</p>
     )}
