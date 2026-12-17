@@ -1315,7 +1315,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const actionBtn = (active) => ({
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
-    background: 'transparent',
+    background: active ? '#e7f3ff' : 'transparent',
     color: active ? '#1877f2' : '#65676b', fontSize: 13, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
   });
 
