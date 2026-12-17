@@ -2799,7 +2799,7 @@ async function submitWithdraw() {
 <button data-no-i18n onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')} style={{ background: 'linear-gradient(90deg,#3a2c07,#b8860b)', color: '#fff', border: '1px solid #fbbf24', borderRadius: '999px', padding: '5px 12px', fontWeight: 800, fontSize: 13, cursor: 'pointer', marginRight: 8, flexShrink: 0 }}>{lang === 'bn' ? 'EN' : 'বাংলা'}</button>
 <button className="notif-bell" style={{ flexShrink: 0 }} onClick={toggleNotifs} aria-label="নোটিফিকেশন">🔔{unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}</button>
 <button className="notif-bell" style={{ flexShrink: 0 }} onClick={() => { setShowNotifs(false); setMenuOpen(false); setChatTarget(null); loadMsgUnread(); setPage('Messages'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="মেসেজ">📩{msgUnread > 0 && <span className="notif-badge">{msgUnread}</span>}</button>
-<button className="profile-btn" onClick={() => setPage('Profile')}><AvatarFrame src={profileAvatar} name={profileName} size={34} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" />
+<button className="profile-btn" onClick={() => setPage('Profile')} style={{ flexShrink: 0, overflow: 'visible', background: 'transparent', border: 'none', padding: 2, marginLeft: 2 }}><AvatarFrame src={profileAvatar} name={profileName} size={34} level={myLevel || 'Free'} verified={profileVerified} fallback="👤" />
         </button>
       </header>
       {installPrompt && !installDismissed && page !== 'ForYou' && (
