@@ -58,6 +58,7 @@ const BN_EN = {
   'দৈনিক বোনাস': 'Daily Bonus',
   'রেফার ও আয় করুন': 'Refer & Earn',
   'লাইভ সাপোর্ট': 'Live Support',
+  'টপ আর্নার': 'Top Earners',
   'সাপোর্ট চ্যাট': 'Support Chat',
   'তোমার সমস্যা লিখো...': 'Write your problem...',
   'মেসেজ পাঠাও': 'Send Message',
@@ -396,7 +397,7 @@ const menuItems = [
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
-  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Online', scrollTo: 'top-earners' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' }
@@ -908,6 +909,11 @@ async function submitWithdraw() {
                   onClick={() => {
                     setPage(item.page);
                     setMenuOpen(false);
+                    if (item.scrollTo) {
+                      loadOnlineUsers();
+                      loadTopEarners();
+                      setTimeout(() => { document.getElementById(item.scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350);
+                    }
                   }}
                 >
                   <span>{item.icon}</span>
@@ -1080,7 +1086,7 @@ async function submitWithdraw() {
                     })}
                   </div>
                 )}
-                <div style={{ marginTop: 26 }}>
+                <div id="top-earners" style={{ marginTop: 26, scrollMarginTop: 80 }}>
                   <h3 style={{ margin: '0 0 4px', fontSize: 20 }}>🏆 Top Earners</h3>
                   <p style={{ margin: '0 0 12px', fontSize: 13, opacity: 0.75 }}>সবচেয়ে বেশি আয় করা ইউজারদের ranking। ১০০০ টাকার বেশি আয় করলেই 🏆 Top badge!</p>
                   {(!topEarners || topEarners.length === 0) ? (
