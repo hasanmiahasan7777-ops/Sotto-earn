@@ -1819,6 +1819,47 @@ p_social_name: socialName.trim()
     </div>
   );
 }
+// Spin sesh e ad: Monetag website MultiTag (index.html, zone 321491) auto ad
+// dekhay, manual trigger nai. show_XXXXX() function sudhu Rewarded
+// Interstitial (Telegram Mini App SDK) zone e thake. Alada Vignette/Rewarded
+// zone banale ekhane zone id + script src bosalei spin sesh e ad asbe.
+const MONETAG_SPIN_AD_ZONE = '';
+const MONETAG_SPIN_AD_SRC = ''; // jemon: https://xxxx.com/vignette.min.js
+
+function showSpinEndAd() {
+  try {
+    // 1) Rewarded SDK function thakle setai call koro
+    const fnName = Object.keys(window).find(
+      (k) => /^show_\d+$/.test(k) && typeof window[k] === 'function'
+    );
+    if (fnName) {
+      const p = window[fnName]();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      return;
+    }
+    // 2) Alada vignette/rewarded zone configure kora thakle script load koro;
+    //    vignette load holei dekhay, rewarded hole show_ function asbe
+    if (MONETAG_SPIN_AD_ZONE && MONETAG_SPIN_AD_SRC) {
+      const s = document.createElement('script');
+      s.src = MONETAG_SPIN_AD_SRC;
+      s.dataset.zone = MONETAG_SPIN_AD_ZONE;
+      s.dataset.sdk = 'show_' + MONETAG_SPIN_AD_ZONE;
+      s.async = true;
+      s.onload = () => {
+        try {
+          const fn = window['show_' + MONETAG_SPIN_AD_ZONE];
+          if (typeof fn === 'function') {
+            const p = fn();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (e) { /* ad na asleo coin/result thik thakbe */ }
+      };
+      document.body.appendChild(s);
+    }
+    // 3) Kichu na thakle chupchap — MultiTag er auto ad emnitei ashe
+  } catch (e) { /* safe fallback, error hobe na */ }
+}
+
 function LuckySpin({ onWalletUpdated })  {
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1879,6 +1920,9 @@ await onWalletUpdated?.();
       setResult(data.reward_coins);
       setStatus(data);
       setSpinning(false);
+      // Result dekhanor 1.5s por ad — coin agei server e jog hoye geche,
+      // ad asuk ba na asuk coin/result block hobe na
+      setTimeout(showSpinEndAd, 1500);
     }, 1800);
   }
 
