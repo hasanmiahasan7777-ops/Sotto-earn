@@ -422,6 +422,49 @@ const BN_EN = {
   'এখনো কেউ ফলো করেনি': 'No followers yet',
   'তুমি কাউকে ফলো করো না': 'You are not following anyone',
   'নতুন ফলোয়ার': 'New Follower',
+  'ফিড': 'Feed',
+  'নতুন পোস্ট করো': 'Create a new post',
+  'কি ভাবছো? ক্যাপশন লিখো...': 'What are you thinking? Write a caption...',
+  'ছবি / ভিডিও': 'Photo / Video',
+  'পোস্ট করো': 'Post',
+  'পোস্ট হয়েছে!': 'Posted!',
+  'পোস্ট হয়নি:': 'Post failed:',
+  'আগে ছবি বা ভিডিও বাছো': 'Choose a photo or video first',
+  'সবার ফিড': 'Everyone',
+  'ফলোয়িং ফিড খালি': 'Following feed is empty',
+  'কাউকে ফলো করলে তার পোস্ট এখানে আসবে।': 'Posts from people you follow will appear here.',
+  'এখনো কোনো পোস্ট নাই': 'No posts yet',
+  'প্রথম পোস্টটা তুমিই করো!': 'Be the first to post!',
+  'ফিড লোড হচ্ছে...': 'Loading feed...',
+  'ফিড লোড হয়নি': 'Feed could not load',
+  'লাইক': 'Likes',
+  'কমেন্ট': 'Comments',
+  'শেয়ার': 'Shares',
+  'কমেন্ট লিখো...': 'Write a comment...',
+  'কমেন্ট লোড হচ্ছে...': 'Loading comments...',
+  'এখনো কোনো কমেন্ট নাই। প্রথম কমেন্টটা করো!': 'No comments yet. Be the first to comment!',
+  'লাইক হয়নি, আবার চেষ্টা করো': 'Like failed, try again',
+  'কমেন্ট হয়নি, আবার চেষ্টা করো': 'Comment failed, try again',
+  'শেয়ার হয়নি, আবার চেষ্টা করো': 'Share failed, try again',
+  'লিংক কপি হয়েছে!': 'Link copied!',
+  'রিপোর্ট হয়েছে': 'Reported',
+  'রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ!': 'Report sent. Thank you!',
+  'রিপোর্ট হয়নি, আবার চেষ্টা করো': 'Report failed, try again',
+  'রিপোর্ট করা পোস্ট': 'Reported Posts',
+  'কোনো রিপোর্ট নাই': 'No reports',
+  'রিপোর্ট এলে এখানে দেখা যাবে।': 'Reports will appear here.',
+  'টি রিপোর্ট এসেছে': 'reports received',
+  'পোস্ট মোছা যায়নি': 'Post could not be deleted',
+  'আমার পোস্ট': 'My Posts',
+  'পোস্ট লোড হচ্ছে...': 'Loading posts...',
+  'এখনো কোনো পোস্ট করোনি': 'You have not posted yet',
+  'For You পেজে গিয়ে ছবি বা ভিডিও পোস্ট করো।': 'Go to the For You page and post a photo or video.',
+  'এইমাত্র': 'Just now',
+  'মিনিট আগে': 'minutes ago',
+  'ঘণ্টা আগে': 'hours ago',
+  'দিন আগে': 'days ago',
+  'রিলস': 'Reels',
+  'সবার ছবি, ভিডিও আর রিলস দেখো।': 'See everyone\'s photos, videos and reels.',
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -965,6 +1008,530 @@ function CoinGraph() {
   );
 }
 
+// ===== Post / Feed (photo, video/reels, like, comment, share) =====
+// Table: posts/post_likes/post_comments/post_reports, bucket: post-media
+// SQL: post-feed.sql
+function feedTimeLabel(iso) {
+  try {
+    const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+    if (mins < 1) return 'এইমাত্র';
+    if (mins < 60) return `${toBnNum(mins)} মিনিট আগে`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${toBnNum(hrs)} ঘণ্টা আগে`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `${toBnNum(days)} দিন আগে`;
+    return new Date(iso).toLocaleDateString('bn-BD');
+  } catch (e) { return ''; }
+}
+
+function FeedVideo({ src, big = false }) {
+  const ref = useRef(null);
+  const [muted, setMuted] = useState(true);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        try {
+          if (en.isIntersecting && en.intersectionRatio >= 0.45) {
+            const p = v.play();
+            if (p && p.catch) p.catch(() => {});
+          } else v.pause();
+        } catch (e) {}
+      });
+    }, { threshold: [0, 0.45, 0.75] });
+    obs.observe(v);
+    return () => { try { obs.disconnect(); v.pause(); } catch (e) {} };
+  }, [src]);
+  return (
+    <div style={{ position: 'relative', background: '#000', borderRadius: big ? 18 : 0, overflow: 'hidden' }}>
+      <video
+        ref={ref}
+        src={src}
+        muted={muted}
+        loop
+        playsInline
+        preload="metadata"
+        onClick={() => setMuted((m) => !m)}
+        style={{ width: '100%', maxHeight: big ? '70vh' : 520, minHeight: big ? 0 : 260, objectFit: 'cover', display: 'block', cursor: 'pointer', background: '#000' }}
+      />
+      <button
+        onClick={() => setMuted((m) => !m)}
+        aria-label={muted ? 'শব্দ চালু করো' : 'শব্দ বন্ধ করো'}
+        style={{ position: 'absolute', right: 10, bottom: 10, width: 38, height: 38, borderRadius: '50%', border: '1px solid rgba(255,255,255,.55)', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: 17, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      >{muted ? '🔇' : '🔊'}</button>
+      <span style={{ position: 'absolute', left: 10, top: 10, background: 'rgba(0,0,0,.55)', color: '#fde68a', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 10px', pointerEvents: 'none' }}>🎬 রিলস</span>
+    </div>
+  );
+}
+
+function PostCard({ post, userRole, onChanged, onDeleted }) {
+  const [liked, setLiked] = useState(!!post.liked_by_me);
+  const [likeCount, setLikeCount] = useState(Number(post.like_count || 0));
+  const [commentCount, setCommentCount] = useState(Number(post.comment_count || 0));
+  const [shareCount, setShareCount] = useState(Number(post.share_count || 0));
+  const [reported, setReported] = useState(!!post.reported_by_me);
+  const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState(null);
+  const [commentText, setCommentText] = useState('');
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  const isAdmin = userRole === 'admin' || userRole === 'moderator';
+
+  useEffect(() => {
+    setLiked(!!post.liked_by_me);
+    setLikeCount(Number(post.like_count || 0));
+    setCommentCount(Number(post.comment_count || 0));
+    setShareCount(Number(post.share_count || 0));
+    setReported(!!post.reported_by_me);
+  }, [post.id]);
+
+  async function toggleLike() {
+    if (busy) return;
+    const prevLiked = liked;
+    const prevCount = likeCount;
+    setLiked(!prevLiked);
+    setLikeCount(Math.max(0, prevCount + (prevLiked ? -1 : 1)));
+    setBusy('like'); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('toggle_post_like', { p_post_id: post.id });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setLiked(!!data.liked);
+      setLikeCount(Number(data.like_count || 0));
+    } catch (e) {
+      setLiked(prevLiked); setLikeCount(prevCount);
+      setMsg('লাইক হয়নি, আবার চেষ্টা করো');
+    }
+    setBusy('');
+  }
+
+  async function loadComments() {
+    try {
+      const { data, error } = await supabase.rpc('get_post_comments', { p_post_id: post.id });
+      if (!error && data?.success && Array.isArray(data.comments)) {
+        setComments(data.comments);
+        setCommentCount(data.comments.length);
+      } else setComments([]);
+    } catch (e) { setComments([]); }
+  }
+
+  function toggleComments() {
+    const next = !showComments;
+    setShowComments(next);
+    if (next && comments === null) loadComments();
+  }
+
+  async function addComment() {
+    const body = commentText.trim();
+    if (!body || busy) return;
+    setBusy('comment'); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('add_post_comment', { p_post_id: post.id, p_body: body });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setCommentText('');
+      if (typeof data.comment_count === 'number') setCommentCount(data.comment_count);
+      await loadComments();
+    } catch (e) { setMsg('কমেন্ট হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
+  async function sharePost() {
+    if (busy) return;
+    setBusy('share'); setMsg('');
+    const shareText = (post.caption ? post.caption + '\n' : '') + 'SottoEarn ফিডে দেখো 📸';
+    const shareUrl = window.location.origin + window.location.pathname;
+    let shared = false;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'SottoEarn Post', text: shareText, url: shareUrl });
+        shared = true;
+      }
+    } catch (e) { shared = false; }
+    if (!shared) {
+      try {
+        await navigator.clipboard.writeText(shareText + '\n' + shareUrl);
+        setMsg('লিংক কপি হয়েছে!');
+        shared = true;
+      } catch (e) { setMsg('শেয়ার হয়নি, আবার চেষ্টা করো'); }
+    }
+    if (shared) {
+      setShareCount((c) => c + 1);
+      try {
+        const { data } = await supabase.rpc('share_post', { p_post_id: post.id });
+        if (data?.success && typeof data.share_count === 'number') setShareCount(data.share_count);
+      } catch (e) {}
+    }
+    setBusy('');
+  }
+
+  async function deletePost() {
+    if (busy) return;
+    if (!window.confirm(post.is_mine ? 'এই পোস্টটা মুছে ফেলবে?' : 'অ্যাডমিন হিসেবে এই পোস্টটা মুছে ফেলবে?')) return;
+    setBusy('delete'); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('delete_post', { p_post_id: post.id });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      // Storage file-o muchar chesta (na holeo post muche gese)
+      try {
+        const marker = '/post-media/';
+        const idx = String(post.media_url || '').indexOf(marker);
+        if (idx >= 0) {
+          const path = decodeURIComponent(String(post.media_url).slice(idx + marker.length).split('?')[0]);
+          await supabase.storage.from('post-media').remove([path]);
+        }
+      } catch (e) {}
+      if (onDeleted) onDeleted(post.id);
+      if (onChanged) onChanged();
+    } catch (e) { setMsg('পোস্ট মোছা যায়নি'); setBusy(''); }
+  }
+
+  async function reportPost() {
+    if (busy || reported) return;
+    const reason = window.prompt('কেন রিপোর্ট করছো? (কারণ লিখো, খালি রাখলেও হবে)', '');
+    if (reason === null) return;
+    setBusy('report'); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('report_post', { p_post_id: post.id, p_reason: reason || '' });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setReported(true);
+      setMsg('রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ!');
+    } catch (e) { setMsg('রিপোর্ট হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
+  const actionBtn = (active) => ({
+    flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+    padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
+    background: active ? 'linear-gradient(135deg,#fef3c7,#fde68a)' : 'transparent',
+    color: active ? '#b45309' : '#374151', fontSize: 14, fontWeight: 900, minWidth: 0,
+  });
+
+  return (
+    <article style={{ background: '#fff', border: '1px solid #d1fae5', borderRadius: 22, overflow: 'hidden', boxShadow: '0 12px 30px rgba(4,35,26,.14)', marginBottom: 16, textAlign: 'left' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 10px' }}>
+        <AvatarFrame src={post.avatar} name={post.name} size={46} level={post.level || 'Free'} verified={!!post.is_verified} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <strong style={{ color: '#064e3b', fontSize: 15.5 }}>{post.name || 'ইউজার'}</strong>
+            {post.is_verified && <BlueTick size={16} />}
+            {post.level === 'Gold' && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>👑 Gold</span>}
+            {post.level === 'Silver' && <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>🥈 Silver</span>}
+          </div>
+          <small style={{ color: '#6b7280', fontWeight: 700, fontSize: 12 }}>{feedTimeLabel(post.created_at)} · 👥 {toBnNum(post.follower_count || 0)} ফলোয়ার</small>
+        </div>
+        {!post.is_mine && <FollowButton userId={post.user_id} following={post.is_following} compact />}
+        {(post.is_mine || isAdmin) && (
+          <button onClick={deletePost} disabled={busy === 'delete'} aria-label="পোস্ট মুছো" title="পোস্ট মুছো"
+            style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 15, cursor: 'pointer', flexShrink: 0 }}>
+            {busy === 'delete' ? '⏳' : '🗑️'}
+          </button>
+        )}
+      </div>
+
+      {post.caption && (
+        <p style={{ margin: '0 14px 10px', color: '#1f2937', fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{post.caption}</p>
+      )}
+
+      {post.media_type === 'video'
+        ? <FeedVideo src={post.media_url} />
+        : <img src={post.media_url} alt={post.caption || 'ছবি'} loading="lazy" onClick={() => window.open(post.media_url, '_blank')}
+            style={{ width: '100%', maxHeight: 560, objectFit: 'cover', display: 'block', cursor: 'pointer', background: '#ecfdf5' }} />}
+
+      <div style={{ display: 'flex', gap: 4, padding: '8px 10px 4px', borderTop: '1px solid #ecfdf5' }}>
+        <button onClick={toggleLike} style={actionBtn(liked)}>{liked ? '❤️' : '🤍'} {toBnNum(likeCount)} লাইক</button>
+        <button onClick={toggleComments} style={actionBtn(showComments)}>💬 {toBnNum(commentCount)} কমেন্ট</button>
+        <button onClick={sharePost} style={actionBtn(false)}>↗️ {toBnNum(shareCount)} শেয়ার</button>
+        {!post.is_mine && (
+          <button onClick={reportPost} disabled={reported} style={{ ...actionBtn(reported), flex: '0 0 auto', padding: '10px 10px', opacity: reported ? 0.65 : 1 }}>
+            {reported ? '🚩 রিপোর্ট হয়েছে' : '🚩'}
+          </button>
+        )}
+      </div>
+      {isAdmin && Number(post.report_count || 0) > 0 && (
+        <p style={{ margin: '0 14px 8px', color: '#dc2626', fontSize: 12.5, fontWeight: 900 }}>🚩 {toBnNum(post.report_count)}টি রিপোর্ট এসেছে</p>
+      )}
+      {msg && <p style={{ margin: '0 14px 10px', color: '#065f46', fontSize: 13, fontWeight: 800 }}>{msg}</p>}
+
+      {showComments && (
+        <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #ecfdf5', background: '#f0fdf4' }}>
+          {comments === null ? (
+            <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 13.5, margin: '12px 0' }}>কমেন্ট লোড হচ্ছে...</p>
+          ) : comments.length === 0 ? (
+            <p style={{ textAlign: 'center', color: '#6b7280', fontWeight: 700, fontSize: 13.5, margin: '12px 0' }}>এখনো কোনো কমেন্ট নাই। প্রথম কমেন্টটা করো!</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: '12px 0', maxHeight: 320, overflowY: 'auto' }}>
+              {comments.map((c) => (
+                <div key={c.id} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
+                  <AvatarFrame src={c.avatar} name={c.name} size={34} level={c.level || 'Free'} verified={!!c.is_verified} />
+                  <div style={{ flex: 1, minWidth: 0, background: '#fff', border: '1px solid #d1fae5', borderRadius: '4px 16px 16px 16px', padding: '8px 12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                      <strong style={{ color: '#064e3b', fontSize: 13.5 }}>{c.name || 'ইউজার'}</strong>
+                      {c.is_verified && <BlueTick size={13} />}
+                      <small style={{ color: '#9ca3af', fontSize: 11, fontWeight: 700 }}>{feedTimeLabel(c.created_at)}</small>
+                    </div>
+                    <p style={{ margin: '3px 0 0', color: '#1f2937', fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{c.body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              type="text"
+              placeholder="কমেন্ট লিখো..."
+              value={commentText}
+              maxLength={500}
+              onChange={(e) => setCommentText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') addComment(); }}
+              style={{ flex: 1, minWidth: 0, padding: '11px 14px', borderRadius: 999, border: '1px solid #a7f3d0', fontSize: 14, background: '#fff', boxSizing: 'border-box' }}
+            />
+            <button onClick={addComment} disabled={busy === 'comment' || !commentText.trim()}
+              style={{ padding: '11px 18px', borderRadius: 999, border: 'none', fontWeight: 900, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', opacity: busy === 'comment' || !commentText.trim() ? 0.5 : 1, flexShrink: 0 }}>
+              {busy === 'comment' ? '⏳' : 'পাঠাও'}
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function FeedPage({ session, userRole }) {
+  const uid = session?.user?.id;
+  const [filter, setFilter] = useState('all');
+  const [posts, setPosts] = useState(null);
+  const [loadErr, setLoadErr] = useState(false);
+  const [caption, setCaption] = useState('');
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  const [posting, setPosting] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [showReports, setShowReports] = useState(false);
+  const [reports, setReports] = useState(null);
+  const fileRef = useRef(null);
+  const isAdmin = userRole === 'admin' || userRole === 'moderator';
+
+  async function loadFeed(f) {
+    try {
+      const { data, error } = await supabase.rpc('get_feed', { p_filter: f || filter, p_limit: 30, p_offset: 0 });
+      if (!error && data?.success && Array.isArray(data.posts)) {
+        setPosts(data.posts);
+        setLoadErr(false);
+      } else { setPosts([]); setLoadErr(true); }
+    } catch (e) { setPosts([]); setLoadErr(true); }
+  }
+
+  useEffect(() => { setPosts(null); loadFeed(filter); }, [filter]);
+
+  async function loadReports() {
+    try {
+      const { data, error } = await supabase.rpc('get_reported_posts');
+      if (!error && data?.success && Array.isArray(data.posts)) setReports(data.posts);
+      else setReports([]);
+    } catch (e) { setReports([]); }
+  }
+
+  function pickFile(f) {
+    setMsg('');
+    if (!f) return;
+    const isImage = f.type && f.type.startsWith('image/');
+    const isVideo = f.type && f.type.startsWith('video/');
+    if (!isImage && !isVideo) { setMsg('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
+    const maxBytes = isImage ? 5 * 1024 * 1024 : 20 * 1024 * 1024;
+    if (f.size > maxBytes) { setMsg('ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB'); return; }
+    if (preview) { try { URL.revokeObjectURL(preview); } catch (e) {} }
+    setFile(f);
+    try { setPreview(URL.createObjectURL(f)); } catch (e) { setPreview(''); }
+  }
+
+  function clearFile() {
+    if (preview) { try { URL.revokeObjectURL(preview); } catch (e) {} }
+    setFile(null); setPreview('');
+  }
+
+  async function createPost() {
+    if (posting || !uid) return;
+    if (!file) { setMsg('আগে ছবি বা ভিডিও বাছো'); return; }
+    const isImage = file.type.startsWith('image/');
+    setPosting(true); setMsg('');
+    try {
+      const safeName = (file.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${uid}/${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage
+        .from('post-media')
+        .upload(path, file, { contentType: file.type });
+      if (upErr) throw new Error(upErr.message);
+      const publicUrl = supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+      const { data, error } = await supabase.rpc('create_post', {
+        p_caption: caption.trim(),
+        p_media_url: publicUrl,
+        p_media_type: isImage ? 'image' : 'video',
+      });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setCaption('');
+      clearFile();
+      setMsg('🎉 পোস্ট হয়েছে!');
+      if (filter !== 'all') setFilter('all');
+      else loadFeed('all');
+    } catch (e) {
+      setMsg('পোস্ট হয়নি: ' + (e.message || 'আবার চেষ্টা করো'));
+    }
+    setPosting(false);
+  }
+
+  const tabBtn = (active) => ({
+    flex: 1, padding: '11px 8px', borderRadius: 999, border: 'none', cursor: 'pointer',
+    fontSize: 14.5, fontWeight: 900,
+    background: active ? 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)' : 'rgba(255,255,255,.10)',
+    color: active ? '#451a03' : '#d1fae5',
+    boxShadow: active ? '0 6px 18px rgba(245,158,11,.45)' : 'none',
+  });
+
+  return (
+    <div style={{ marginTop: 14, textAlign: 'left' }}>
+      <div style={{ background: 'linear-gradient(155deg,#011a13,#064e3b 70%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', borderRadius: 22, padding: 16, boxShadow: '0 16px 38px rgba(1,26,19,.4)', marginBottom: 14 }}>
+        <strong style={{ color: '#fde68a', fontSize: 16, display: 'block', marginBottom: 10 }}>📸 নতুন পোস্ট করো</strong>
+        <textarea
+          placeholder="কি ভাবছো? ক্যাপশন লিখো..."
+          value={caption}
+          maxLength={1000}
+          rows={2}
+          onChange={(e) => setCaption(e.target.value)}
+          style={{ width: '100%', padding: '12px 14px', borderRadius: 16, border: '1px solid rgba(167,243,208,.45)', fontSize: 14.5, background: 'rgba(255,255,255,.96)', color: '#1f2937', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
+        />
+        {preview && file && (
+          <div style={{ position: 'relative', marginTop: 10, borderRadius: 16, overflow: 'hidden', background: '#000' }}>
+            {file.type.startsWith('video/')
+              ? <video src={preview} controls muted playsInline style={{ width: '100%', maxHeight: 340, objectFit: 'cover', display: 'block' }} />
+              : <img src={preview} alt="ছবি" style={{ width: '100%', maxHeight: 340, objectFit: 'cover', display: 'block' }} />}
+            <button onClick={clearFile} aria-label="বাদ দাও"
+              style={{ position: 'absolute', right: 10, top: 10, width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,.6)', background: 'rgba(0,0,0,.6)', color: '#fff', fontSize: 15, cursor: 'pointer' }}>✕</button>
+          </div>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*,video/*"
+          style={{ display: 'none' }}
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; pickFile(f); }}
+        />
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <button onClick={() => fileRef.current && fileRef.current.click()} disabled={posting}
+            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: '1.5px solid rgba(250,204,21,.7)', background: 'rgba(255,255,255,.08)', color: '#fde68a', fontWeight: 900, fontSize: 14, cursor: 'pointer' }}>
+            🖼️ ছবি / 🎬 ভিডিও
+          </button>
+          <button onClick={createPost} disabled={posting || !file}
+            style={{ flex: 1, padding: '12px 8px', borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontWeight: 900, fontSize: 14.5, cursor: 'pointer', opacity: posting || !file ? 0.55 : 1, boxShadow: '0 8px 20px rgba(245,158,11,.45)' }}>
+            {posting ? 'আপলোড হচ্ছে...' : '📤 পোস্ট করো'}
+          </button>
+        </div>
+        <small style={{ display: 'block', marginTop: 9, color: '#a7f3d0', fontWeight: 700, fontSize: 12 }}>ছবি সর্বোচ্চ 5MB, ভিডিও সর্বোচ্চ 20MB</small>
+        {msg && <p style={{ margin: '10px 0 0', color: '#fde68a', fontSize: 13.5, fontWeight: 800 }}>{msg}</p>}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 999, padding: 5, marginBottom: 16 }}>
+        <button onClick={() => setFilter('all')} style={tabBtn(filter === 'all')}>📸 For You</button>
+        <button onClick={() => setFilter('following')} style={tabBtn(filter === 'following')}>👥 Following</button>
+      </div>
+
+      {isAdmin && (
+        <div style={{ marginBottom: 16 }}>
+          <button
+            onClick={() => { const next = !showReports; setShowReports(next); if (next && reports === null) loadReports(); }}
+            style={{ width: '100%', padding: '12px 14px', borderRadius: 16, border: '1.5px solid #fca5a5', background: '#fef2f2', color: '#991b1b', fontWeight: 900, fontSize: 14.5, cursor: 'pointer' }}>
+            🚩 রিপোর্ট করা পোস্ট {showReports ? '▲' : '▼'}
+          </button>
+          {showReports && (
+            <div style={{ marginTop: 12 }}>
+              {reports === null ? (
+                <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14 }}>লোড হচ্ছে...</p>
+              ) : reports.length === 0 ? (
+                <EmptyState icon="✅" title="কোনো রিপোর্ট নাই" sub="রিপোর্ট এলে এখানে দেখা যাবে।" />
+              ) : reports.map((p) => (
+                <PostCard key={'report-' + p.id} post={p} userRole={userRole}
+                  onDeleted={(id) => { setReports((prev) => (prev || []).filter((x) => x.id !== id)); setPosts((prev) => (prev || []).filter((x) => x.id !== id)); }} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {posts === null ? (
+        <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 900, fontSize: 15, margin: '26px 0' }}>📸 ফিড লোড হচ্ছে...</p>
+      ) : loadErr ? (
+        <EmptyState icon="⚠️" title="ফিড লোড হয়নি" sub="আবার চেষ্টা করো।" />
+      ) : posts.length === 0 ? (
+        <EmptyState
+          icon="📸"
+          title={filter === 'following' ? 'Following ফিড খালি' : 'এখনো কোনো পোস্ট নাই'}
+          sub={filter === 'following' ? 'কাউকে ফলো করলে তার পোস্ট এখানে আসবে।' : 'প্রথম পোস্টটা তুমিই করো!'}
+        />
+      ) : posts.map((p) => (
+        <PostCard key={p.id} post={p} userRole={userRole}
+          onDeleted={(id) => setPosts((prev) => (prev || []).filter((x) => x.id !== id))} />
+      ))}
+    </div>
+  );
+}
+
+function MyPostsGrid({ session, userRole }) {
+  const [posts, setPosts] = useState(null);
+  const [open, setOpen] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_user_posts', { p_user_id: null, p_limit: 60 });
+        if (alive) setPosts(!error && data?.success && Array.isArray(data.posts) ? data.posts : []);
+      } catch (e) { if (alive) setPosts([]); }
+    })();
+    return () => { alive = false; };
+  }, [session?.user?.id]);
+
+  return (
+    <div style={{ marginTop: 16, textAlign: 'left' }}>
+      <h3 style={{ color: '#065f46', fontSize: 17, fontWeight: 900, margin: '0 0 10px' }}>
+        📸 আমার পোস্ট{posts && posts.length > 0 ? ` (${toBnNum(posts.length)})` : ''}
+      </h3>
+      {posts === null ? (
+        <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14, margin: '18px 0' }}>পোস্ট লোড হচ্ছে...</p>
+      ) : posts.length === 0 ? (
+        <EmptyState icon="📸" title="এখনো কোনো পোস্ট করোনি" sub="ফিডে গিয়ে ছবি বা ভিডিও পোস্ট করো।" />
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5, borderRadius: 18, overflow: 'hidden' }}>
+          {posts.map((p) => (
+            <button key={p.id} onClick={() => setOpen(p)}
+              style={{ position: 'relative', padding: 0, border: 'none', cursor: 'pointer', background: '#04231a', aspectRatio: '1 / 1', overflow: 'hidden', display: 'block' }}>
+              {p.media_type === 'video'
+                ? <video src={p.media_url} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none' }} />
+                : <img src={p.media_url} alt={p.caption || 'ছবি'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
+              {p.media_type === 'video' && (
+                <span style={{ position: 'absolute', right: 6, top: 6, fontSize: 15, textShadow: '0 1px 5px rgba(0,0,0,.8)' }}>🎬</span>
+              )}
+              <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px 7px 5px', background: 'linear-gradient(transparent, rgba(0,0,0,.72))', color: '#fff', fontSize: 11.5, fontWeight: 900, textAlign: 'left' }}>
+                ❤️ {toBnNum(p.like_count || 0)} · 💬 {toBnNum(p.comment_count || 0)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {open && (
+        <div onClick={() => setOpen(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.78)', zIndex: 9998, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14, boxSizing: 'border-box', overflowY: 'auto' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480 }}>
+            <button onClick={() => setOpen(null)} aria-label="বন্ধ করো"
+              style={{ display: 'block', marginLeft: 'auto', marginBottom: 8, width: 38, height: 38, borderRadius: '50%', border: '1px solid rgba(255,255,255,.6)', background: 'rgba(0,0,0,.55)', color: '#fff', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <PostCard post={open} userRole={userRole}
+              onDeleted={(id) => { setPosts((prev) => (prev || []).filter((x) => x.id !== id)); setOpen(null); }} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 const DARK_CSS = `
 html[data-se-theme="dark"] body { background:#04120c !important; }
 html[data-se-theme="dark"] .earn-app { background:linear-gradient(180deg,#04120c,#071a12) !important; color:#ecfdf5 !important; }
@@ -986,6 +1553,7 @@ html[data-se-theme="dark"] .bottom-nav, html[data-se-theme="dark"] .earn-footer 
 
 const menuItems = [
   { icon: '🏠', title: 'হোম', page: 'Home' },
+  { icon: '📸', title: 'For You', page: 'Feed' },
   { icon: '📋', title: 'টাস্ক', page: 'Tasks' },
   { icon: '🛍️', title: 'সার্ভিস কিনুন', page: 'Services' },
   { icon: '🛒', title: 'কেনাকাটা', page: 'Shopping' },
@@ -1719,6 +2287,7 @@ async function submitWithdraw() {
               {page === 'Faq' && 'সাধারণ প্রশ্নের উত্তর এখানে পাবে।'}
               {page === 'Terms' && 'SottoEarn ব্যবহারের নিয়ম ও গোপনীয়তা নীতি।'}
               {page === 'Leaderboard' && 'সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।'}
+              {page === 'Feed' && 'সবার ছবি, ভিডিও আর রিলস দেখো।'}
             </p>
 
             {page === 'Online' && (
@@ -2090,11 +2659,13 @@ async function submitWithdraw() {
   <SettingsPage session={session} darkMode={darkMode} setDarkMode={setDarkMode} reminderOn={reminderOn} setReminderOn={setReminderOn} />
 )}{page === 'Leaderboard' && (
   <WeeklyLeaderboard />
+)}{page === 'Feed' && (
+  <FeedPage session={session} userRole={userRole} />
 )}{page === 'Faq' && (
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -2126,6 +2697,7 @@ async function submitWithdraw() {
   </div>
 )}
 {page === 'Profile' && <FollowStats />}
+{page === 'Profile' && <MyPostsGrid session={session} userRole={userRole} />}
 {page === 'Profile' && (
   <div style={{ position: 'relative', overflow: 'hidden', marginTop: 16, padding: 20, borderRadius: 24, background: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%)', border: '2px solid transparent', backgroundImage: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%), linear-gradient(135deg,#b45309,#facc15 30%,#fef08a 50%,#f59e0b 72%,#92400e)', backgroundOrigin: 'border-box', backgroundClip: 'padding-box, border-box', boxShadow: '0 18px 44px rgba(1,26,19,.55), 0 0 32px rgba(250,204,21,.28), inset 0 1px 0 rgba(254,240,138,.35)', color: '#fff', textAlign: 'left' }}>
     <div style={{ position: 'absolute', top: -70, right: -50, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, rgba(250,204,21,.30) 0%, rgba(250,204,21,0) 68%)', pointerEvents: 'none' }} />
@@ -2206,7 +2778,7 @@ async function submitWithdraw() {
 {page === 'Profile' && <CoinGraph />}
 {page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
-                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট'})[openNotif.type] || 'নোটিফিকেশন'}</span>
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
                 <p>{openNotif.message}</p>
                 <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
@@ -2221,8 +2793,10 @@ async function submitWithdraw() {
         )}
       </main>
 
+      <style>{`.earn-nav{display:flex}.earn-nav button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px}.earn-nav small{white-space:nowrap}`}</style>
       <nav className="earn-nav">
         <button onClick={() => setPage('Home')}>🏠<small>হোম</small></button>
+        <button onClick={() => { setPage('Feed'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>📸<small>For You</small></button>
         <button onClick={() => setPage('Tasks')}>📋<small>টাস্ক</small></button>
         <button onClick={() => setPage('Games')}>🎮<small>গেমস</small></button>
         <button onClick={() => setPage('Wallet')}>💳<small>ওয়ালেট</small></button>
