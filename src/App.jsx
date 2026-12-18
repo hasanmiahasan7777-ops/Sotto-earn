@@ -2475,6 +2475,7 @@ const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = 
 const [tgMsg, setTgMsg] = useState('');
 const [tgLoading, setTgLoading] = useState(false);
 const [tgDone, setTgDone] = useState(false);
+useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1); if (data && data.length > 0) { setTgDone(true); setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
 const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');const [profileVerified, setProfileVerified] = useState(false);
@@ -2864,15 +2865,15 @@ async function submitWithdraw() {
   setTgMsg('স্ক্রিনশট আপলোড হচ্ছে...');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { setTgMsg('লগইন করো'); setTgLoading(false); return; }
-  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').in('status', ['pending', 'approved']);
-  if (existing && existing.length > 0) { setTgMsg('তুমি আগেই জমা দিয়েছো ✅'); setTgLoading(false); return; }
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1);
+  if (existing && existing.length > 0) { setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTgDone(true); setTgLoading(false); return; }
   const path = `${user.id}/${Date.now()}_${tgFile.name}`;
   const { error: upErr } = await supabase.storage.from('proofs').upload(path, tgFile);
   if (upErr) { setTgMsg(upErr.message); setTgLoading(false); return; }
   const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
   const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: '930d9c52-60a6-4597-9c94-d3ee4c6dbd19', proof: proofUrl, status: 'pending' });
   setTgLoading(false);
-  if (error) { setTgMsg(error.message); return; }
+  if (error) { setTgMsg(error.message.includes('duplicate') || error.message.includes('unique') ? 'তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।' : error.message); if (error.message.includes('duplicate') || error.message.includes('unique')) setTgDone(true); return; }
   setTgMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।');
   setTgFile(null);
   setTgDone(true);
