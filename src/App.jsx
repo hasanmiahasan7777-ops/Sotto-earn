@@ -3400,7 +3400,7 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -4170,22 +4170,31 @@ function MusicPage() {
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [current, setCurrent] = useState(null);
+  const fallbackSongs = {
+    'Bangla song': [['UghMf59vDJM','Moha Jadu | Coke Studio Bangla','Coke Studio Bangla'],['YxJjFjP0crs','Patar Bashori | Coke Studio Bangla','Coke Studio Bangla'],['5f1O74GwWJM','KOMOLA - Ankita Bhattacharyya','Ankita Bhattacharyya'],['dyt0Nv3xpl8','Jonom Jonom | Imran | Porshi','G Series Music'],['hSKgMrd1eLU','Je Deshe | Zubeen Garg','Eskay Music']],
+    'Hindi song': [['_1KqB_17dJE','Kuch Kuch Hota Hai (Title Track)','Sony Music India'],['ujtwJ2z7QrY','Kaho Na Kaho','Sony Music India'],['t0uuQOvOFFA','Sajan Tumse Pyar','T-Series'],['J_eRQ_zkdgI','90s Old Hindi Songs','Bollywood Istaherrs']],
+    'English song': [['W6yQ88FpMOs','G-Eazy Halsey - Him & I','Universal Sound'],['-j0dlcfekqw','Otilia - Bilionera','JHaps Records'],['3_vUGuwh4W8','Trending English Songs 2026','Timeless Pop Music']],
+    'Islamic song': [['2FXu4uufvlc','Tumi Hridoy Kanone | Atik Tashrif','Panvision TV'],['2VLqZtded_0','Maher Zain & Harris J - Qalbi Fil Madinah','Awakening Music'],['C6sGOiuQ7fk','I Have Allah | RUH','RUH']],
+    'Romantic song': [['LWna8JKjfiQ','Aaj Phir | Arijit Singh','T-Series'],['yfghL_fey3A','Pyaar De | Sunny Leone','Romance Rewind'],['Mas5P1zBI4w','Beautiful Love Songs 2026','Quiet Nights']],
+  };
   async function search(term) {
     const s = (term ?? q).trim(); if (!s) return;
     setLoading(true);
-    try {
-      const inst = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://invidious.jing.rocks'];
-      let list = [];
-      for (const base of inst) {
-        try {
-          const r = await fetch(base + '/api/v1/search?q=' + encodeURIComponent(s + ' song') + '&type=video');
-          const j = await r.json();
-          list = (j || []).filter((x) => x.videoId).slice(0, 30).map((x) => ({ trackId: x.videoId, trackName: x.title, artistName: x.author, artworkUrl100: 'https://i.ytimg.com/vi/' + x.videoId + '/hqdefault.jpg', previewUrl: null }));
-          if (list.length) break;
-        } catch (e) {}
-      }
-      setSongs(list);
-    } catch (e) { setSongs([]); }
+    let list = [];
+    // Piped search (CORS open, checked 2026-12-17)
+    for (const base of ['https://api.piped.private.coffee']) {
+      try {
+        const r = await fetch(base + '/search?q=' + encodeURIComponent(s) + '&filter=videos');
+        const j = await r.json();
+        list = ((j && j.items) || []).filter((x) => x.type === 'stream' && x.url).slice(0, 30).map((x) => { const id = x.url.split('v=')[1]; return { trackId: id, trackName: x.title, artistName: x.uploaderName || '', artworkUrl100: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' }; }).filter((x) => x.trackId);
+        if (list.length) break;
+      } catch (e) {}
+    }
+    if (!list.length) {
+      const fb = fallbackSongs[s] || fallbackSongs['Bangla song'];
+      list = fb.map(([id, title, artist]) => ({ trackId: id, trackName: title, artistName: artist, artworkUrl100: 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' }));
+    }
+    setSongs(list);
     setLoading(false);
   }
   useEffect(() => { search('Bangla song'); }, []);
