@@ -1,7 +1,5 @@
 // SottoEarn service worker — public/sw.js (MERGED: Monetag Push + PWA)
 // Ek file e duto kaj: Monetag Push ad + PWA cache.
-// Alada kore Monetag sw.js ba PWA sw.js upload korbe na — ekta file
-// arektake overwrite kore dibe. Eitai public/sw.js hisebe bosabe.
 
 // ===== Monetag Push =====
 self.options = {
@@ -12,10 +10,10 @@ self.lary = ""
 importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
 
 // ===== PWA cache (SottoEarn) =====
-// Cache-first for same-origin files, network fallback. Supabase API calls
-// (cross-origin) are never cached. Bump CACHE name on big updates.
-const CACHE = 'sottoearn-v5';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+// Network-first for pages so new updates show immediately.
+// Cache-first only for hashed assets/icons. Bump CACHE on big updates.
+const CACHE = 'sottoearn-v6';
+const ASSETS = ['/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -33,18 +31,31 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  const isPage = e.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('/index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((cached) => {
       if (cached) return cached;
-      return fetch(e.request)
-        .then((res) => {
-          if (res.ok && new URL(e.request.url).origin === location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('/index.html'));
+      return fetch(e.request).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
+        return res;
+      });
     })
   );
 });
