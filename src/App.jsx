@@ -5545,6 +5545,9 @@ useEffect(() => {
   if (userRole === 'admin') { loadStats(); loadCoinReport(); }
 }, [userRole]);
 const [adminUsers, setAdminUsers] = useState([]);
+const [userIssues, setUserIssues] = useState([]);
+const [issuesLoading, setIssuesLoading] = useState(false);
+async function loadUserIssues() { setIssuesLoading(true); const { data, error } = await supabase.rpc('get_user_issues'); setIssuesLoading(false); if (!error && data?.success) setUserIssues(data.issues || []); }
 const [refSummary, setRefSummary] = useState([]);
 const [refRows, setRefRows] = useState([]);
 const [refLoading, setRefLoading] = useState(false);
@@ -5634,9 +5637,9 @@ const filteredUsers = adminUsers.filter((u) =>
         {[
           ['tasks', '📋', 'টাস্ক'],
           ['support', '💬', 'সাপোর্ট চ্যাট'],
-          ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার']] : []),
+          ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার'], ['issues', '⚠️', 'User Issue']] : []),
         ].map(([k, icon, label]) => (
-          <button key={k} onClick={() => setAdminTab(k)} style={{ padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
+          <button key={k} onClick={() => { setAdminTab(k); if (k === 'issues') loadUserIssues(); }} style={{ padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
             <span style={{ fontSize: 28, lineHeight: 1 }}>{icon}</span>
             <span>{label}</span>
           </button>
@@ -5754,6 +5757,14 @@ const filteredUsers = adminUsers.filter((u) =>
     })}
   </div>
 )}</>)}
+{adminTab === 'issues' && (<><h2 style={{ marginTop: '24px' }}>⚠️ User Issue ({userIssues.length} জন)</h2>
+<button className="admin-refresh" onClick={loadUserIssues} disabled={issuesLoading}>{issuesLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
+{issuesLoading ? <p>লোড হচ্ছে...</p> : userIssues.length === 0 ? <p className="admin-empty">কোনো issue নাই 🎉</p> : (
+  <div className="admin-list">{userIssues.map((u) => (
+    <div className="admin-item" key={u.user_id}>
+      <p>👤 {u.name}</p><p>📧 {u.email}</p><p>🪙 Balance: {u.balance} coin</p>
+      {(u.problems || []).map((pr, i) => <p key={i} style={{ color: '#dc2626', fontWeight: 800 }}>{pr}</p>)}
+    </div>))}</div>)}</>)}
 {adminTab === 'stats' && (<><h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
 {stats ? (
   <>
