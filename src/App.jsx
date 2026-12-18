@@ -64,6 +64,13 @@ const BN_EN = {
   'রেফার ও আয় করুন': 'Refer & Earn',
   'লাইভ সাপোর্ট': 'Live Support',
   'টপ আর্নার': 'Top Earners',
+  'টপ গিফটার': 'Top Gifter',
+  'গিফট': 'Gift',
+  'গিফট পাঠাও': 'Send Gift',
+  'গিফট পাঠানো হয়েছে! কমেন্টেও দেখাবে।': 'Gift sent! It will show in comments too.',
+  'সবচেয়ে বেশি গিফট দেওয়া ইউজারদের ranking। পোস্টে গিফট দিয়ে টপে ওঠো!': 'Ranking of users who sent the most gifts. Send gifts on posts to reach the top!',
+  'এখনো কেউ গিফট দেয়নি। প্রথম গিফটটা তুমিই দাও!': 'No gifts yet. Be the first to send one!',
+  'মোট গিফট': 'total gifts',
   'বিস্তারিত দেখতে ক্লিক করো': 'Tap to see details',
   'কিভাবে আয় করেছে': 'How they earned',
   'গেম খেলে আয়': 'Earned from games',
@@ -1142,6 +1149,8 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const [captionText, setCaptionText] = useState(post.caption || '');
   const [editingCaption, setEditingCaption] = useState(false);
   const [profileCard, setProfileCard] = useState(null);
+  const [showGift, setShowGift] = useState(false);
+  const [giftBusy, setGiftBusy] = useState('');
   const [captionDraft, setCaptionDraft] = useState(post.caption || '');
   const cardRef = useRef(null);
   const isAdmin = userRole === 'admin' || userRole === 'moderator';
@@ -1329,6 +1338,23 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
     setBusy('');
   }
 
+  async function sendGift(giftName) {
+    if (giftBusy) return;
+    setGiftBusy(giftName); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('send_post_gift', { p_post_id: post.id, p_gift_name: giftName });
+      if (error || !data?.success) throw new Error(error?.message || data?.message || 'Gift pathano jayni');
+      setShowGift(false);
+      setMsg('🎁 ' + (data.gift_emoji || '') + ' ' + giftName + ' গিফট পাঠানো হয়েছে! কমেন্টেও দেখাবে।');
+      setCommentCount((c) => c + 1);
+      if (showComments) loadComments();
+      if (onChanged) onChanged();
+    } catch (e) {
+      setMsg('⚠️ ' + (e.message || 'Gift pathano jayni, abar chesta koro'));
+    }
+    setGiftBusy('');
+  }
+
   const actionBtn = (active) => ({
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
@@ -1425,6 +1451,9 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           <span style={{ ...actionBtn(false), cursor: 'default', color: '#047857' }}>🔁 রিপোস্ট</span>
         )}
         {!post.is_mine && (
+          <button onClick={() => setShowGift(!showGift)} style={{ ...actionBtn(showGift), background: showGift ? 'linear-gradient(135deg,#f59e0b,#facc15)' : 'transparent', color: showGift ? '#451a03' : '#b45309' }}>🎁 গিফট</button>
+        )}
+        {!post.is_mine && (
           <button onClick={reportPost} disabled={reported} style={{ ...actionBtn(reported), flex: '0 0 auto', padding: '10px 10px', opacity: reported ? 0.65 : 1 }}>
             {reported ? '🚩 রিপোর্ট হয়েছে' : '🚩'}
           </button>
@@ -1434,6 +1463,21 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         <p style={{ margin: '0 14px 8px', color: '#dc2626', fontSize: 12.5, fontWeight: 900 }}>🚩 {toBnNum(post.report_count)}টি রিপোর্ট এসেছে</p>
       )}
       {msg && <p style={{ margin: '0 14px 10px', color: '#065f46', fontSize: 13, fontWeight: 800 }}>{msg}</p>}
+      {showGift && !post.is_mine && (
+        <div style={{ margin: '0 14px 12px', background: 'linear-gradient(135deg,#fffbeb,#fef3c7)', border: '1px solid #f59e0b', borderRadius: 16, padding: 12 }}>
+          <strong style={{ display: 'block', color: '#92400e', fontSize: 14, marginBottom: 8 }}>🎁 গিফট পাঠাও — coin পোস্ট যার, তার wallet এ যাবে</strong>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+            {[['Rose', '🌹', 10], ['Heart', '❤️', 50], ['Crown', '👑', 500], ['Rocket', '🚀', 1000]].map(([name, emoji, coins]) => (
+              <button key={name} onClick={() => sendGift(name)} disabled={!!giftBusy}
+                style={{ border: '1px solid #fcd34d', background: '#fff', borderRadius: 14, padding: '10px 4px', cursor: 'pointer', opacity: giftBusy && giftBusy !== name ? 0.5 : 1 }}>
+                <span style={{ display: 'block', fontSize: 28 }}>{giftBusy === name ? '⏳' : emoji}</span>
+                <strong style={{ display: 'block', fontSize: 12.5, color: '#92400e' }}>{name}</strong>
+                <small style={{ fontWeight: 900, color: '#b45309' }}>🪙 {toBnNum(coins)}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {showComments && (
         <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #ecfdf5', background: '#f0fdf4' }}>
@@ -2272,7 +2316,7 @@ const menuItems = [
   { icon: '🎮', title: 'গেমস', page: 'Games' },
   { icon: '🎡', title: 'স্পিন ও জিতুন', page: 'Spin' },
   { icon: '🎁', title: 'দৈনিক বোনাস', page: 'Bonus' },
-  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },
+  { icon: '👥', title: 'রেফার ও আয় করুন', page: 'Referral' },{ icon: '🏆', title: 'টপ আর্নার', page: 'Top' },{ icon: '🎁', title: 'টপ গিফটার', page: 'TopGifters' },
   { icon: '📊', title: 'সাপ্তাহিক লিডারবোর্ড', page: 'Leaderboard' },{ icon: '🛡️', title: 'অ্যাডমিন', page: 'Admin' },
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
@@ -3016,6 +3060,7 @@ async function submitWithdraw() {
               {page === 'NotifDetail' && 'নোটিফিকেশনের পুরো বিবরণ।'}
               {page === 'Online' && (onlineUsers ? `এখন ${onlineUsers.count} জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।` : 'অনলাইন তালিকা লোড হচ্ছে...')}
               {page === 'Top' && 'সবচেয়ে বেশি আয় করা ইউজারদের ranking। ১০০০ টাকার বেশি আয় করলেই 🏆 Top badge!'}
+              {page === 'TopGifters' && 'সবচেয়ে বেশি গিফট দেওয়া ইউজারদের ranking। পোস্টে গিফট দিয়ে টপে ওঠো!'}
               {page === 'Messages' && 'অন্য ইউজারদের সাথে মেসেজ করো।'}
               {page === 'Settings' && 'তোমার সেটিংস বদলাও।'}
               {page === 'Faq' && 'সাধারণ প্রশ্নের উত্তর এখানে পাবে।'}
@@ -3386,7 +3431,7 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{page === 'Music' && (<MusicPage />)}<GlobalMusicPlayer />{page === 'Support' && (
+)}{page === 'TopGifters' && (<TopGiftersPage />)}{page === 'Music' && (<MusicPage />)}<GlobalMusicPlayer />{page === 'Support' && (
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
@@ -3400,7 +3445,7 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -4164,6 +4209,51 @@ const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, margin
 
 
 
+
+function TopGiftersPage() {
+  const [gifters, setGifters] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data, error } = await supabase.rpc('get_top_gifters');
+        if (error || !data?.success) throw new Error(error?.message || 'fail');
+        setGifters(Array.isArray(data.gifters) ? data.gifters : []);
+      } catch (e) { setErr('Ranking লোড হয়নি, আবার চেষ্টা করো'); setGifters([]); }
+    })();
+  }, []);
+  if (gifters === null) return (
+    <div style={{ marginTop: 16, background: 'linear-gradient(135deg,#451a03,#b45309)', border: '1px solid #f59e0b', borderRadius: 16, padding: '22px 16px', textAlign: 'center' }}>
+      <div style={{ fontSize: 34, marginBottom: 6 }}>🎁</div>
+      <p style={{ color: '#fef3c7', fontWeight: 800, fontSize: 15, margin: 0 }}>Ranking লোড হচ্ছে...</p>
+    </div>
+  );
+  if (gifters.length === 0) return (
+    <div style={{ marginTop: 16, background: 'linear-gradient(135deg,#451a03,#b45309)', border: '1px solid #f59e0b', borderRadius: 16, padding: '22px 16px', textAlign: 'center' }}>
+      <div style={{ fontSize: 34, marginBottom: 6 }}>🎁</div>
+      <p style={{ color: '#fef3c7', fontWeight: 800, fontSize: 15, margin: 0 }}>{err || 'এখনো কেউ গিফট দেয়নি। প্রথম গিফটটা তুমিই দাও!'}</p>
+    </div>
+  );
+  return (
+    <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {gifters.map((g, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, background: i === 0 ? 'linear-gradient(135deg,#451a03,#b45309)' : i === 1 ? 'linear-gradient(135deg,#1f2937,#4b5563)' : i === 2 ? 'linear-gradient(135deg,#431407,#9a3412)' : 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid ' + (i < 3 ? '#f59e0b' : '#0aa15f'), borderRadius: 16, padding: '10px 14px', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}>
+          <span style={{ width: 38, textAlign: 'center', fontSize: i < 3 ? 26 : 16, fontWeight: 900, color: '#fde68a', flexShrink: 0 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)}</span>
+          <AvatarFrame src={g.avatar_url} name={g.name} size={44} verified={!!g.is_verified} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: '#fff', fontSize: 15, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.name || 'ইউজার'}</span>
+              {g.is_verified && <BlueTick />}
+              {i === 0 && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>👑 Top Gifter</span>}
+            </span>
+            <span style={{ display: 'block', color: '#a7f3d0', fontSize: 12, fontWeight: 700, marginTop: 2 }}>🎁 {toBnNum(g.gift_count || 0)}টি গিফট দিয়েছে</span>
+          </span>
+          <span style={{ color: '#fde68a', fontSize: 16, fontWeight: 900, flexShrink: 0 }}>🪙 {toBnNum(g.total_coins || 0)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function GlobalMusicPlayer() {
   const [song, setSong] = useState(null);
