@@ -71,6 +71,12 @@ const BN_EN = {
   'সবচেয়ে বেশি গিফট দেওয়া ইউজারদের ranking। পোস্টে গিফট দিয়ে টপে ওঠো!': 'Ranking of users who sent the most gifts. Send gifts on posts to reach the top!',
   'এখনো কেউ গিফট দেয়নি। প্রথম গিফটটা তুমিই দাও!': 'No gifts yet. Be the first to send one!',
   'মোট গিফট': 'total gifts',
+  'পিন করা': 'Pinned',
+  '📌 পিন': '📌 Pin',
+  '📌 আনপিন': '📌 Unpin',
+  '📌 কমেন্ট পিন হয়েছে!': '📌 Comment pinned!',
+  'পিন সরানো হয়েছে': 'Pin removed',
+  'পিন হয়নি, আবার চেষ্টা করো': 'Pin failed, try again',
   'বিস্তারিত দেখতে ক্লিক করো': 'Tap to see details',
   'কিভাবে আয় করেছে': 'How they earned',
   'গেম খেলে আয়': 'Earned from games',
@@ -1235,6 +1241,18 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
     setBusy('');
   }
 
+  async function pinComment(c) {
+    if (busy) return;
+    setBusy('pin-' + c.id); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('pin_comment', { p_comment_id: c.id, p_pin: !c.is_pinned });
+      if (error || !data?.success) throw new Error(error?.message || data?.message || 'fail');
+      setMsg(data.is_pinned ? '📌 কমেন্ট পিন হয়েছে!' : 'পিন সরানো হয়েছে');
+      await loadComments();
+    } catch (e) { setMsg('পিন হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
   async function toggleRepost() {
     if (busy || post.is_mine) return;
     const prevReposted = reposted;
@@ -1490,11 +1508,18 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
               {comments.map((c) => (
                 <div key={c.id} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
                   <AvatarFrame src={c.avatar} name={c.name} size={34} level={c.level || 'Free'} verified={!!c.is_verified} />
-                  <div style={{ flex: 1, minWidth: 0, background: '#fff', border: '1px solid #d1fae5', borderRadius: '4px 16px 16px 16px', padding: '8px 12px' }}>
+                  <div style={{ flex: 1, minWidth: 0, background: c.is_pinned ? '#fffbeb' : '#fff', border: c.is_pinned ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: '4px 16px 16px 16px', padding: '8px 12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
                       <strong style={{ color: '#064e3b', fontSize: 13.5 }}>{c.name || 'ইউজার'}</strong>
                       {c.is_verified && <BlueTick size={13} />}
+                      {c.is_pinned && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>📌 পিন করা</span>}
                       <small style={{ color: '#9ca3af', fontSize: 11, fontWeight: 700 }}>{feedTimeLabel(c.created_at)}</small>
+                      {(post.is_mine || isAdmin) && (
+                        <button onClick={() => pinComment(c)} disabled={busy === 'pin-' + c.id}
+                          style={{ marginLeft: 'auto', border: '1px solid #fcd34d', background: c.is_pinned ? '#fef3c7' : '#fff', color: '#b45309', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 9px', cursor: 'pointer' }}>
+                          {busy === 'pin-' + c.id ? '⏳' : c.is_pinned ? '📌 আনপিন' : '📌 পিন'}
+                        </button>
+                      )}
                     </div>
                     <p style={{ margin: '3px 0 0', color: '#1f2937', fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{c.body}</p>
                   </div>
