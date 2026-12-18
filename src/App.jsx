@@ -337,6 +337,8 @@ const BN_EN = {
   'আজকে': 'Today',
   'বন্ধ': 'Off',
   'ফেরত': 'Refund',
+  'উপরের মেনু থেকে সেকশন বেছে নাও।': 'Choose a section from the menu below.',
+  'কোনো pending task নাই।': 'No pending tasks.',
   'নাই': 'none',
   'এখন অনলাইন:': 'Online now:',
   'অভিনন্দন! তুমি এখন 👑 Gold Level': 'Congratulations! You are now 👑 Gold Level',
@@ -5627,13 +5629,16 @@ const filteredUsers = adminUsers.filter((u) =>
         🔄 রিফ্রেশ করো
       </button>
       {/* Admin top menu — professional tabs */}
-      <div style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '10px 0', marginTop: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, padding: '12px 0', marginTop: 10 }}>
         {[
-          ['tasks', '📋 টাস্ক'],
-          ['support', '💬 সাপোর্ট চ্যাট'],
-          ...(userRole === 'admin' ? [['monetization', '💰 Monetization'], ['referrals', '👥 রেফারেল'], ['users', '👥 ইউজার'], ['stats', '📊 হিসাব'], ['coins', '💰 কয়েন রিপোর্ট'], ['deposits', '💰 ডিপোজিট'], ['work', '👷 অর্ডার কাজ'], ['withdrawals', '💸 উইথড্রয়াল'], ['orders', '🛍️ সার্ভিস অর্ডার']] : []),
-        ].map(([k, label]) => (
-          <button key={k} onClick={() => setAdminTab(k)} style={{ flex: '0 0 auto', padding: '9px 14px', borderRadius: 20, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: adminTab === k ? '#0f766e' : '#e2e8f0', color: adminTab === k ? '#fff' : '#334155', whiteSpace: 'nowrap' }}>{label}</button>
+          ['tasks', '📋', 'টাস্ক'],
+          ['support', '💬', 'সাপোর্ট চ্যাট'],
+          ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার']] : []),
+        ].map(([k, icon, label]) => (
+          <button key={k} onClick={() => setAdminTab(k)} style={{ padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
+            <span style={{ fontSize: 28, lineHeight: 1 }}>{icon}</span>
+            <span>{label}</span>
+          </button>
         ))}
       </div>
 
