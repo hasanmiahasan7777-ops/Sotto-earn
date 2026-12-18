@@ -3386,7 +3386,7 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{page === 'Music' && (<MusicPage />)}{page === 'Support' && (
+)}{page === 'Music' && (<MusicPage />)}<GlobalMusicPlayer />{page === 'Support' && (
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
@@ -4165,6 +4165,53 @@ const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, margin
 
 
 
+function GlobalMusicPlayer() {
+  const [song, setSong] = useState(null);
+  const [audioUrl, setAudioUrl] = useState('');
+  const [big, setBig] = useState(false);
+  const audioRef = useRef(null);
+  useEffect(() => {
+    async function onPlay(e) {
+      const s = e.detail; setSong(s); setAudioUrl(''); setBig(false);
+      try {
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: s.trackName, artist: s.artistName || 'SottoEarn Music', album: 'SottoEarn', artwork: [{ src: s.artworkUrl100, sizes: '480x360', type: 'image/jpeg' }] });
+        }
+      } catch (err) {}
+      // Try direct audio stream first (background/screen-off capable), fallback YouTube iframe
+      try {
+        const r = await fetch('https://api.piped.private.coffee/streams/' + s.trackId);
+        const j = await r.json();
+        const streams = (j && j.audioStreams) || [];
+        const best = streams.filter((a) => a.url).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
+        if (best) setAudioUrl(best.url);
+      } catch (err) {}
+    }
+    window.addEventListener('sotto-play-song', onPlay);
+    return () => window.removeEventListener('sotto-play-song', onPlay);
+  }, []);
+  useEffect(() => { if (audioUrl && audioRef.current) { audioRef.current.play().catch(() => {}); } }, [audioUrl]);
+  if (!song) return null;
+  return (
+    <div style={{ position: 'fixed', left: 10, right: 10, bottom: 84, zIndex: 90, background: 'linear-gradient(135deg,#1e1b4b,#4c1d95)', color: '#fff', borderRadius: 18, padding: 12, boxShadow: '0 14px 34px rgba(76,29,149,.55)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <img src={song.artworkUrl100} alt="" style={{ width: 44, height: 44, borderRadius: 10 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <strong style={{ display: 'block', fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>🎵 {song.trackName}</strong>
+          <small style={{ color: '#c4b5fd', fontWeight: 700 }}>{song.artistName}</small>
+        </div>
+        <button onClick={() => setBig(!big)} style={{ border: 'none', background: 'rgba(255,255,255,.18)', color: '#fff', borderRadius: 999, padding: '7px 11px', fontWeight: 900, cursor: 'pointer' }}>{big ? '⬇️' : '⬆️'}</button>
+        <button onClick={() => setSong(null)} style={{ border: 'none', background: 'rgba(255,255,255,.18)', color: '#fff', borderRadius: 999, padding: '7px 11px', fontWeight: 900, cursor: 'pointer' }}>✕</button>
+      </div>
+      {audioUrl ? (
+        <audio ref={audioRef} src={audioUrl} controls autoPlay style={{ width: '100%', marginTop: 8 }} />
+      ) : (
+        <iframe key={song.trackId} src={'https://www.youtube.com/embed/' + song.trackId + '?autoplay=1&rel=0&playsinline=1'} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen style={{ width: '100%', height: big ? 220 : 90, border: 'none', borderRadius: 12, marginTop: 8 }} />
+      )}
+    </div>
+  );
+}
+
 function MusicPage() {
   const [q, setQ] = useState('');
   const [songs, setSongs] = useState([]);
@@ -4213,7 +4260,7 @@ function MusicPage() {
       {!loading && songs.length === 0 && <p style={{ fontWeight: 700, color: '#6b7280' }}>গান পাওয়া যায়নি। অন্য নাম লিখো।</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: current ? 90 : 0 }}>
         {songs.map((s) => (
-          <div key={s.trackId} onClick={() => setCurrent(s)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, background: current && current.trackId === s.trackId ? '#ede9fe' : '#ffffff', border: '1px solid #e5e7eb', cursor: 'pointer' }}>
+          <div key={s.trackId} onClick={() => { setCurrent(s); window.dispatchEvent(new CustomEvent('sotto-play-song', { detail: s })); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, background: current && current.trackId === s.trackId ? '#ede9fe' : '#ffffff', border: '1px solid #e5e7eb', cursor: 'pointer' }}>
             <img src={s.artworkUrl100} alt="" style={{ width: 52, height: 52, borderRadius: 10 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <strong style={{ display: 'block', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.trackName}</strong>
@@ -4223,13 +4270,7 @@ function MusicPage() {
           </div>
         ))}
       </div>
-      {current && (
-        <div style={{ position: 'fixed', left: 10, right: 10, bottom: 84, zIndex: 70, background: 'linear-gradient(135deg,#1e1b4b,#4c1d95)', color: '#fff', borderRadius: 18, padding: 12, boxShadow: '0 14px 34px rgba(76,29,149,.55)' }}>
-          <strong style={{ display: 'block', fontSize: 14, marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>🎵 {current.trackName}</strong>
-          <small style={{ color: '#c4b5fd', fontWeight: 700 }}>{current.artistName}</small>
-          <iframe key={current.trackId} src={'https://www.youtube.com/embed/' + current.trackId + '?autoplay=1&rel=0'} allow="autoplay; encrypted-media" allowFullScreen style={{ width: '100%', height: 180, border: 'none', borderRadius: 12, marginTop: 8 }} />
-        </div>
-      )}
+      <p style={{ fontWeight: 700, color: '#6b7280', fontSize: 12.5 }}>💡 গান চালু করে অন্য পেজে গেলেও নিচের player এ বাজতে থাকবে।</p>
     </div>
   );
 }
