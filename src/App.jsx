@@ -75,6 +75,9 @@ const BN_EN = {
   '📌 পিন': '📌 Pin',
   '📌 আনপিন': '📌 Unpin',
   '📌 কমেন্ট পিন হয়েছে!': '📌 Comment pinned!',
+  'বিজ্ঞাপন': 'Advertisement',
+  'SottoEarn এ গেম খেলে কয়েন আয় করো!': 'Play games on SottoEarn and earn coins!',
+  'প্রতিদিন চেক-ইন, টাস্ক আর পোস্ট করে আয় করো।': 'Earn every day with check-in, tasks and posts.',
   'পিন সরানো হয়েছে': 'Pin removed',
   'পিন হয়নি, আবার চেষ্টা করো': 'Pin failed, try again',
   'বিস্তারিত দেখতে ক্লিক করো': 'Tap to see details',
@@ -1138,6 +1141,40 @@ function FeedVideo({ src, big = false }) {
   );
 }
 
+// In-feed Monetag ad (In-Page Push zone 12518714), Facebook-style Sponsored card
+function FeedAdCard() {
+  const adRef = useRef(null);
+  const [showFallback, setShowFallback] = useState(false);
+  useEffect(() => {
+    const container = adRef.current;
+    if (!container) return undefined;
+    if (!container.dataset.feedAdLoaded) {
+      container.dataset.feedAdLoaded = '1';
+      const s = document.createElement('script');
+      s.dataset.zone = '12518714';
+      s.src = 'https://nap5k.com/tag.min.js';
+      container.appendChild(s);
+    }
+    const t = setTimeout(() => {
+      const hasAd = Array.from(container.children).some((el) => el.tagName !== 'SCRIPT');
+      if (!hasAd) setShowFallback(true);
+    }, 4000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div style={{ background: '#fff', marginBottom: 12, padding: '12px 14px', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
+      <small style={{ color: '#65676b', fontWeight: 700, fontSize: 11, letterSpacing: 1 }}>Sponsored · বিজ্ঞাপন</small>
+      <div ref={adRef} style={{ minHeight: 90, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }} />
+      {showFallback && (
+        <div style={{ textAlign: 'center', paddingBottom: 4 }}>
+          <p style={{ margin: '4px 0 2px', color: '#050505', fontWeight: 800, fontSize: 15 }}>🎮 SottoEarn এ গেম খেলে কয়েন আয় করো!</p>
+          <p style={{ margin: 0, color: '#65676b', fontSize: 13 }}>প্রতিদিন চেক-ইন, টাস্ক আর পোস্ট করে আয় করো।</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trendRank = 0, viewSource = 'foryou' }) {
   const [liked, setLiked] = useState(!!post.liked_by_me);
   const [likeCount, setLikeCount] = useState(Number(post.like_count || 0));
@@ -1967,13 +2004,7 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
           trendRank={Number(p.trend_rank || 0)}
           onRepostRemoved={(fid) => setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid))}
           onDeleted={(id) => setPosts((prev) => (prev || []).filter((x) => x.id !== id))} />
-        {(i + 1) % 3 === 0 && (
-          <div style={{ background: '#fff', marginBottom: 12, padding: '14px', textAlign: 'center', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
-            <small style={{ color: '#65676b', fontWeight: 700, fontSize: 11, letterSpacing: 1 }}>SPONSORED · বিজ্ঞাপন</small>
-            <p style={{ margin: '8px 0 2px', color: '#050505', fontWeight: 800, fontSize: 15 }}>🎮 SottoEarn এ গেম খেলে কয়েন আয় করো!</p>
-            <p style={{ margin: 0, color: '#65676b', fontSize: 13 }}>প্রতিদিন চেক-ইন, টাস্ক আর পোস্ট করে আয় করো।</p>
-          </div>
-        )}
+        {(i + 1) % 3 === 0 && <FeedAdCard />}
         </div>
       ))}
       {filter !== 'groups' && <button onClick={() => setShowComposer(true)} aria-label="নতুন পোস্ট"
