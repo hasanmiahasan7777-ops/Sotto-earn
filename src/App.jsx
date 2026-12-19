@@ -3863,6 +3863,13 @@ function LuckySpin({ onWalletUpdated })  {
   async function handleSpin() {
     if (spinning || !status?.can_spin) return;
 
+    // Spin click e age full-screen Vignette ad, tarpor wheel ghurbe.
+    // Ad na asleo 2.5s por spin hobei — user atke thakbe na.
+    setMessage('বিজ্ঞাপন লোড হচ্ছে...');
+    showSpinEndAd();
+    await new Promise((r) => setTimeout(r, 2500));
+    setMessage('');
+
     setSpinning(true);
     setResult(null);
     setMessage('');
@@ -3894,7 +3901,7 @@ await onWalletUpdated?.();
       setSpinning(false);
       // Result dekhanor 1.5s por ad — coin agei server e jog hoye geche,
       // ad asuk ba na asuk coin/result block hobe na
-      setTimeout(showSpinEndAd, 1500);
+      // ad spin click ei dekhano hoise
     }, 1800);
   }
 
