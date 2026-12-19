@@ -4493,6 +4493,14 @@ function SupportChat({ session }) {
     loadMsgs();
   }
 
+  // Chat close er 90 minute por abar message — blocked/waitMins ekhane hisab
+  const closedMsgs = msgs.filter((m) => m.is_closed);
+  const openMsgs = msgs.filter((m) => !m.is_closed);
+  const lastClosedAt = closedMsgs.length ? new Date(closedMsgs[closedMsgs.length - 1].created_at).getTime() : 0;
+  const waitMs = lastClosedAt ? (lastClosedAt + 90 * 60 * 1000 - Date.now()) : 0;
+  const blocked = openMsgs.length === 0 && waitMs > 0;
+  const waitMins = Math.max(1, Math.ceil(waitMs / 60000));
+
   return (
     <div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: 16, padding: 12, minHeight: 260, maxHeight: 440, overflowY: 'auto' }}>
