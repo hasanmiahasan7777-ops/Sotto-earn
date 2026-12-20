@@ -3387,13 +3387,13 @@ async function submitWithdraw() {
 </button>
 </div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
-    <h3>✈️ টেলিগ্রাম জয়েন</h3>
+    <h3><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/240px-Telegram_logo.svg.png" alt="Telegram" style={{ width: 26, height: 26, verticalAlign: '-6px', marginRight: 6 }} />টেলিগ্রাম জয়েন</h3>
     <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
     <strong>+১ কয়েন</strong>
   </div>
 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
     <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
-      ✈️ টেলিগ্রাম জয়েন করো
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/240px-Telegram_logo.svg.png" alt="Telegram" style={{ width: 26, height: 26, verticalAlign: '-6px', marginRight: 6 }} />টেলিগ্রাম জয়েন করো
     </button>
     <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
       {tgFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
@@ -3408,13 +3408,13 @@ async function submitWithdraw() {
 
 <div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
-    <h3>🎵 টিকটক ফলো</h3>
+    <h3><span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 7, background: '#000', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>টিকটক ফলো</h3>
     <p>আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।</p>
     <strong>+২ কয়েন</strong>
   </div>
 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
     <button onClick={() => window.open('https://www.tiktok.com/@sottoearn', '_blank')}>
-      🎵 টিকটক ফলো করো
+      <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 7, background: '#000', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>টিকটক ফলো করো
     </button>
     <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
       {ttFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
