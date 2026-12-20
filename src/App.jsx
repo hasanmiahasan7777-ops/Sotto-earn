@@ -188,6 +188,8 @@ const BN_EN = {
   'ভিডিও দেখুন': 'Watch Video',
   'টেলিগ্রাম জয়েন করো': 'Join Telegram',
   'টিকটক ফলো করো': 'Follow on TikTok',
+  'বন্ধুকে Refer করো, ৫০ কয়েন পাও!': 'Refer friends, get 50 coins!',
+  'তোমার referral link দিয়ে বন্ধু join করে active হলেই তুমি ৫০ কয়েন bonus পাবে। এখনই Refer page থেকে তোমার link share করো!': 'When a friend joins with your referral link and becomes active, you get a 50 coin bonus. Share your link from the Refer page now!',
   'টিকটক ফলো': 'TikTok Follow',
   'আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও': 'Follow our TikTok @sottoearn and send a screenshot',
   'অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে': 'Get 2 coins after admin approval',
@@ -2485,6 +2487,7 @@ const [ttMsg, setTtMsg] = useState('');
 const [ttLoading, setTtLoading] = useState(false);
 const [ttDone, setTtDone] = useState(false);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1); if (data && data.length > 0) { setTtDone(true); setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
+useEffect(() => { (async () => { try { await supabase.rpc('maybe_send_referral_promo'); await loadNotifs(); } catch (e) {} })(); }, []);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1); if (data && data.length > 0) { setTgDone(true); setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
