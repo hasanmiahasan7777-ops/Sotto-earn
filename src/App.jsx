@@ -2532,7 +2532,22 @@ useEffect(() => { (async () => { try {
     if (!localStorage.getItem('sotto_source')) localStorage.setItem('sotto_source', src);
     await supabase.rpc('record_my_source', { p_source: localStorage.getItem('sotto_source') || src });
   } catch (e) {}
-  await supabase.rpc('maybe_send_referral_promo'); await supabase.rpc('maybe_send_daily_update'); await loadNotifs(); } catch (e) {} })(); }, []);
+  await supabase.rpc('maybe_send_referral_promo'); await supabase.rpc('maybe_send_daily_update'); await loadNotifs();
+      try {
+        if ('serviceWorker' in navigator && 'PushManager' in window && Notification.permission !== 'denied') {
+          const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+          if (perm === 'granted') {
+            const reg = await navigator.serviceWorker.ready;
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+              const key = Uint8Array.from(atob('BPBvdTMOR4lIr30iFkn-IdI2QmBI912bKDg94Jx6_-CdXu8dBjExxhtJZEBbeLeo2T_s3pwc4dUC6VkzYql-n_0'.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - 'BPBvdTMOR4lIr30iFkn-IdI2QmBI912bKDg94Jx6_-CdXu8dBjExxhtJZEBbeLeo2T_s3pwc4dUC6VkzYql-n_0'.length % 4) % 4)), (c) => c.charCodeAt(0));
+              sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+            }
+            const j = sub.toJSON();
+            await supabase.rpc('save_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+          }
+        }
+      } catch (e) {} } catch (e) {} })(); }, []);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1); if (data && data.length > 0) { setTgDone(true); setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
@@ -5719,7 +5734,15 @@ async function sendAnnouncement() {
   setAnnBusy(true);
   const { data, error } = await supabase.rpc('admin_send_announcement', { p_title: annTitle, p_message: annMsg });
   setAnnBusy(false);
-  if (!error && data?.success) { alert('✅ ' + data.sent + ' jon user ke pathano hoise'); setAnnTitle(''); setAnnMsg(''); }
+  if (!error && data?.success) {
+    try {
+      const { data: subsData } = await supabase.rpc('admin_get_push_subscriptions');
+      if (subsData?.success && subsData.subs?.length) {
+        await fetch('https://sottoearn-welcome.hasanmiahasan7777.workers.dev/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: '📢 ' + annTitle, message: annMsg, subs: subsData.subs }) });
+      }
+    } catch (e) {}
+    alert('✅ ' + data.sent + ' jon user ke pathano hoise'); setAnnTitle(''); setAnnMsg('');
+  }
   else alert(data?.message || error?.message || 'Hoy nai');
 }
 const [limitPick, setLimitPick] = useState(null);
