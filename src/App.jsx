@@ -992,6 +992,15 @@ function FollowStats() {
 
 function WeeklyLeaderboard() {
   const [data, setData] = useState(null);
+  const [profile, setProfile] = useState(null);
+  async function openProfile(l) {
+    if (!l.user_id) return;
+    setProfile({ name: l.masked_name, avatar_url: l.avatar_url, is_verified: l.is_verified, coins: l.coins, rank: l.rank, loading: true });
+    try {
+      const { data: d } = await supabase.rpc('get_public_profile', { p_user_id: l.user_id });
+      if (d?.success) setProfile({ ...d.profile, coins: l.coins, rank: l.rank });
+    } catch (e) {}
+  }
   useEffect(() => { let alive = true; (async () => {
     try { const { data: d } = await supabase.rpc('get_weekly_leaderboard'); if (alive) setData(d?.success ? d : { leaders: [] }); }
     catch (e) { if (alive) setData({ leaders: [] }); }
@@ -1007,12 +1016,32 @@ function WeeklyLeaderboard() {
       {leaders.length === 0 ? <EmptyState icon="📊" title="এই সপ্তাহে এখনো কেউ আয় করেনি।" sub="টাস্ক বা গেম করে প্রথম হও!" /> : (
         <div style={{ display: 'grid', gap: 9 }}>
           {leaders.map((l) => (
-            <div key={l.rank} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', borderRadius: 15, background: l.is_me ? 'linear-gradient(135deg,rgba(250,204,21,.32),rgba(245,158,11,.14))' : 'rgba(255,255,255,.07)', border: l.is_me ? '1.5px solid #facc15' : '1px solid rgba(255,255,255,.14)' }}>
+            <div key={l.rank} onClick={() => openProfile(l)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px', borderRadius: 15, cursor: 'pointer', background: l.is_me ? 'linear-gradient(135deg,rgba(250,204,21,.32),rgba(245,158,11,.14))' : 'rgba(255,255,255,.07)', border: l.is_me ? '1.5px solid #facc15' : '1px solid rgba(255,255,255,.14)' }}>
               <span style={{ fontSize: l.rank <= 3 ? 24 : 16, fontWeight: 900, minWidth: 36, textAlign: 'center', color: '#fde68a' }}>{medal[l.rank - 1] || toBnNum(l.rank)}</span>
+              <AvatarFrame src={l.avatar_url} name={l.masked_name} size={38} level="Free" verified={!!l.is_verified} />
               <strong style={{ flex: 1, minWidth: 0, fontSize: 16, display: 'flex', alignItems: 'center', gap: 6 }}>{l.masked_name}{l.is_verified && <BlueTick size={16} />}</strong>
               <span style={{ fontWeight: 900, color: '#fde68a', whiteSpace: 'nowrap' }}>🪙 {toBnNum(l.coins)}</span>
             </div>
           ))}
+        </div>
+      )}
+      {profile && (
+        <div onClick={() => setProfile(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '28px 22px', textAlign: 'center', maxWidth: 340, width: '100%', color: '#fff' }}>
+            <div style={{ display: 'flex', justifyContent: 'center' }}><AvatarFrame src={profile.avatar_url} name={profile.name} size={84} level="Free" verified={!!profile.is_verified} /></div>
+            <h3 style={{ margin: '12px 0 4px', fontSize: 21, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profile.name}{profile.is_verified && <BlueTick size={18} />}</h3>
+            <p style={{ margin: '0 0 14px', color: '#a7f3d0', fontWeight: 800, fontSize: 13.5 }}>🏆 এই সপ্তাহে {toBnNum(profile.rank)} নম্বর — 🪙 {toBnNum(profile.coins)} কয়েন</p>
+            {!profile.loading && <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+              {[['ফলোয়ার', profile.follower_count || 0], ['ফলোয়িং', profile.following_count || 0], ['পোস্ট', profile.post_count || 0]].map(([label, n]) => (
+                <div key={label} style={{ flex: 1, background: 'rgba(255,255,255,.1)', borderRadius: 14, padding: '10px 4px' }}>
+                  <strong style={{ display: 'block', fontSize: 17, color: '#fde68a' }}>{toBnNum(n)}</strong>
+                  <small style={{ color: '#a7f3d0', fontWeight: 800 }}>{label}</small>
+                </div>
+              ))}
+            </div>}
+            {profile.loading && <p style={{ color: '#a7f3d0', fontWeight: 800 }}>লোড হচ্ছে...</p>}
+            <button onClick={() => setProfile(null)} style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', border: 'none', borderRadius: 999, padding: '11px 34px', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}>বন্ধ করো</button>
+          </div>
         </div>
       )}
     </div>
