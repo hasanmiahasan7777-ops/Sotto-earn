@@ -3693,14 +3693,24 @@ async function submitWithdraw() {
     </button>
   </div>
   <CoinGraph />
-  <h3 style={{ margin: '20px 0 4px', color: '#064e3b' }}>🧾 উত্তোলনের ইতিহাস</h3>
-  {myWds.length === 0 ? <EmptyState icon="💸" title="এখনো কোনো উত্তোলন নাই।" sub="কয়েন জমলেই প্রথম উত্তোলন এখানে দেখা যাবে।" /> : myWds.map((w) => (
-    <div key={w.id} className="wd-item">
-      <strong>৳{w.amount_taka} — {w.method}</strong>
-      <p>{w.status === 'approved' ? '✅ পেইড / অনুমোদিত' : w.status === 'rejected' ? '❌ বাতিল' : '⏳ রিভিউ চলছে'}</p>
-      <small>{new Date(w.created_at).toLocaleString('bn-BD')}</small>
-    </div>
-  ))}
+  <div style={{ background: '#0f172a', borderRadius: 20, padding: 16, marginTop: 18 }}>
+    <div style={{ fontWeight: 900, fontSize: 18, color: '#fde68a', marginBottom: 12 }}>✦ উত্তোলনের ইতিহাস</div>
+    {myWds.length === 0 ? <EmptyState icon="💸" title="এখনো কোনো উত্তোলন নাই।" sub="কয়েন জমলেই প্রথম উত্তোলন এখানে দেখা যাবে।" /> : myWds.map((w, wi) => (
+      <div key={w.id} style={{ background: 'linear-gradient(135deg,#1e293b,#334155)', border: wi === 0 ? '1px solid #f5b301' : '1px solid #334155', borderRadius: 20, padding: 16, color: '#fff', marginBottom: 10, boxShadow: '0 12px 28px rgba(0,0,0,.35)' }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <div style={{ width: 52, height: 52, borderRadius: '50%', background: w.method === 'Binance' ? 'linear-gradient(135deg,#f5b301,#ff8a00)' : w.method === 'bKash' ? 'linear-gradient(135deg,#ec4899,#db2777)' : w.method === 'Nagad' ? 'linear-gradient(135deg,#f97316,#ea580c)' : 'linear-gradient(135deg,#f59e0b,#d97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>{w.method === 'Binance' ? '🟡' : w.method === 'Mobile Recharge' ? '📲' : '📱'}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 900 }}>{w.method}</div>
+            <div style={{ color: '#94a3b8', fontSize: 13 }}>{new Date(w.created_at).toLocaleString('bn-BD')}</div>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: 22, fontWeight: 900, color: wi === 0 ? '#fde68a' : '#fff' }}>৳{Number(w.amount_taka).toLocaleString('en-US')}</div>
+            <div style={{ color: w.status === 'approved' ? '#4ade80' : w.status === 'rejected' ? '#f87171' : '#fbbf24', fontWeight: 900, fontSize: 12 }}>{w.status === 'approved' ? '✅ পেইড / অনুমোদিত' : w.status === 'rejected' ? '❌ বাতিল' : '⏳ রিভিউ চলছে'}</div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
 </>)}{page === 'Deposit' && (
   <Deposit onWalletUpdated={refreshWallet} />)}{page === 'Withdraw' && (
   <div className="withdraw-form">
