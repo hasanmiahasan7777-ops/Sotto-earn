@@ -26,6 +26,19 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "জানা নাই (আগের user)": "Unknown (old user)",
+  "সব সময় — কিভাবে কত": "All time — how much from where",
+  "টা (Pending": " (Pending",
+  "বার — ৳": " times — ৳",
+  "বার)": " times)",
+  "জন (Verified": " people (Verified",
+  "খেলুন": "Play",
+  "সব": "All",
+  "টি প্রিমিয়াম Game!": " Premium Games!",
+  "টি Game": " Games",
+  "খুঁজুন...": "Search...",
+  "খেললে": "play =",
+  "প্রিমিয়াম": "Premium",
   "কোথা থেকে এসেছে:": "Came from:",
   "Balance 0 করো": "Make Balance 0",
   "সেকেন্ড...": "seconds...",
@@ -6238,10 +6251,10 @@ const filteredUsers = adminUsers.filter((u) =>
             <h3 style={{ margin: 0, fontSize: 20 }}>📊 {userAnalysis.name || userAnalysis.email || 'ইউজার'}</h3>
             <button onClick={() => setUserAnalysis(null)} style={{ border: 'none', background: 'rgba(255,255,255,0.25)', color: '#fff', borderRadius: 10, padding: '6px 12px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
           </div>
-          <p style={{ margin: '6px 0 0', opacity: 0.9 }}>📧 {userAnalysis.email}</p>
-          <p style={{ margin: '4px 0 0', opacity: 0.95, fontWeight: 800 }}>🌍 কোথা থেকে এসেছে: {userAnalysis.source === 'tiktok' ? '🎵 TikTok' : userAnalysis.source === 'facebook' ? '📘 Facebook' : userAnalysis.source === 'google' ? '🔍 Google Search' : userAnalysis.source === 'youtube' ? '▶️ YouTube' : userAnalysis.source === 'telegram' ? '✈️ Telegram' : userAnalysis.source === 'instagram' ? '📸 Instagram' : userAnalysis.source === 'referral link' ? '👥 Referral Link' : userAnalysis.source === 'sottotrend blog' ? '📰 SottoTrend Blog' : userAnalysis.source === 'direct / app' ? '📱 Direct / App' : userAnalysis.source && userAnalysis.source !== 'unknown' ? '🌐 ' + userAnalysis.source : '❓ জানা নাই (আগের user)'}</p>
-          {userAnalysis.joined_at && <p style={{ margin: '4px 0 0', opacity: 0.9 }}>📅 Join: {new Date(userAnalysis.joined_at).toLocaleString('bn-BD')} · {userAnalysis.provider === 'google' ? '🔵 Google' : '✉️ Email'}{userAnalysis.is_verified ? ' · ✔️ Verified' : ''}{userAnalysis.is_limited ? ' · 🚫 Limited' : ''}</p>}
-          <p style={{ margin: '4px 0 0', opacity: 0.9 }}>{userAnalysis.last_seen_at && (Date.now() - new Date(userAnalysis.last_seen_at).getTime()) < 5 * 60 * 1000 ? '● এখন Active আছে' : '⚪ Offline' + (userAnalysis.last_seen_at ? ' — শেষ: ' + new Date(userAnalysis.last_seen_at).toLocaleString('bn-BD') : '')}</p>
+          <p style={{ margin: '6px 0 0', color: '#fef9c3', fontWeight: 800 }}>📧 {userAnalysis.email}</p>
+          <p style={{ margin: '4px 0 0', color: '#a7f3d0', fontWeight: 900 }}>🌍 কোথা থেকে এসেছে: {userAnalysis.source === 'tiktok' ? '🎵 TikTok' : userAnalysis.source === 'facebook' ? '📘 Facebook' : userAnalysis.source === 'google' ? '🔍 Google Search' : userAnalysis.source === 'youtube' ? '▶️ YouTube' : userAnalysis.source === 'telegram' ? '✈️ Telegram' : userAnalysis.source === 'instagram' ? '📸 Instagram' : userAnalysis.source === 'referral link' ? '👥 Referral Link' : userAnalysis.source === 'sottotrend blog' ? '📰 SottoTrend Blog' : userAnalysis.source === 'direct / app' ? '📱 Direct / App' : userAnalysis.source && userAnalysis.source !== 'unknown' ? '🌐 ' + userAnalysis.source : '❓ জানা নাই (আগের user)'}</p>
+          {userAnalysis.joined_at && <p style={{ margin: '4px 0 0', color: '#bfdbfe', fontWeight: 800 }}>📅 Join: {new Date(userAnalysis.joined_at).toLocaleString('bn-BD')} · {userAnalysis.provider === 'google' ? '🔵 Google' : '✉️ Email'}{userAnalysis.is_verified ? ' · ✔️ Verified' : ''}{userAnalysis.is_limited ? ' · 🚫 Limited' : ''}</p>}
+          <p style={{ margin: '4px 0 0', color: '#fbcfe8', fontWeight: 800 }}>{userAnalysis.last_seen_at && (Date.now() - new Date(userAnalysis.last_seen_at).getTime()) < 5 * 60 * 1000 ? '● এখন Active আছে' : '⚪ Offline' + (userAnalysis.last_seen_at ? ' — শেষ: ' + new Date(userAnalysis.last_seen_at).toLocaleString('bn-BD') : '')}</p>
         </div>
         <div style={{ padding: 16 }}>
         <div style={{ background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: 14, padding: 14, textAlign: 'center' }}>
