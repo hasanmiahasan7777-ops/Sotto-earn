@@ -3445,7 +3445,7 @@ async function submitWithdraw() {
       <button disabled>শীঘ্রই আসছে</button>
     </div>
 
-    <div className="task-item">
+    <div className="task-item" style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff' }}>
       <div>
         <h3>🎯 দৈনিক চ্যালেঞ্জ</h3>
         <p>দৈনিক চ্যালেঞ্জ সম্পূর্ণ করুন।</p>
