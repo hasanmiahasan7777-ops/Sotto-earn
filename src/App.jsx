@@ -26,6 +26,19 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "এখন কেউ Live-এ নাই": "Nobody is live right now",
+  "Comment লেখো...": "Write a comment...",
+  "Live যাও": "Go Live",
+  "Live দেখো": "Watch Live",
+  "Live বন্ধ করো": "End Live",
+  "বের হও": "Leave",
+  "Live যাওয়া শুধু invite পাওয়া user-দের জন্য": "Going live is invite-only",
+  "Live Invite দাও": "Give Live Invite",
+  "User-এর email": "User's email",
+  "Invite দাও": "Invite",
+  "Access সরাও": "Remove Access",
+  "Camera চালু হচ্ছে...": "Starting camera...",
+  "Camera/Mic permission দাও": "Allow camera/mic permission",
   "বন্ধুদের সাথে live voice আড্ডা": "Live voice chat with friends",
   "জন আছে": "people here",
   "Room-এ Join করো": "Join the Room",
@@ -2573,6 +2586,7 @@ const menuItems = [
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '🎵', title: 'Music', page: 'Music' },
   { icon: '🎙️', title: 'Voice Room', page: 'VoiceRoom' },
+  { icon: '🔴', title: 'Live', page: 'Live' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
   { icon: '❓', title: 'সাহায্য ও সাধারণ প্রশ্ন', page: 'Faq' },
@@ -3812,7 +3826,7 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{page === 'TopGifters' && (<TopGiftersPage />)}{page === 'Music' && (<MusicPage />)}{page === 'VoiceRoom' && (<VoiceRoomPage />)}<GlobalMusicPlayer />{page === 'Support' && (
+)}{page === 'TopGifters' && (<TopGiftersPage />)}{page === 'Music' && (<MusicPage />)}{page === 'VoiceRoom' && (<VoiceRoomPage />)}{page === 'Live' && (<LivePage userRole={userRole} />)}<GlobalMusicPlayer />{page === 'Support' && (
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
@@ -3826,7 +3840,7 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom', 'Live'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -4735,6 +4749,176 @@ function VoiceRoomPage() {
         </div>
       </>)}
       <div ref={audioBoxRef} />
+    </div>
+  );
+}
+
+
+function LivePage({ userRole }) {
+  const [canLive, setCanLive] = useState(false);
+  const [host, setHost] = useState(null);
+  const [isHost, setIsHost] = useState(false);
+  const [viewers, setViewers] = useState(0);
+  const [comments, setComments] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [status, setStatus] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const chanRef = useRef(null);
+  const streamRef = useRef(null);
+  const peersRef = useRef({});
+  const meRef = useRef(null);
+  const localVideoRef = useRef(null);
+  const remoteVideoRef = useRef(null);
+
+  useEffect(() => {
+    supabase.rpc('can_go_live').then(({ data }) => setCanLive(!!data)).catch(() => {});
+    return () => cleanup();
+  }, []);
+
+  const cleanup = () => {
+    try { chanRef.current && supabase.removeChannel(chanRef.current); } catch (e) {}
+    Object.values(peersRef.current).forEach(pc => { try { pc.close(); } catch (e) {} });
+    peersRef.current = {};
+    if (streamRef.current) { streamRef.current.getTracks().forEach(tr => tr.stop()); streamRef.current = null; }
+  };
+
+  const setupChannel = async (me) => {
+    const chan = supabase.channel('sotto-live', { config: { presence: { key: me.id }, broadcast: { self: false } } });
+    chanRef.current = chan;
+    chan.on('presence', { event: 'sync' }, () => {
+      const list = Object.values(chan.presenceState()).flat();
+      const h = list.find(m => m.host);
+      setHost(h ? { id: h.id, name: h.name } : null);
+      setViewers(list.length);
+      if (h && h.id !== me.id && !peersRef.current[h.id]) {
+        chan.send({ type: 'broadcast', event: 'signal', payload: { to: h.id, from: me.id, kind: 'join' } });
+      }
+    });
+    chan.on('broadcast', { event: 'comment' }, ({ payload }) => {
+      if (payload) setComments(c => [...c.slice(-40), payload]);
+    });
+    chan.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+      if (!payload || payload.to !== me.id) return;
+      try {
+        if (payload.kind === 'join') {
+          const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+          peersRef.current[payload.from] = pc;
+          if (streamRef.current) streamRef.current.getTracks().forEach(tr => pc.addTrack(tr, streamRef.current));
+          pc.onicecandidate = (e) => { if (e.candidate) chan.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: me.id, kind: 'ice', data: e.candidate } }); };
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          chan.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: me.id, kind: 'offer', data: pc.localDescription } });
+        } else if (payload.kind === 'offer') {
+          const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+          peersRef.current[payload.from] = pc;
+          pc.ontrack = (e) => { if (remoteVideoRef.current) { remoteVideoRef.current.srcObject = e.streams[0]; remoteVideoRef.current.play && remoteVideoRef.current.play().catch(() => {}); } };
+          pc.onicecandidate = (e) => { if (e.candidate) chan.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: me.id, kind: 'ice', data: e.candidate } }); };
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.data));
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          chan.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: me.id, kind: 'answer', data: pc.localDescription } });
+        } else if (payload.kind === 'answer') {
+          const pc = peersRef.current[payload.from];
+          if (pc) await pc.setRemoteDescription(new RTCSessionDescription(payload.data));
+        } else if (payload.kind === 'ice') {
+          const pc = peersRef.current[payload.from];
+          if (pc) await pc.addIceCandidate(new RTCIceCandidate(payload.data));
+        }
+      } catch (e) {}
+    });
+    await new Promise(res => chan.subscribe(st => { if (st === 'SUBSCRIBED') res(); }));
+    return chan;
+  };
+
+  const getMe = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    let name = (user.email || 'User').split('@')[0];
+    try {
+      const { data: prof } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+      if (prof && prof.full_name) name = prof.full_name;
+    } catch (e) {}
+    meRef.current = { id: user.id, name };
+    return meRef.current;
+  };
+
+  const startLive = async () => {
+    try {
+      setStatus('Camera চালু হচ্ছে...');
+      const me = await getMe(); if (!me) return;
+      streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (localVideoRef.current) { localVideoRef.current.srcObject = streamRef.current; localVideoRef.current.play && localVideoRef.current.play().catch(() => {}); }
+      const chan = await setupChannel(me);
+      await chan.track({ id: me.id, name: me.name, host: true });
+      setIsHost(true); setHost({ id: me.id, name: me.name }); setStatus('');
+    } catch (e) { setStatus('Camera/Mic permission দাও'); }
+  };
+
+  const watch = async () => {
+    try {
+      setStatus('যোগ দিচ্ছি...');
+      const me = await getMe(); if (!me) return;
+      const chan = await setupChannel(me);
+      await chan.track({ id: me.id, name: me.name, host: false });
+      setStatus('');
+    } catch (e) { setStatus('সমস্যা হয়েছে'); }
+  };
+
+  const stop = () => { cleanup(); setIsHost(false); setHost(null); setComments([]); setViewers(0); };
+
+  const sendComment = () => {
+    if (!draft.trim() || !chanRef.current || !meRef.current) return;
+    const c = { name: meRef.current.name, text: draft.trim() };
+    chanRef.current.send({ type: 'broadcast', event: 'comment', payload: c });
+    setComments(x => [...x.slice(-40), c]);
+    setDraft('');
+  };
+
+  const invite = async (remove) => {
+    if (!inviteEmail.trim()) return;
+    const { data } = await supabase.rpc(remove ? 'admin_remove_live' : 'admin_invite_live', { p_email: inviteEmail.trim() });
+    alert(data && data.success ? (remove ? 'Live access সরানো হয়েছে' : 'Invite পাঠানো হয়েছে ✅') : 'User পাওয়া যায়নি');
+    if (data && data.success) setInviteEmail('');
+  };
+
+  return (
+    <div style={{ background: '#0f172a', borderRadius: 20, overflow: 'hidden', color: '#fff', margin: '12px 0' }}>
+      <div style={{ position: 'relative', minHeight: 280, background: 'linear-gradient(135deg,#312e81,#7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <video ref={localVideoRef} autoPlay playsInline muted style={{ width: '100%', maxHeight: 420, display: isHost ? 'block' : 'none', background: '#000' }} />
+        <video ref={remoteVideoRef} autoPlay playsInline style={{ width: '100%', maxHeight: 420, display: !isHost && host ? 'block' : 'none', background: '#000' }} />
+        {!host && <div style={{ textAlign: 'center', padding: 30 }}><div style={{ fontSize: 60 }}>📺</div><div style={{ fontWeight: 900, marginTop: 8 }}>এখন কেউ Live-এ নাই</div></div>}
+        {host && <div style={{ position: 'absolute', top: 12, left: 12, background: '#ef4444', borderRadius: 8, padding: '4px 12px', fontWeight: 900 }}>🔴 LIVE</div>}
+        {host && <div style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(0,0,0,.5)', borderRadius: 999, padding: '4px 12px', fontWeight: 800 }}>👁 {viewers}</div>}
+        {host && <div style={{ position: 'absolute', bottom: 12, left: 12, fontWeight: 900 }}>{host.name}</div>}
+      </div>
+      <div style={{ padding: 14 }}>
+        {status && <div style={{ color: '#fde68a', fontWeight: 800, marginBottom: 10 }}>{status}</div>}
+        <div style={{ maxHeight: 160, overflowY: 'auto', color: '#cbd5e1', fontSize: 13, lineHeight: 1.8 }}>
+          {comments.map((c, i) => <div key={i}><b style={{ color: '#fde68a' }}>{c.name}:</b> {c.text}</div>)}
+        </div>
+        {(isHost || host) && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+            <input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendComment(); }} placeholder="Comment লেখো..." style={{ flex: 1, borderRadius: 999, border: 'none', padding: '11px 14px' }} />
+            <button onClick={sendComment} style={{ border: 'none', borderRadius: 999, padding: '11px 18px', background: 'linear-gradient(135deg,#f59e0b,#facc15)', fontWeight: 900, color: '#451a03', cursor: 'pointer' }}>পাঠাও</button>
+          </div>
+        )}
+        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+          {!isHost && canLive && <button onClick={startLive} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: '#ef4444', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>🔴 Live যাও</button>}
+          {!isHost && !host && <button onClick={watch} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: 'linear-gradient(135deg,#059669,#10b981)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>👁 Live দেখো</button>}
+          {(isHost || host) && <button onClick={stop} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: '#334155', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{isHost ? '⏹ Live বন্ধ করো' : '🚪 বের হও'}</button>}
+        </div>
+        {!canLive && <div style={{ color: '#94a3b8', fontSize: 13, marginTop: 10, textAlign: 'center' }}>Live যাওয়া শুধু invite পাওয়া user-দের জন্য</div>}
+        {userRole === 'admin' && (
+          <div style={{ marginTop: 16, background: 'rgba(255,255,255,.06)', borderRadius: 14, padding: 12 }}>
+            <div style={{ fontWeight: 900, marginBottom: 8 }}>👑 Live Invite দাও</div>
+            <input value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="User-এর email" style={{ width: '100%', borderRadius: 10, border: 'none', padding: 11, boxSizing: 'border-box' }} />
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button onClick={() => invite(false)} style={{ flex: 1, padding: 11, border: 'none', borderRadius: 999, background: '#22c55e', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>✅ Invite দাও</button>
+              <button onClick={() => invite(true)} style={{ flex: 1, padding: 11, border: 'none', borderRadius: 999, background: '#64748b', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>Access সরাও</button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
