@@ -2417,7 +2417,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [recentEarners, setRecentEarners] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [recentEarners, setRecentEarners] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topUpdatedAt, setTopUpdatedAt] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 const [installPrompt, setInstallPrompt] = useState(null);
 const [installDismissed, setInstallDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-install-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
@@ -2853,7 +2853,7 @@ useEffect(() => { loadOnlineUsers(); const t = setInterval(loadOnlineUsers, 3000
 async function loadTopEarners() {
   try {
     const { data, error } = await supabase.rpc('get_top_earners');
-    if (!error && data?.success && Array.isArray(data.earners)) setTopEarners(data.earners);
+    if (!error && data?.success && Array.isArray(data.earners)) { setTopEarners(data.earners); setTopUpdatedAt(new Date()); }
   } catch (e) { /* ranking section loading dekhabe */ }
 }
 useEffect(() => { loadTopEarners(); const t = setInterval(loadTopEarners, 60000); return () => clearInterval(t); }, []);
@@ -3299,6 +3299,7 @@ async function submitWithdraw() {
 
             {page === 'Top' && (
               <div style={{ marginTop: 16 }}>
+                <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 13, margin: '0 0 10px' }}>🔄 প্রতি ১ মিনিটে update হয়{topUpdatedAt ? ' · শেষ update: ' + topUpdatedAt.toLocaleTimeString('bn-BD') : ''}</p>
                 {(!topEarners || topEarners.length === 0) ? (
                   <div style={{ background: 'linear-gradient(135deg,#2e1065,#7c3aed)', border: '1px solid #a78bfa', borderRadius: 16, padding: '22px 16px', textAlign: 'center' }}>
                     <div style={{ fontSize: 34, marginBottom: 6 }}>🏆</div>
