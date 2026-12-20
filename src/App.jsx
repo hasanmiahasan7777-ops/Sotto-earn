@@ -2487,7 +2487,28 @@ const [ttMsg, setTtMsg] = useState('');
 const [ttLoading, setTtLoading] = useState(false);
 const [ttDone, setTtDone] = useState(false);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1); if (data && data.length > 0) { setTtDone(true); setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
-useEffect(() => { (async () => { try { await supabase.rpc('maybe_send_referral_promo'); await supabase.rpc('maybe_send_daily_update'); await loadNotifs(); } catch (e) {} })(); }, []);
+useEffect(() => { (async () => { try {
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    let src = qs.get('utm_source') || '';
+    if (!src && qs.get('ref')) src = 'referral link';
+    if (!src) {
+      const r = (document.referrer || '').toLowerCase();
+      if (r.includes('google.')) src = 'google';
+      else if (r.includes('facebook.') || r.includes('fb.')) src = 'facebook';
+      else if (r.includes('tiktok.')) src = 'tiktok';
+      else if (r.includes('youtube.') || r.includes('youtu.be')) src = 'youtube';
+      else if (r.includes('t.me') || r.includes('telegram.')) src = 'telegram';
+      else if (r.includes('instagram.')) src = 'instagram';
+      else if (r.includes('bing.')) src = 'bing';
+      else if (r.includes('sottotrend')) src = 'sottotrend blog';
+      else if (r) { try { src = new URL(document.referrer).hostname.replace('www.', ''); } catch (e) { src = 'other link'; } }
+      else src = 'direct / app';
+    }
+    if (!localStorage.getItem('sotto_source')) localStorage.setItem('sotto_source', src);
+    await supabase.rpc('record_my_source', { p_source: localStorage.getItem('sotto_source') || src });
+  } catch (e) {}
+  await supabase.rpc('maybe_send_referral_promo'); await supabase.rpc('maybe_send_daily_update'); await loadNotifs(); } catch (e) {} })(); }, []);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1); if (data && data.length > 0) { setTgDone(true); setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
@@ -5526,9 +5547,13 @@ if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.use
   setBusyId(null);
 }
 
-const [stats, setStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
+const [stats, setStats] = useState(null);const [sourceStats, setSourceStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
 const [adminTab, setAdminTab] = useState('tasks');
 
+async function loadSourceStats() {
+  const { data } = await supabase.rpc('get_source_stats');
+  if (data?.success) setSourceStats(data);
+}
 async function loadStats() {
   const { data, error } = await supabase.rpc('get_admin_stats');
   if (error) {
@@ -5610,7 +5635,7 @@ function limitLeftText(until) {
 }
 
 useEffect(() => {
-  if (userRole === 'admin') { loadStats(); loadCoinReport(); }
+  if (userRole === 'admin') { loadStats(); loadCoinReport(); loadSourceStats(); }
 }, [userRole]);
 const [adminUsers, setAdminUsers] = useState([]);
 const [userIssues, setUserIssues] = useState([]);
@@ -5697,7 +5722,7 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>Admin Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); } }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
       {/* Admin top menu — professional tabs */}
@@ -5834,6 +5859,31 @@ const filteredUsers = adminUsers.filter((u) =>
       {(u.problems || []).map((pr, i) => <p key={i} style={{ color: '#dc2626', fontWeight: 800 }}>{pr}</p>)}
     </div>))}</div>)}</>)}
 {adminTab === 'stats' && (<><h2 style={{ marginTop: '24px' }}>📊 হিসাব</h2>
+<h2 style={{ marginTop: '16px', fontSize: '20px' }}>🌍 কোথা থেকে user আসছে</h2>
+{sourceStats ? (<>
+  {sourceStats.counts.length === 0 ? <p className="admin-empty">এখনো data নাই — নতুন user আসলে এখানে দেখাবে।</p> : (
+  <div className="admin-stats">
+    {sourceStats.counts.map((c, i) => (
+      <div className="admin-stat" key={i}>
+        <strong>{c.total}</strong>
+        <span>{c.source}</span>
+      </div>
+    ))}
+  </div>)}
+  {sourceStats.recent.length > 0 && (<>
+    <h3 style={{ fontSize: 16, margin: '12px 0 6px' }}>সাম্প্রতিক user</h3>
+    <div className="admin-list">
+      {sourceStats.recent.map((r, i) => (
+        <div className="admin-item" key={i}>
+          <strong>🌍 {r.source}</strong>
+          <p>👤 {r.email}</p>
+          <p>🕒 {new Date(r.created_at).toLocaleString('bn-BD')}</p>
+        </div>
+      ))}
+    </div>
+  </>)}
+</>) : <p>Source data লোড হচ্ছে...</p>}
+
 {stats ? (
   <>
     <div className="admin-stats">
