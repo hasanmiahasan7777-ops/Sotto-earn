@@ -801,6 +801,13 @@ function EmptyState({ icon = '📭', title, sub }) {
   );
 }
 const CHECKIN_REWARDS = [5, 5, 10, 10, 15, 20, 30];
+async function sendChromePush(subs, title, message) {
+  try {
+    if (!subs || !subs.length) return;
+    await fetch('https://sottoearn-welcome.hasanmiahasan7777.workers.dev/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, message, subs }) });
+  } catch (e) {}
+}
+
 function CheckinCalendar({ status, claiming, onClaim, msg }) {
   const streak = status?.streak_day || 0;
   const claimedToday = !!status?.claimed_today;
@@ -4621,6 +4628,7 @@ function SupportChat({ session }) {
     if (error) { setErr('মেসেজ পাঠানো যায়নি: ' + error.message); return; }
     setText('');
     if (data) setMsgs((prev) => [...prev, data]);
+    try { const { data: ps } = await supabase.rpc('get_push_for_user', { p_user_id: otherId }); await sendChromePush(ps, '💬 নতুন Message', message ? message.slice(0, 80) : 'তোমাকে একটি message পাঠিয়েছে'); } catch (e) {}
     // Auto wait message (local display, database e save hoy na)
     setShowWait(true);
     loadMsgs();
@@ -5346,6 +5354,7 @@ function AdminPanel({ userRole }) {
       const item = items.find((x) => x.id === id);
 await loadPending();
 if (item?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: item.user_email, p_title: '✅ টাস্ক Approve হয়েছে!', p_message: `তোমার টাস্ক "${item.task_title}" approve হয়েছে। ${data.reward_coins} কয়েন পেয়েছো।`, p_type: 'task_approved' }); }
+try { const { data: ps } = await supabase.rpc('get_push_by_email', { p_email: item.user_email }); await sendChromePush(ps, '✅ টাস্ক Approve হয়েছে!', `তোমার টাস্ক "${item.task_title}" approve হয়েছে। ${data.reward_coins} কয়েন পেয়েছো।`); } catch (e) {}
       setMessage(`Approve hoise! ${data.reward_coins} কয়েন দেওয়া হয়েছে।`);
     } else {
       setMessage(data?.message || 'Approve hoy nai।');
@@ -5493,6 +5502,7 @@ async function approveWithdrawal(id) {
     try { await loadPendingWds(); } catch (e) {}
     try {
       if (wd?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: wd.user_email, p_title: '💸 Withdrawal Approve হয়েছে!', p_message: `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।`, p_type: 'withdrawal_approved' }); }
+try { const { data: ps } = await supabase.rpc('get_push_by_email', { p_email: wd.user_email }); await sendChromePush(ps, '💸 Payment পাঠানো হয়েছে!', `তোমার ৳${wd.amount_taka} (${wd.method}) withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।`); } catch (e) {}
     } catch (e) {}
     setWdResult('✅ Withdrawal approve hoise!');
     setMessage('Withdrawal approve hoise!');
@@ -6521,8 +6531,9 @@ if (!result.error && refCode.trim()) {
                 : <>{en ? 'Already have an account? ' : 'অ্যাকাউন্ট আছে? '}<span onClick={() => setMode('login')} style={{ color: '#facc15', fontWeight: 900, cursor: 'pointer' }}>{en ? 'Login' : 'লগইন'}</span></>}
             </div>
             <div className="or-divider">{en ? 'or' : 'অথবা'}</div>
-            <button className="google-btn" onClick={googleLogin}>
-              {en ? 'G Continue with Google' : 'G Google দিয়ে চালিয়ে যান'}
+            <button className="google-btn" onClick={googleLogin} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              {en ? 'Continue with Google' : 'Google দিয়ে চালিয়ে যান'}
             </button>
             {message && <div className="login-message">{message}</div>}
           </div>
