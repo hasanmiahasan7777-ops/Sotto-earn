@@ -6387,9 +6387,40 @@ if (!result.error && refCode.trim()) {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        <div className="login-logo">🪙</div>
+    <div className="login-page" style={{ background: 'radial-gradient(700px 420px at 15% -10%,rgba(16,185,129,.55),transparent),radial-gradient(600px 400px at 100% 110%,rgba(250,204,21,.4),transparent),linear-gradient(160deg,#011a12,#022c22 55%,#064e3b)', position: 'relative', overflow: 'hidden' }}>
+      <style>{`
+        @keyframes seFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+        @keyframes seRing{to{transform:rotate(360deg)}}
+        @keyframes seShim{to{background-position:200% 0}}
+        @keyframes seRise{from{transform:translateY(20px);opacity:0}15%{opacity:.95}to{transform:translateY(-92vh);opacity:0}}
+        @keyframes seFade{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+        .login-page .login-card{background:rgba(255,255,255,.08)!important;border:1px solid rgba(250,204,21,.45)!important;border-radius:26px!important;backdrop-filter:blur(10px);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;animation:seFade .8s .3s both;color:#ecfdf5}
+        .login-page h1{background:linear-gradient(90deg,#fde68a,#facc15,#fff7cc,#facc15,#fde68a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:seShim 3.5s linear infinite;font-size:34px!important}
+        .login-page .login-subtitle{color:#6ee7b7!important;font-weight:800}
+        .login-page label{color:#a7f3d0!important}
+        .login-page input{border:1.5px solid rgba(110,231,183,.55)!important;background:rgba(1,26,18,.65)!important;color:#ecfdf5!important;border-radius:15px!important}
+        .login-page input::placeholder{color:#6ee7b7}
+        .login-page input:focus{border-color:#facc15!important;box-shadow:0 0 0 4px rgba(250,204,21,.18)}
+        .login-page .login-tabs button{background:rgba(255,255,255,.1)!important;color:#a7f3d0!important;border-radius:999px!important}
+        .login-page .login-tabs button.active{background:linear-gradient(90deg,#b45309,#facc15)!important;color:#451a03!important;box-shadow:0 8px 20px rgba(250,204,21,.4)}
+        .login-page .primary-btn{background:linear-gradient(90deg,#059669,#10b981,#facc15,#059669)!important;background-size:300% 100%!important;animation:seShim 3s linear infinite;border-radius:15px!important;box-shadow:0 14px 30px rgba(16,185,129,.45)}
+        .login-page .google-btn{background:rgba(255,255,255,.07)!important;color:#fde68a!important;border:1.5px solid rgba(250,204,21,.5)!important;border-radius:15px!important}
+        .login-page .or-divider{color:#6ee7b7!important}
+        .se-coin{position:absolute;bottom:60px;animation:seRise linear infinite;pointer-events:none;z-index:1}
+      `}</style>
+      <span className="se-coin" style={{ left: '8%', fontSize: 22, animationDuration: '5s' }}>🪙</span>
+      <span className="se-coin" style={{ left: '20%', fontSize: 15, animationDuration: '7s', animationDelay: '-3s' }}>✨</span>
+      <span className="se-coin" style={{ left: '84%', fontSize: 24, animationDuration: '6s', animationDelay: '-2s' }}>💰</span>
+      <span className="se-coin" style={{ left: '70%', fontSize: 15, animationDuration: '8s', animationDelay: '-5s' }}>⭐</span>
+      <span className="se-coin" style={{ left: '44%', fontSize: 16, animationDuration: '6.5s', animationDelay: '-4s' }}>🪙</span>
+      <div style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 400 }}>
+        <div style={{ position: 'relative', width: 104, height: 104, margin: '0 auto', animation: 'seFade .7s both' }}>
+          <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'conic-gradient(from 0deg,#facc15,#10b981,#fde68a,#059669,#facc15)', animation: 'seRing 6s linear infinite', boxShadow: '0 0 50px rgba(250,204,21,.55)' }} />
+          <div style={{ position: 'absolute', inset: 7, borderRadius: '50%', background: 'linear-gradient(160deg,#065f46,#022c22)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44 }}>
+            <span style={{ display: 'inline-block', animation: 'seFloat 3s ease-in-out infinite' }}>🪙</span>
+          </div>
+        </div>
+      <div className="login-card" style={{ marginTop: 18 }}>
         <h1>SottoEarn</h1>
         <p className="login-subtitle">কয়েন আয় করুন। পুরস্কার পান।</p>
 
@@ -6424,6 +6455,8 @@ if (!result.error && refCode.trim()) {
           G Google দিয়ে চালিয়ে যান
         </button>
         {message && <div className="login-message">{message}</div>}
+      </div>
+        <div style={{ marginTop: 18, color: '#a7f3d0', fontWeight: 800, fontSize: 13, textAlign: 'center' }}>🎮 গেম &nbsp;·&nbsp; 📋 টাস্ক &nbsp;·&nbsp; 🎡 Spin &nbsp;·&nbsp; 👥 Refer ৫০ কয়েন</div>
       </div>
     </div>
   );
