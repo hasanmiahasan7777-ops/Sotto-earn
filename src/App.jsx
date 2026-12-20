@@ -2056,7 +2056,9 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
 function MyPostsGrid({ session, userRole }) {
   const [posts, setPosts] = useState(null);
   const [income, setIncome] = useState(null);
-  useEffect(() => { supabase.rpc('get_my_post_income').then(({ data }) => { if (data?.success) setIncome(data); }).catch(() => {}); }, []);
+  const [mStatus, setMStatus] = useState(null);
+  useEffect(() => { supabase.rpc('get_my_post_income').then(({ data }) => { if (data?.success) setIncome(data); }).catch(() => {});
+    supabase.rpc('get_monetization_status').then(({ data }) => { if (data?.success) setMStatus(data); }).catch(() => {}); }, []);
   const [open, setOpen] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -2073,7 +2075,7 @@ function MyPostsGrid({ session, userRole }) {
     <div style={{ marginTop: 16, textAlign: 'left' }}>
       <div style={{ background: 'linear-gradient(135deg,#064e3b,#065f46)', border: '1.5px solid rgba(250,204,21,.6)', borderRadius: 16, padding: 14, marginBottom: 14, color: '#fff' }}>
         <strong style={{ fontSize: 16, color: '#fde68a' }}>💰 পোস্ট মনিটাইজেশন</strong>
-        <p style={{ margin: '6px 0 0', fontSize: 13.5, color: '#d1fae5', fontWeight: 700 }}>তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅</p>
+        <p style={{ margin: '6px 0 0', fontSize: 13.5, color: '#d1fae5', fontWeight: 700 }}>{mStatus?.status === 'approved' ? 'তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅' : mStatus?.status === 'pending' ? '⏳ Monetization apply করা আছে, Admin approval এর অপেক্ষা করো।' : '○ Monetization এখনো ON হয়নি। Monetization পেজে গিয়ে Apply করো।'}</p>
         <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
           <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
             <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.total_views || 0)}</strong><small>মোট ভিউ</small>
@@ -2196,7 +2198,7 @@ function MonetizationPage() {
             : <span style={{ background: '#e4e6eb', color: '#374151', fontWeight: 900, fontSize: 12.5, borderRadius: 999, padding: '5px 12px' }}>○ OFF · Apply করো</span>}
         </div>
         <p style={{ margin: '8px 0 0', color: '#65676b', fontSize: 13.5, fontWeight: 600, lineHeight: 1.6 }}>
-          তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅
+          {mStatus?.status === 'approved' ? 'তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅' : mStatus?.status === 'pending' ? '⏳ Apply করা আছে, Admin approval এর অপেক্ষা করো।' : '○ এখনো apply করোনি। নিচের criteria পূরণ করে Apply করো।'}
         </p>
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
           <div style={{ flex: 1, background: '#f0f2f5', borderRadius: 14, padding: '12px 6px', textAlign: 'center' }}>
