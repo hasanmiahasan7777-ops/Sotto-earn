@@ -3198,6 +3198,7 @@ async function submitWithdraw() {
       </div>
       <div style={{ background: 'linear-gradient(90deg,#04231a,#065f46,#04231a)', color: '#a7f3d0', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #0aa15f' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', animation: 'sottoTicker 34s linear infinite' }}>
+          <span style={{ marginRight: 34 }}>🛡️ বেশি টাকার লোভ দেখানো সাইট ভুয়া — SottoEarn বিশ্বাসের সাইট ✅ আয় কম, কিন্তু সত্যি আয়</span>
           {recentEarners.length > 0 ? [...recentEarners, ...recentEarners].map((a, i) => {
             const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', checkin: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে', post_income: '📝 পোস্ট থেকে', post_gift: '🎁 গিফট পেয়ে' };
             return (
@@ -3210,7 +3211,7 @@ async function submitWithdraw() {
                 <span style={{ color: '#facc15', fontWeight: 900 }}>+{a.coins} কয়েন পেলেন</span>
               </span>
             );
-          }) : <span>{(() => { const items = ['💡 কিভাবে ইনকাম করবেন: 🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন', '📋 টাস্ক করুন — কাজ শেষে কয়েন', '🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন', '🎁 প্রতিদিন ডেইলি বোনাস নিন', '🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন', '👥 বন্ধুকে রেফার করুন — বোনাস পান', '🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>}
+          }) : <span>{(() => { const items = ['🛡️ বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!', '✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল', '🎮 ১০০০ গেম খেলুন — ১ মিনিটে ১ কয়েন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>}
         </div>
       </div>
 {showLevelPopup && (
