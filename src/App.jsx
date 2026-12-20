@@ -26,6 +26,8 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "এখন Live-এ আছে!": "is Live now!",
+  "দেখতে এখানে চাপ দাও": "Tap here to watch",
   "এখন কেউ Live-এ নাই": "Nobody is live right now",
   "Comment লেখো...": "Write a comment...",
   "Live যাও": "Go Live",
@@ -3306,6 +3308,7 @@ async function submitWithdraw() {
       <main className="earn-content">
         {page === 'Home' ? (
           <>
+            <LiveBanner onOpen={() => setPage('Live')} />
             {myLimit && (
               <section style={{ background: '#fef2f2', border: '2px solid #dc2626', borderRadius: 14, padding: 14, marginBottom: 12 }}>
                 <h3 style={{ color: '#dc2626', margin: '0 0 6px' }}>🚫 তোমার অ্যাকাউন্ট Limited</h3>
@@ -4754,6 +4757,32 @@ function VoiceRoomPage() {
 }
 
 
+
+function LiveBanner({ onOpen }) {
+  const [host, setHost] = useState(null);
+  useEffect(() => {
+    const chan = supabase.channel('sotto-live-watch', { config: { presence: { key: 'watcher-' + Math.random().toString(36).slice(2) } } });
+    chan.on('presence', { event: 'sync' }, () => {
+      const list = Object.values(chan.presenceState()).flat();
+      const h = list.find(m => m.host);
+      setHost(h ? h.name : null);
+    });
+    chan.subscribe();
+    return () => { try { supabase.removeChannel(chan); } catch (e) {} };
+  }, []);
+  if (!host) return null;
+  return (
+    <div onClick={onOpen} style={{ cursor: 'pointer', background: 'linear-gradient(135deg,#ef4444,#f97316)', color: '#fff', borderRadius: 16, padding: '14px 16px', margin: '12px 0', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 10px 24px rgba(239,68,68,.35)' }}>
+      <span style={{ fontSize: 26 }}>🔴</span>
+      <div style={{ flex: 1 }}>
+        <div style={{ fontWeight: 900 }}>{host} এখন Live-এ আছে!</div>
+        <div style={{ fontSize: 13, opacity: .9 }}>দেখতে এখানে চাপ দাও 👉</div>
+      </div>
+      <span style={{ fontWeight: 900, background: '#fff', color: '#dc2626', borderRadius: 999, padding: '6px 14px' }}>দেখো</span>
+    </div>
+  );
+}
+
 function LivePage({ userRole }) {
   const [canLive, setCanLive] = useState(false);
   const [host, setHost] = useState(null);
@@ -4850,7 +4879,7 @@ function LivePage({ userRole }) {
       if (localVideoRef.current) { localVideoRef.current.srcObject = streamRef.current; localVideoRef.current.play && localVideoRef.current.play().catch(() => {}); }
       const chan = await setupChannel(me);
       await chan.track({ id: me.id, name: me.name, host: true });
-      setIsHost(true); setHost({ id: me.id, name: me.name }); setStatus('');
+      setIsHost(true); setHost({ id: me.id, name: me.name }); setStatus(''); supabase.rpc('notify_live_started', { p_name: me.name }).then(() => {}).catch(() => {});
     } catch (e) { setStatus('Camera/Mic permission দাও'); }
   };
 
