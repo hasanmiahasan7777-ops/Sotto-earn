@@ -26,6 +26,9 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!": "Sites promising big money are fake — they never pay!",
+  "বিশ্বাসের সাইট": "is a trusted site",
+  "আয় কম, কিন্তু সত্যি আয় — প্রতিটা পেমেন্ট আসল।": "Earnings are small, but real — every payment is genuine.",
   "পরিমাণ:": "Amount:",
   "মাধ্যম:": "Method:",
   "নম্বর": "Number",
@@ -3696,6 +3699,11 @@ async function submitWithdraw() {
       💸 উত্তোলন
       <span>ব্যালেন্স উত্তোলন করো</span>
     </button>
+  </div>
+  <div style={{ background: 'linear-gradient(135deg,#022c22,#065f46)', border: '2px solid #f5b301', borderRadius: 18, padding: 16, color: '#fff', textAlign: 'center', boxShadow: '0 10px 24px rgba(6,95,58,.35)', marginTop: 14 }}>
+    <div style={{ fontSize: 26 }}>🛡️</div>
+    <div style={{ fontWeight: 900, fontSize: 17, color: '#fef9c3', lineHeight: 1.5 }}>বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!</div>
+    <div style={{ marginTop: 8, color: '#a7f3d0', fontWeight: 800, lineHeight: 1.6 }}>SottoEarn বিশ্বাসের সাইট ✅ আয় কম, কিন্তু সত্যি আয় — প্রতিটা পেমেন্ট আসল।</div>
   </div>
   <CoinGraph />
   <div style={{ background: '#0f172a', borderRadius: 20, padding: 16, marginTop: 18 }}>
