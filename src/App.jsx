@@ -3183,6 +3183,7 @@ async function submitWithdraw() {
 
   return (
     <div className="earn-app">
+      <LiveBanner onOpen={() => setPage('Live')} />
       <header className="earn-header">
         <button
           className="menu-toggle"
@@ -3308,7 +3309,6 @@ async function submitWithdraw() {
       <main className="earn-content">
         {page === 'Home' ? (
           <>
-            <LiveBanner onOpen={() => setPage('Live')} />
             {myLimit && (
               <section style={{ background: '#fef2f2', border: '2px solid #dc2626', borderRadius: 14, padding: 14, marginBottom: 12 }}>
                 <h3 style={{ color: '#dc2626', margin: '0 0 6px' }}>🚫 তোমার অ্যাকাউন্ট Limited</h3>
@@ -4760,25 +4760,24 @@ function VoiceRoomPage() {
 
 function LiveBanner({ onOpen }) {
   const [host, setHost] = useState(null);
+  const [viewers, setViewers] = useState(0);
   useEffect(() => {
     const chan = supabase.channel('sotto-live-watch', { config: { presence: { key: 'watcher-' + Math.random().toString(36).slice(2) } } });
     chan.on('presence', { event: 'sync' }, () => {
       const list = Object.values(chan.presenceState()).flat();
       const h = list.find(m => m.host);
       setHost(h ? h.name : null);
+      setViewers(list.length);
     });
     chan.subscribe();
     return () => { try { supabase.removeChannel(chan); } catch (e) {} };
   }, []);
   if (!host) return null;
   return (
-    <div onClick={onOpen} style={{ cursor: 'pointer', background: 'linear-gradient(135deg,#ef4444,#f97316)', color: '#fff', borderRadius: 16, padding: '14px 16px', margin: '12px 0', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 10px 24px rgba(239,68,68,.35)' }}>
-      <span style={{ fontSize: 26 }}>🔴</span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 900 }}>{host} এখন Live-এ আছে!</div>
-        <div style={{ fontSize: 13, opacity: .9 }}>দেখতে এখানে চাপ দাও 👉</div>
-      </div>
-      <span style={{ fontWeight: 900, background: '#fff', color: '#dc2626', borderRadius: 999, padding: '6px 14px' }}>দেখো</span>
+    <div onClick={onOpen} style={{ cursor: 'pointer', position: 'fixed', top: 8, left: 10, right: 10, zIndex: 9999, background: '#0f172a', color: '#fff', border: '2px solid #ef4444', borderRadius: 16, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 12px 28px rgba(0,0,0,.45)' }}>
+      <span style={{ background: '#ef4444', borderRadius: 6, padding: '2px 9px', fontWeight: 900, fontSize: 12 }}>LIVE NOW</span>
+      <b style={{ flex: 1 }}>{host} live-এ আছে</b>
+      <span style={{ fontWeight: 800 }}>👁 {viewers}</span>
     </div>
   );
 }
