@@ -3387,13 +3387,13 @@ async function submitWithdraw() {
 </button>
 </div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
-    <h3><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/240px-Telegram_logo.svg.png" alt="Telegram" style={{ width: 26, height: 26, verticalAlign: '-6px', marginRight: 6 }} />টেলিগ্রাম জয়েন</h3>
+    <h3><span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(180deg,#37aee2,#1e96c8)', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.6 18.8 19.3c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L18 6.9c.4-.3-.1-.5-.6-.2L6.6 13.5 2 12.1c-1-.3-1-1 .2-1.5L20.4 3.6c.8-.3 1.6.2 1.5 1z"/></svg></span>টেলিগ্রাম জয়েন</h3>
     <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
     <strong>+১ কয়েন</strong>
   </div>
 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
     <button onClick={() => window.open('https://t.me/sottoearn', '_blank')}>
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/240px-Telegram_logo.svg.png" alt="Telegram" style={{ width: 26, height: 26, verticalAlign: '-6px', marginRight: 6 }} />টেলিগ্রাম জয়েন করো
+      <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(180deg,#37aee2,#1e96c8)', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.6 18.8 19.3c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L18 6.9c.4-.3-.1-.5-.6-.2L6.6 13.5 2 12.1c-1-.3-1-1 .2-1.5L20.4 3.6c.8-.3 1.6.2 1.5 1z"/></svg></span>টেলিগ্রাম জয়েন করো
     </button>
     <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
       {tgFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
@@ -4305,7 +4305,7 @@ supabase.rpc('get_my_referral_stats').then(({ data }) => {
         <strong style={{ fontSize: 20, color: '#fde68a', display: 'block', textAlign: 'center' }}>🏆 Weekly Referral Contest</strong>
         <p style={{ textAlign: 'center', color: '#d1fae5', fontWeight: 700, fontSize: 13.5, margin: '6px 0 14px' }}>এই সপ্তাহে সবচেয়ে বেশি বন্ধু আনলেই prize!</p>
         <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-          {[['🥇', '300'], ['🥈', '200'], ['🥉', '100']].map(([medal, prize]) => (
+          {[['🥇', '100'], ['🥈', '50'], ['🥉', '25']].map(([medal, prize]) => (
             <div key={prize} style={{ flex: 1, textAlign: 'center', background: 'rgba(255,255,255,.12)', borderRadius: 14, padding: '12px 4px' }}>
               <div style={{ fontSize: 24 }}>{medal}</div>
               <strong style={{ color: '#fde68a', fontSize: 17 }}>{toBnNum(prize)} কয়েন</strong>
