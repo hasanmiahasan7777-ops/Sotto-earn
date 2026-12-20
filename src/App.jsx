@@ -2588,7 +2588,7 @@ const menuItems = [
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '🎵', title: 'Music', page: 'Music' },
   { icon: '🎙️', title: 'Voice Room', page: 'VoiceRoom' },
-  { icon: '🔴', title: 'Live', page: 'Live' },
+  { icon: '📺', title: 'Live', page: 'Live' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
   { icon: '❓', title: 'সাহায্য ও সাধারণ প্রশ্ন', page: 'Faq' },
@@ -4915,7 +4915,7 @@ function LivePage({ userRole }) {
         <video ref={localVideoRef} autoPlay playsInline muted style={{ width: '100%', maxHeight: 420, display: isHost ? 'block' : 'none', background: '#000' }} />
         <video ref={remoteVideoRef} autoPlay playsInline style={{ width: '100%', maxHeight: 420, display: !isHost && host ? 'block' : 'none', background: '#000' }} />
         {!host && <div style={{ textAlign: 'center', padding: 30 }}><div style={{ fontSize: 60 }}>📺</div><div style={{ fontWeight: 900, marginTop: 8 }}>এখন কেউ Live-এ নাই</div></div>}
-        {host && <div style={{ position: 'absolute', top: 12, left: 12, background: '#ef4444', borderRadius: 8, padding: '4px 12px', fontWeight: 900 }}>🔴 LIVE</div>}
+        {host && <div style={{ position: 'absolute', top: 12, left: 12, background: '#ef4444', borderRadius: 8, padding: '4px 12px', fontWeight: 900 }}>LIVE</div>}
         {host && <div style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(0,0,0,.5)', borderRadius: 999, padding: '4px 12px', fontWeight: 800 }}>👁 {viewers}</div>}
         {host && <div style={{ position: 'absolute', bottom: 12, left: 12, fontWeight: 900 }}>{host.name}</div>}
       </div>
@@ -4931,7 +4931,7 @@ function LivePage({ userRole }) {
           </div>
         )}
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-          {!isHost && canLive && <button onClick={startLive} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: '#ef4444', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>🔴 Live যাও</button>}
+          {!isHost && canLive && <button onClick={startLive} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: '#ef4444', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>Live যাও</button>}
           {!isHost && !host && <button onClick={watch} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: 'linear-gradient(135deg,#059669,#10b981)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>👁 Live দেখো</button>}
           {(isHost || host) && <button onClick={stop} style={{ flex: 1, padding: 14, border: 'none', borderRadius: 999, background: '#334155', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{isHost ? '⏹ Live বন্ধ করো' : '🚪 বের হও'}</button>}
         </div>
