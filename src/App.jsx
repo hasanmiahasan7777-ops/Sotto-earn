@@ -3213,7 +3213,7 @@ async function submitWithdraw() {
 
       <style>{DARK_CSS}</style>
       <style>{FRAME_CSS + `@keyframes sottoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
-      <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
+      <div onClick={() => { setPage('Games'); setActiveGame(null); }} style={{ marginTop: 14, background: 'linear-gradient(90deg,#065f3a,#0aa15f,#065f3a)', color: '#fff', overflow: 'hidden', whiteSpace: 'nowrap', cursor: 'pointer', padding: '9px 0', fontWeight: 700, fontSize: 14 }}>
         <div style={{ display: 'inline-block', animation: 'sottoTicker 28s linear infinite' }}>
           <span>🛡️ বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!&nbsp;&nbsp;•&nbsp;&nbsp;✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল&nbsp;&nbsp;•&nbsp;&nbsp;🎮 ১০০০ গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🛡️ বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!&nbsp;&nbsp;•&nbsp;&nbsp;✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল&nbsp;&nbsp;•&nbsp;&nbsp;🎮 ১০০০ গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;</span>
         </div>
