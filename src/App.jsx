@@ -6352,6 +6352,9 @@ function Deposit({ onWalletUpdated }) {
   );
 }
 function Login() {
+  const [lang, setLangState] = useState(() => { try { return localStorage.getItem('sottoearn-lang') || 'bn'; } catch (e) { return 'bn'; } });
+  const en = lang === 'en';
+  function setLang(l) { setLangState(l); try { localStorage.setItem('sottoearn-lang', l); } catch (e) {} }
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -6414,6 +6417,12 @@ if (!result.error && refCode.trim()) {
       <span className="se-coin" style={{ left: '70%', fontSize: 15, animationDuration: '8s', animationDelay: '-5s' }}>⭐</span>
       <span className="se-coin" style={{ left: '44%', fontSize: 16, animationDuration: '6.5s', animationDelay: '-4s' }}>🪙</span>
       <div style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 400 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
+          <div style={{ display: 'flex', background: 'rgba(255,255,255,.1)', border: '1px solid rgba(250,204,21,.5)', borderRadius: 999, padding: 3 }}>
+            <button onClick={() => setLang('bn')} style={{ border: 'none', cursor: 'pointer', borderRadius: 999, padding: '7px 16px', fontWeight: 900, fontSize: 13.5, background: !en ? 'linear-gradient(90deg,#b45309,#facc15)' : 'transparent', color: !en ? '#451a03' : '#a7f3d0' }}>বাংলা</button>
+            <button onClick={() => setLang('en')} style={{ border: 'none', cursor: 'pointer', borderRadius: 999, padding: '7px 16px', fontWeight: 900, fontSize: 13.5, background: en ? 'linear-gradient(90deg,#b45309,#facc15)' : 'transparent', color: en ? '#451a03' : '#a7f3d0' }}>English</button>
+          </div>
+        </div>
         <div style={{ position: 'relative', width: 104, height: 104, margin: '0 auto', animation: 'seFade .7s both' }}>
           <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'conic-gradient(from 0deg,#facc15,#10b981,#fde68a,#059669,#facc15)', animation: 'seRing 6s linear infinite', boxShadow: '0 0 50px rgba(250,204,21,.55)' }} />
           <div style={{ position: 'absolute', inset: 7, borderRadius: '50%', background: 'linear-gradient(160deg,#065f46,#022c22)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44 }}>
@@ -6422,41 +6431,41 @@ if (!result.error && refCode.trim()) {
         </div>
       <div className="login-card" style={{ marginTop: 18 }}>
         <h1>SottoEarn</h1>
-        <p className="login-subtitle">কয়েন আয় করুন। পুরস্কার পান।</p>
+        <p className="login-subtitle">{en ? 'Earn coins. Get rewards.' : 'কয়েন আয় করুন। পুরস্কার পান।'}</p>
 
         <div className="login-tabs">
           <button className={mode === 'login' ? 'active' : ''}
-            onClick={() => setMode('login')}>লগইন</button>
+            onClick={() => setMode('login')}>{en ? 'Login' : 'লগইন'}</button>
           <button className={mode === 'signup' ? 'active' : ''}
-            onClick={() => setMode('signup')}>সাইন আপ</button>
+            onClick={() => setMode('signup')}>{en ? 'Sign Up' : 'সাইন আপ'}</button>
         </div>
 
         <form onSubmit={submit}>
-          <label>ইমেইল ঠিকানা</label>
+          <label>{en ? 'Email Address' : 'ইমেইল ঠিকানা'}</label>
           <input type="email" value={email}
             onChange={e => setEmail(e.target.value)}
-            placeholder="ইমেইল লিখুন" required />
-          <label>পাসওয়ার্ড</label>
+            placeholder={en ? 'Enter email' : 'ইমেইল লিখুন'} required />
+          <label>{en ? 'Password' : 'পাসওয়ার্ড'}</label>
           <input type="password" value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder="পাসওয়ার্ড লিখুন" minLength={6} required />
+            placeholder={en ? 'Enter password' : 'পাসওয়ার্ড লিখুন'} minLength={6} required />
          {mode === 'signup' && (<>
-  <label>রেফারেল কোড (যদি থাকে)</label>
+  <label>{en ? 'Referral Code (if any)' : 'রেফারেল কোড (যদি থাকে)'}</label>
   <input type="text" value={refCode}
     onChange={e => setRefCode(e.target.value)}
-    placeholder="যেমন: URHAS3959" />
+    placeholder={en ? 'e.g. URHAS3959' : 'যেমন: URHAS3959'} />
 </>)} <button className="primary-btn" disabled={loading}>
-            {loading ? 'অনুগ্রহ করে অপেক্ষা করুন...' : mode === 'login' ? 'লগইন' : 'অ্যাকাউন্ট তৈরি করুন'}
+            {loading ? (en ? 'Please wait...' : 'অনুগ্রহ করে অপেক্ষা করুন...') : mode === 'login' ? (en ? 'Login' : 'লগইন') : (en ? 'Create Account' : 'অ্যাকাউন্ট তৈরি করুন')}
           </button>
         </form>
 
-        <div className="or-divider">অথবা</div>
+        <div className="or-divider">{en ? 'or' : 'অথবা'}</div>
         <button className="google-btn" onClick={googleLogin}>
-          G Google দিয়ে চালিয়ে যান
+          {en ? 'G Continue with Google' : 'G Google দিয়ে চালিয়ে যান'}
         </button>
         {message && <div className="login-message">{message}</div>}
       </div>
-        <div style={{ marginTop: 18, color: '#a7f3d0', fontWeight: 800, fontSize: 13, textAlign: 'center' }}>🎮 গেম &nbsp;·&nbsp; 📋 টাস্ক &nbsp;·&nbsp; 🎡 Spin &nbsp;·&nbsp; 👥 Refer ৫০ কয়েন</div>
+        <div style={{ marginTop: 18, color: '#a7f3d0', fontWeight: 800, fontSize: 13, textAlign: 'center' }}>{en ? '🎮 Games · 📋 Tasks · 🎡 Spin · 👥 Refer 50 coins' : '🎮 গেম · 📋 টাস্ক · 🎡 Spin · 👥 Refer ৫০ কয়েন'}</div>
       </div>
     </div>
   );
