@@ -1695,11 +1695,6 @@ function GroupsPanel({ session }) {
       loadMembers(); loadGroups();
     } catch (e) { setMsg('হয়নি, আবার চেষ্টা করো'); }
   }
-  const closedMsgs = msgs.filter((m) => m.is_closed);
-  const lastClosed = closedMsgs.length ? new Date(closedMsgs[closedMsgs.length - 1].created_at).getTime() : 0;
-  const waitUntil = lastClosed + 90 * 60 * 1000;
-  const waitMins = Math.ceil((waitUntil - Date.now()) / 60000);
-  const blocked = msgs.every((m) => m.is_closed) && waitMins > 0;
   async function sendMsg() {
     if (!open || !text.trim()) return;
     const t = text.trim(); setText('');
