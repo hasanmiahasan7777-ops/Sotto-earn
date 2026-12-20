@@ -26,6 +26,9 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "আরো গেম দেখাও": "Show more games",
+  "টি বাকি": " left",
+  "দেখাও": "Show",
   "জানা নাই (আগের user)": "Unknown (old user)",
   "সব সময় — কিভাবে কত": "All time — how much from where",
   "টা (Pending": " (Pending",
@@ -647,7 +650,6 @@ const BN_EN = {
   'আয় কয়েন': 'Coins Earned',
   'মোট পোস্ট': 'Total Posts',
   'পরের ১০ কয়েনের জন্য': 'For the next 10 coins',
-  'আর': 'more',
   'ভিউ': 'views',
   'Username / নাম দেওয়া আছে': 'Username / Name is added',
   'Email add করা আছে': 'Email is added',
