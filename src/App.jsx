@@ -5866,6 +5866,7 @@ const filteredUsers = adminUsers.filter((u) =>
           <p style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>👤 {u.name || 'নাম নাই'} {u.is_verified && <BlueTick label />}</p>
           <p>📧 {u.email}</p>
           <p>{u.provider === 'google' ? '🔵 Google' : '✉️ Email'}</p>
+          <p style={{ fontWeight: 900, color: '#065f46' }}>🌍 কোথা থেকে এসেছে: {u.source === 'tiktok' ? '🎵 TikTok' : u.source === 'facebook' ? '📘 Facebook' : u.source === 'google' ? '🔍 Google Search' : u.source === 'youtube' ? '▶️ YouTube' : u.source === 'telegram' ? '✈️ Telegram' : u.source === 'instagram' ? '📸 Instagram' : u.source === 'referral link' ? '👥 Referral Link' : u.source === 'sottotrend blog' ? '📰 SottoTrend Blog' : u.source === 'direct / app' ? '📱 Direct / App' : u.source && u.source !== 'unknown' ? '🌐 ' + u.source : '❓ জানা নাই (আগের user)'}</p>
           <p>📅 {new Date(u.joined_at).toLocaleDateString('bn-BD')} — {days === 0 ? 'আজকে' : days + ' দিন আগে'}</p>
           <p>{isActive ? '● Active' : '⚪ Offline'}{!isActive && lastSeen ? ' — শেষ: ' + lastSeen.toLocaleString('bn-BD') : ''}</p>
           {u.is_limited && <p style={{ color: '#dc2626', fontWeight: 800 }}>🚫 Limited — {u.limited_until ? limitLeftText(u.limited_until) : 'স্থায়ী'}</p>}
