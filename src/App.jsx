@@ -1165,6 +1165,33 @@ function FollowStats() {
   );
 }
 
+function ProfileCardModal({ profile, onClose, onMessage }) {
+  if (!profile) return null;
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '28px 22px', textAlign: 'center', maxWidth: 340, width: '100%', color: '#fff' }}>
+        <div style={{ display: 'flex', justifyContent: 'center' }}><AvatarFrame src={profile.avatar_url} name={profile.name} size={84} level={profile.level || 'Free'} verified={!!profile.is_verified} /></div>
+        <h3 style={{ margin: '12px 0 4px', fontSize: 21, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profile.name || 'ইউজার'}{profile.is_verified && <BlueTick size={18} />}</h3>
+        {profile.rank != null && <p style={{ margin: '0 0 14px', color: '#a7f3d0', fontWeight: 800, fontSize: 13.5 }}>🏆 এই সপ্তাহে {toBnNum(profile.rank)} নম্বর — 🪙 {toBnNum(profile.coins)} কয়েন</p>}
+        {!profile.loading && <div style={{ display: 'flex', gap: 8, margin: '14px 0 16px' }}>
+          {[['ফলোয়ার', profile.follower_count || 0], ['ফলোয়িং', profile.following_count || 0], ['পোস্ট', profile.post_count || 0]].map(([label, n]) => (
+            <div key={label} style={{ flex: 1, background: 'rgba(255,255,255,.1)', borderRadius: 14, padding: '10px 4px' }}>
+              <strong style={{ display: 'block', fontSize: 17, color: '#fde68a' }}>{toBnNum(n)}</strong>
+              <small style={{ color: '#a7f3d0', fontWeight: 800 }}>{label}</small>
+            </div>
+          ))}
+        </div>}
+        {profile.loading && <p style={{ color: '#a7f3d0', fontWeight: 800 }}>লোড হচ্ছে...</p>}
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+          {onMessage && profile.user_id && <button onClick={() => onMessage(profile)} style={{ background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', border: 'none', borderRadius: 999, padding: '11px 26px', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}>💬 মেসেজ</button>}
+          {profile.user_id && <FollowButton userId={profile.user_id} following={profile.is_following} />}
+          <button onClick={onClose} style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', border: 'none', borderRadius: 999, padding: '11px 26px', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}>বন্ধ করো</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function WeeklyLeaderboard() {
   const [data, setData] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -1436,10 +1463,10 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   }, [post.id, post.feed_id]);
 
   async function openProfile() {
-    setProfileCard({ name: post.name, avatar_url: post.avatar, is_verified: post.is_verified, follower_count: post.follower_count || 0, loading: true });
+    setProfileCard({ user_id: post.user_id, name: post.name, avatar_url: post.avatar, is_verified: post.is_verified, level: post.level, follower_count: post.follower_count || 0, loading: true });
     try {
       const { data } = await supabase.rpc('get_public_profile', { p_user_id: post.user_id });
-      if (data?.success) setProfileCard(data.profile);
+      if (data?.success) setProfileCard({ ...data.profile, user_id: post.user_id, level: post.level });
     } catch (e) {}
   }
   async function toggleLike() {
@@ -1731,6 +1758,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         <p style={{ margin: '0 14px 8px', color: '#dc2626', fontSize: 12.5, fontWeight: 900 }}>🚩 {toBnNum(post.report_count)}টি রিপোর্ট এসেছে</p>
       )}
       {msg && <p style={{ margin: '0 14px 10px', color: '#065f46', fontSize: 13, fontWeight: 800 }}>{msg}</p>}
+      <ProfileCardModal profile={profileCard} onClose={() => setProfileCard(null)} />
       {showGift && !post.is_mine && (
         <div style={{ margin: '0 14px 12px', background: 'linear-gradient(135deg,#fffbeb,#fef3c7)', border: '1px solid #f59e0b', borderRadius: 16, padding: 12 }}>
           <strong style={{ display: 'block', color: '#92400e', fontSize: 14, marginBottom: 8 }}>🎁 গিফট পাঠাও — coin পোস্ট যার, তার wallet এ যাবে</strong>
@@ -5428,6 +5456,15 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
   const avatarEl = (avatar, name, size, level, verified) => (
     <AvatarFrame src={avatar} name={name} size={size} level={level || 'Free'} verified={!!verified} />
   );
+  const [profileCard, setProfileCard] = useState(null);
+  async function openUserProfile(u) {
+    setProfileCard({ user_id: u.user_id, name: u.name, avatar_url: u.avatar, is_verified: u.is_verified, level: u.level, follower_count: u.follower_count || 0, is_following: u.is_following, messages_enabled: u.messages_enabled, loading: true });
+    try {
+      const { data } = await supabase.rpc('get_public_profile', { p_user_id: u.user_id });
+      if (data?.success) setProfileCard((p) => (p && p.user_id === u.user_id ? { ...p, ...data.profile, user_id: u.user_id, level: u.level, loading: false } : p));
+      else setProfileCard((p) => (p ? { ...p, loading: false } : p));
+    } catch (e) { setProfileCard((p) => (p ? { ...p, loading: false } : p)); }
+  }
 
   const levelBadgeEl = (level) => level === 'Gold'
     ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>👑 Gold</span>
@@ -5580,7 +5617,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           {shownUsers.map((u) => (
             <div
               key={u.user_id}
-              onClick={() => setChatTarget({ user_id: u.user_id, name: u.name, avatar: u.avatar, level: u.level, messages_enabled: u.messages_enabled, is_verified: u.is_verified })}
+              onClick={() => openUserProfile(u)}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box', boxShadow: '0 4px 14px rgba(4,35,26,0.25)' }}
             >
               <span style={{ position: 'relative', flexShrink: 0, display: 'block' }}>
@@ -5601,6 +5638,7 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
           ))}
         </div>
       )}
+      <ProfileCardModal profile={profileCard} onClose={() => setProfileCard(null)} onMessage={(p) => { setProfileCard(null); setChatTarget({ user_id: p.user_id, name: p.name, avatar: p.avatar_url, level: p.level, messages_enabled: p.messages_enabled, is_verified: p.is_verified }); }} />
     </div>
   );
 }
@@ -5862,6 +5900,33 @@ function AdminPanel({ userRole }) {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [supportUnread, setSupportUnread] = useState(0);
+  const [monetizationPending, setMonetizationPending] = useState(0);
+
+  async function loadBadgeCounts() {
+    try {
+      const { count } = await supabase
+        .from('support_messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('sender', 'user')
+        .eq('is_read', false)
+        .eq('is_closed', false);
+      setSupportUnread(count || 0);
+    } catch (e) { /* badge load na hole menu atkabe na */ }
+    if (userRole === 'admin') {
+      try {
+        const { data } = await supabase.rpc('admin_monetization_requests');
+        const reqs = data?.success && Array.isArray(data.requests) ? data.requests : [];
+        setMonetizationPending(reqs.filter((r) => r.status === 'pending').length);
+      } catch (e) { /* badge load na hole menu atkabe na */ }
+    }
+  }
+
+  useEffect(() => {
+    loadBadgeCounts();
+    const t = setInterval(loadBadgeCounts, 30000);
+    return () => clearInterval(t);
+  }, [userRole]);
 
   async function loadPending() {
     setLoading(true);
@@ -6354,7 +6419,7 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>Admin Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); loadUserIssues(); } }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); loadBadgeCounts(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); loadUserIssues(); loadPendingWork(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
       {/* Admin top menu — professional tabs */}
@@ -6364,7 +6429,7 @@ const filteredUsers = adminUsers.filter((u) =>
           ['support', '💬', 'সাপোর্ট চ্যাট'],
           ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার'], ['issues', '⚠️', 'User Issue'], ['announce', '📢', 'Announcement']] : []),
         ].map(([k, icon, label]) => {
-          const badge = { tasks: items.length, deposits: deposits.length, withdrawals: pendingWds.filter((w) => w.status === 'pending').length, orders: orders.filter((o) => o.status === 'pending').length, work: orders.filter((o) => o.status === 'pending').length, issues: userIssues.filter((i) => i.status !== 'resolved' && i.status !== 'closed').length }[k] || 0;
+          const badge = { tasks: items.length, support: supportUnread, monetization: monetizationPending, deposits: deposits.length, withdrawals: pendingWds.filter((w) => w.status === 'pending').length, orders: orders.filter((o) => o.status === 'pending').length, work: workItems.length, issues: userIssues.filter((i) => i.status !== 'resolved' && i.status !== 'closed').length }[k] || 0;
           return (
           <button key={k} onClick={() => { setAdminTab(k); if (k === 'issues') loadUserIssues(); }} style={{ position: 'relative', padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
             {badge > 0 && <span style={{ position: 'absolute', top: -8, right: -6, minWidth: 24, height: 24, padding: '0 7px', borderRadius: 999, background: 'linear-gradient(135deg,#ef4444,#dc2626)', color: '#fff', fontSize: 13, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #fff', boxShadow: '0 4px 10px rgba(220,38,38,0.45)', zIndex: 2 }}>{badge > 99 ? '99+' : badge}</span>}
