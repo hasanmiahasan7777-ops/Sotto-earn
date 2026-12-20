@@ -26,6 +26,15 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "বন্ধুদের সাথে live voice আড্ডা": "Live voice chat with friends",
+  "জন আছে": "people here",
+  "Room-এ Join করো": "Join the Room",
+  "যোগ দিচ্ছি...": "Joining...",
+  "Mic permission দাও, না হলে শুধু শুনতে পারবে": "Allow mic permission, or you can only listen",
+  "সমস্যা হয়েছে, আবার চেষ্টা করো": "Something went wrong, try again",
+  "বলছে": "Speaking",
+  "শুনছে": "Listening",
+  "(তুমি)": "(You)",
   "বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!": "Sites promising big money are fake — they never pay!",
   "বিশ্বাসের সাইট": "is a trusted site",
   "আয় কম, কিন্তু সত্যি আয় — প্রতিটা পেমেন্ট আসল।": "Earnings are small, but real — every payment is genuine.",
@@ -2563,6 +2572,7 @@ const menuItems = [
   { icon: '💳', title: 'ওয়ালেট', page: 'Wallet' },
   { icon: '👤', title: 'প্রোফাইল', page: 'Profile' },
   { icon: '🎵', title: 'Music', page: 'Music' },
+  { icon: '🎙️', title: 'Voice Room', page: 'VoiceRoom' },
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
   { icon: '❓', title: 'সাহায্য ও সাধারণ প্রশ্ন', page: 'Faq' },
@@ -3802,7 +3812,7 @@ async function submitWithdraw() {
   <Services onWalletUpdated={refreshWallet} />
 )}{page === 'Shopping' && (
   <Shopping userRole={userRole} />
-)}{page === 'TopGifters' && (<TopGiftersPage />)}{page === 'Music' && (<MusicPage />)}<GlobalMusicPlayer />{page === 'Support' && (
+)}{page === 'TopGifters' && (<TopGiftersPage />)}{page === 'Music' && (<MusicPage />)}{page === 'VoiceRoom' && (<VoiceRoomPage />)}<GlobalMusicPlayer />{page === 'Support' && (
   <SupportChat session={session} />
 )}{page === 'Messages' && (
   <UserMessages session={session} chatTarget={chatTarget} setChatTarget={setChatTarget} onUnreadChange={loadMsgUnread} />
@@ -3816,7 +3826,7 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters'].includes(page) && (<div className="coming-soon">
+)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -4587,6 +4597,147 @@ const supportTimeStyle = { display: 'block', fontSize: 10, opacity: 0.75, margin
 
 
 
+
+
+function VoiceRoomPage() {
+  const [joined, setJoined] = useState(false);
+  const [micOn, setMicOn] = useState(true);
+  const [members, setMembers] = useState([]);
+  const [status, setStatus] = useState('');
+  const [speaking, setSpeaking] = useState({});
+  const chanRef = useRef(null);
+  const streamRef = useRef(null);
+  const peersRef = useRef({});
+  const meRef = useRef(null);
+  const audioBoxRef = useRef(null);
+
+  const cleanup = () => {
+    try { chanRef.current && supabase.removeChannel(chanRef.current); } catch (e) {}
+    Object.values(peersRef.current).forEach(pc => { try { pc.close(); } catch (e) {} });
+    peersRef.current = {};
+    if (streamRef.current) { streamRef.current.getTracks().forEach(tr => tr.stop()); streamRef.current = null; }
+    if (audioBoxRef.current) audioBoxRef.current.innerHTML = '';
+  };
+
+  const makePeer = (otherId, initiator) => {
+    if (peersRef.current[otherId]) return peersRef.current[otherId];
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
+    peersRef.current[otherId] = pc;
+    if (streamRef.current) streamRef.current.getTracks().forEach(tr => pc.addTrack(tr, streamRef.current));
+    pc.onicecandidate = (e) => {
+      if (e.candidate && chanRef.current) chanRef.current.send({ type: 'broadcast', event: 'signal', payload: { to: otherId, from: meRef.current.id, kind: 'ice', data: e.candidate } });
+    };
+    pc.ontrack = (e) => {
+      if (!audioBoxRef.current) return;
+      let el = document.getElementById('vr-audio-' + otherId);
+      if (!el) { el = document.createElement('audio'); el.id = 'vr-audio-' + otherId; el.autoplay = true; el.playsInline = true; audioBoxRef.current.appendChild(el); }
+      el.srcObject = e.streams[0];
+      el.play && el.play().catch(() => {});
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = ctx.createMediaStreamSource(e.streams[0]);
+        const an = ctx.createAnalyser(); an.fftSize = 256; src.connect(an);
+        const buf = new Uint8Array(an.frequencyBinCount);
+        const tick = () => { if (!peersRef.current[otherId]) return; an.getByteFrequencyData(buf); const avg = buf.reduce((a, b) => a + b, 0) / buf.length; setSpeaking(s => ({ ...s, [otherId]: avg > 18 })); setTimeout(tick, 350); };
+        tick();
+      } catch (err) {}
+    };
+    if (initiator) {
+      pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => {
+        chanRef.current && chanRef.current.send({ type: 'broadcast', event: 'signal', payload: { to: otherId, from: meRef.current.id, kind: 'offer', data: pc.localDescription } });
+      }).catch(() => {});
+    }
+    return pc;
+  };
+
+  const join = async () => {
+    try {
+      setStatus('যোগ দিচ্ছি...');
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setStatus('আগে লগইন করো'); return; }
+      let name = (user.email || 'User').split('@')[0];
+      let avatar = '';
+      try {
+        const { data: prof } = await supabase.from('profiles').select('full_name, avatar_url').eq('id', user.id).maybeSingle();
+        if (prof && prof.full_name) name = prof.full_name;
+        if (prof && prof.avatar_url) avatar = prof.avatar_url;
+      } catch (e) {}
+      meRef.current = { id: user.id, name, avatar };
+      try {
+        streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        setStatus('Mic permission দাও, না হলে শুধু শুনতে পারবে');
+        streamRef.current = null;
+      }
+      const chan = supabase.channel('sotto-voice-room', { config: { presence: { key: user.id }, broadcast: { self: false } } });
+      chanRef.current = chan;
+      chan.on('presence', { event: 'sync' }, () => {
+        const state = chan.presenceState();
+        const list = Object.values(state).flat().map(m => ({ id: m.id, name: m.name, avatar: m.avatar }));
+        setMembers(list);
+        list.forEach(m => { if (m.id !== user.id && user.id < m.id) makePeer(m.id, true); });
+      });
+      chan.on('broadcast', { event: 'signal' }, async ({ payload }) => {
+        if (!payload || payload.to !== user.id) return;
+        const pc = makePeer(payload.from, false);
+        try {
+          if (payload.kind === 'offer') {
+            await pc.setRemoteDescription(new RTCSessionDescription(payload.data));
+            const ans = await pc.createAnswer();
+            await pc.setLocalDescription(ans);
+            chan.send({ type: 'broadcast', event: 'signal', payload: { to: payload.from, from: user.id, kind: 'answer', data: pc.localDescription } });
+          } else if (payload.kind === 'answer') {
+            await pc.setRemoteDescription(new RTCSessionDescription(payload.data));
+          } else if (payload.kind === 'ice') {
+            await pc.addIceCandidate(new RTCIceCandidate(payload.data));
+          }
+        } catch (e) {}
+      });
+      chan.subscribe(async (st) => {
+        if (st === 'SUBSCRIBED') {
+          await chan.track({ id: user.id, name, avatar });
+          setJoined(true); setStatus('');
+        }
+      });
+    } catch (e) { setStatus('সমস্যা হয়েছে, আবার চেষ্টা করো'); }
+  };
+
+  const leave = () => { cleanup(); setJoined(false); setMembers([]); setSpeaking({}); };
+  useEffect(() => () => cleanup(), []);
+
+  const toggleMic = () => {
+    if (streamRef.current) streamRef.current.getAudioTracks().forEach(tr => { tr.enabled = !micOn; });
+    setMicOn(!micOn);
+  };
+
+  return (
+    <div style={{ background: 'linear-gradient(180deg,#1e1b4b,#312e81)', borderRadius: 20, padding: 18, color: '#fff', margin: '12px 0' }}>
+      <div style={{ fontWeight: 900, fontSize: 20 }}>🎙️ Voice Room</div>
+      <div style={{ color: '#c7d2fe', fontSize: 13, margin: '4px 0 14px' }}>বন্ধুদের সাথে live voice আড্ডা {joined ? '· ' + members.length + ' জন আছে' : ''}</div>
+      {status && <div style={{ color: '#fde68a', fontWeight: 800, marginBottom: 10 }}>{status}</div>}
+      {!joined ? (
+        <button onClick={join} style={{ width: '100%', padding: 15, border: 'none', borderRadius: 999, background: 'linear-gradient(135deg,#22c55e,#16a34a)', color: '#fff', fontWeight: 900, fontSize: 16, cursor: 'pointer' }}>🎙️ Room-এ Join করো</button>
+      ) : (<>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, textAlign: 'center' }}>
+          {members.map(m => (
+            <div key={m.id}>
+              {m.avatar
+                ? <img src={m.avatar} alt="" style={{ width: 58, height: 58, borderRadius: '50%', objectFit: 'cover', border: speaking[m.id] ? '3px solid #4ade80' : '3px solid transparent' }} />
+                : <div style={{ width: 58, height: 58, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#facc15)', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 900, color: '#451a03', border: speaking[m.id] ? '3px solid #4ade80' : '3px solid transparent' }}>{(m.name || 'U').trim().charAt(0).toUpperCase()}</div>}
+              <div style={{ fontWeight: 800, fontSize: 12, marginTop: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}{meRef.current && m.id === meRef.current.id ? ' (তুমি)' : ''}</div>
+              <div style={{ color: speaking[m.id] ? '#4ade80' : '#a5b4fc', fontSize: 11 }}>{speaking[m.id] ? '🎤 বলছে' : 'শুনছে'}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+          <button onClick={toggleMic} style={{ flex: 1, padding: 13, border: 'none', borderRadius: 999, background: micOn ? '#22c55e' : '#64748b', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{micOn ? '🎤 Mic ON' : '🔇 Mic OFF'}</button>
+          <button onClick={leave} style={{ flex: 1, padding: 13, border: 'none', borderRadius: 999, background: '#ef4444', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>🚪 Leave</button>
+        </div>
+      </>)}
+      <div ref={audioBoxRef} />
+    </div>
+  );
+}
 
 function TopGiftersPage() {
   const [gifters, setGifters] = useState(null);
