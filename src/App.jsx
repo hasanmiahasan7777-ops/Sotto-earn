@@ -1171,7 +1171,16 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '28px 22px', textAlign: 'center', maxWidth: 340, width: '100%', color: '#fff' }}>
         <div style={{ display: 'flex', justifyContent: 'center' }}><AvatarFrame src={profile.avatar_url} name={profile.name} size={84} level={profile.level || 'Free'} verified={!!profile.is_verified} /></div>
-        <h3 style={{ margin: '12px 0 4px', fontSize: 21, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profile.name || 'ইউজার'}{profile.is_verified && <BlueTick size={18} />}</h3>
+        <h3 style={{ margin: '12px 0 4px', fontSize: 21, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profile.name || 'ইউজার'}{profile.is_verified && <BlueTick size={20} label />}</h3>
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '2px 0 4px' }}>
+          {(profile.level || 'Free') === 'Gold'
+            ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>👑 Gold Level</span>
+            : (profile.level || 'Free') === 'Silver'
+            ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>🥈 Silver Level</span>
+            : (profile.level || 'Free') === 'Crown'
+            ? <span style={{ background: 'linear-gradient(135deg,#7c3aed,#a855f7)', color: '#fff', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>👑 Crown Level</span>
+            : <span style={{ background: 'rgba(167,243,208,0.2)', color: '#a7f3d0', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>Free Level</span>}
+        </div>
         {profile.rank != null && <p style={{ margin: '0 0 14px', color: '#a7f3d0', fontWeight: 800, fontSize: 13.5 }}>🏆 এই সপ্তাহে {toBnNum(profile.rank)} নম্বর — 🪙 {toBnNum(profile.coins)} কয়েন</p>}
         {!profile.loading && <div style={{ display: 'flex', gap: 8, margin: '14px 0 16px' }}>
           {[['ফলোয়ার', profile.follower_count || 0], ['ফলোয়িং', profile.following_count || 0], ['পোস্ট', profile.post_count || 0]].map(([label, n]) => (
