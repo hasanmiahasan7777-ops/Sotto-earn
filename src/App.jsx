@@ -6390,7 +6390,11 @@ useEffect(() => {
 const filteredUsers = adminUsers.filter((u) =>
   (u.name || '').toLowerCase().includes(userSearch.toLowerCase()) ||
   (u.email || '').toLowerCase().includes(userSearch.toLowerCase())
-);
+).slice().sort((a, b) => {
+  const ta = a.last_seen_at ? new Date(a.last_seen_at).getTime() : 0;
+  const tb = b.last_seen_at ? new Date(b.last_seen_at).getTime() : 0;
+  return tb - ta;
+});
   return (
     <div className="admin-panel">
       {adminToast && (
@@ -6424,11 +6428,11 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>মোট User</span>
   </div>
   <div className="admin-stat admin-stat-ok">
-    <strong>🛡️</strong>
-    <span>Admin Active</span>
+    <strong>🟢 {adminUsers.filter((u) => u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60 * 1000).length}</strong>
+    <span>এখন Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); loadBadgeCounts(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); loadUserIssues(); loadPendingWork(); } }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); loadBadgeCounts(); if (userRole === 'admin') { loadAdminUsers(); loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); loadUserIssues(); loadPendingWork(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
       {/* Admin top menu — professional tabs */}
@@ -6516,6 +6520,14 @@ const filteredUsers = adminUsers.filter((u) =>
   </div>
 </>)}</>)}
 {adminTab === 'users' && (<><h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন) · আজকে join {adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).length} জন</h2>
+<div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '14px 16px', marginBottom: 12 }}>
+  <p style={{ margin: '0 0 8px', color: '#4ade80', fontWeight: 900, fontSize: 15 }}>🟢 এখন Active আছে: {adminUsers.filter((u) => u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60 * 1000).length} জন</p>
+  {adminUsers.filter((u) => u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60 * 1000).length === 0
+    ? <p style={{ margin: 0, color: '#a7f3d0', fontWeight: 700, fontSize: 13.5 }}>এখন কেউ active নাই। নিচে সবার শেষ active সময় দেওয়া আছে।</p>
+    : adminUsers.filter((u) => u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60 * 1000).map((u) => (
+      <p key={'act-' + u.id} style={{ margin: '4px 0', color: '#fff', fontWeight: 800, fontSize: 14 }}>● {u.name || 'নাম নাই'} <span style={{ color: '#a7f3d0', fontWeight: 700, fontSize: 12.5 }}>({u.email})</span></p>
+    ))}
+</div>
 <input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
 <button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
 {usersLoading ? (
