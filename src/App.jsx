@@ -6390,82 +6390,79 @@ if (!result.error && refCode.trim()) {
   }
 
   return (
-    <div className="login-page" style={{ background: 'radial-gradient(700px 420px at 15% -10%,rgba(16,185,129,.55),transparent),radial-gradient(600px 400px at 100% 110%,rgba(250,204,21,.4),transparent),linear-gradient(160deg,#011a12,#022c22 55%,#064e3b)', position: 'relative', overflow: 'hidden' }}>
+    <div className="login-page" style={{ background: '#02120a', position: 'relative', overflow: 'hidden' }}>
       <style>{`
-        @keyframes seFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
-        @keyframes seRing{to{transform:rotate(360deg)}}
+        @keyframes seSlideL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+        @keyframes seSlideR{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+        @keyframes seFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-11px) rotate(6deg)}}
         @keyframes seShim{to{background-position:200% 0}}
-        @keyframes seRise{from{transform:translateY(20px);opacity:0}15%{opacity:.95}to{transform:translateY(-92vh);opacity:0}}
-        @keyframes seFade{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-        .login-page .login-card{background:rgba(255,255,255,.08)!important;border:1px solid rgba(250,204,21,.45)!important;border-radius:26px!important;backdrop-filter:blur(10px);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;animation:seFade .8s .3s both;color:#ecfdf5}
-        .login-page h1{background:linear-gradient(90deg,#fde68a,#facc15,#fff7cc,#facc15,#fde68a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:seShim 3.5s linear infinite;font-size:34px!important}
-        .login-page .login-subtitle{color:#6ee7b7!important;font-weight:800}
-        .login-page label{color:#a7f3d0!important}
-        .login-page input{border:1.5px solid rgba(110,231,183,.55)!important;background:rgba(1,26,18,.65)!important;color:#ecfdf5!important;border-radius:15px!important}
-        .login-page input::placeholder{color:#6ee7b7}
-        .login-page input:focus{border-color:#facc15!important;box-shadow:0 0 0 4px rgba(250,204,21,.18)}
-        .login-page .login-tabs button{background:rgba(255,255,255,.1)!important;color:#a7f3d0!important;border-radius:999px!important}
-        .login-page .login-tabs button.active{background:linear-gradient(90deg,#b45309,#facc15)!important;color:#451a03!important;box-shadow:0 8px 20px rgba(250,204,21,.4)}
-        .login-page .primary-btn{background:linear-gradient(90deg,#059669,#10b981,#facc15,#059669)!important;background-size:300% 100%!important;animation:seShim 3s linear infinite;border-radius:15px!important;box-shadow:0 14px 30px rgba(16,185,129,.45)}
-        .login-page .google-btn{background:rgba(255,255,255,.07)!important;color:#fde68a!important;border:1.5px solid rgba(250,204,21,.5)!important;border-radius:15px!important}
+        @keyframes seFall{from{transform:translateY(-50px) rotate(0)}to{transform:translateY(105vh) rotate(360deg)}}
+        @keyframes seRise{from{transform:translateY(20px);opacity:0}15%{opacity:1}to{transform:translateY(-70vh);opacity:0}}
+        .se-cf{position:absolute;top:0;animation:seFall linear infinite;pointer-events:none;z-index:3}
+        .se-cr{position:absolute;bottom:40px;animation:seRise linear infinite;pointer-events:none;z-index:3}
+        .login-page label{color:#6ee7b7!important;font-size:12.5px!important;font-weight:800}
+        .login-page input{border:none!important;border-bottom:2px solid #10b981!important;border-radius:0!important;background:transparent!important;color:#ecfdf5!important;padding:9px 2px!important}
+        .login-page input::placeholder{color:#a7f3d0}
+        .login-page input:focus{border-bottom-color:#facc15!important;box-shadow:none!important;outline:none}
+        .login-page .primary-btn{background:linear-gradient(90deg,#059669,#10b981,#facc15,#059669)!important;background-size:300% 100%!important;animation:seShim 3s linear infinite;border-radius:999px!important;box-shadow:0 12px 26px rgba(16,185,129,.5);width:100%}
+        .login-page .google-btn{background:transparent!important;color:#fde68a!important;border:1.5px solid rgba(250,204,21,.55)!important;border-radius:999px!important;width:100%}
         .login-page .or-divider{color:#6ee7b7!important}
-        .se-coin{position:absolute;bottom:60px;animation:seRise linear infinite;pointer-events:none;z-index:1}
+        @media (max-width:560px){.se-welcome{padding:26px 34px 26px 18px!important}.se-welcome .se-wtitle{font-size:21px!important}}
       `}</style>
-      <span className="se-coin" style={{ left: '8%', fontSize: 22, animationDuration: '5s' }}>🪙</span>
-      <span className="se-coin" style={{ left: '20%', fontSize: 15, animationDuration: '7s', animationDelay: '-3s' }}>✨</span>
-      <span className="se-coin" style={{ left: '84%', fontSize: 24, animationDuration: '6s', animationDelay: '-2s' }}>💰</span>
-      <span className="se-coin" style={{ left: '70%', fontSize: 15, animationDuration: '8s', animationDelay: '-5s' }}>⭐</span>
-      <span className="se-coin" style={{ left: '44%', fontSize: 16, animationDuration: '6.5s', animationDelay: '-4s' }}>🪙</span>
-      <div style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 400 }}>
+      <span className="se-cf" style={{ left: '5%', fontSize: 26, animationDuration: '4.5s' }}>🪙</span>
+      <span className="se-cf" style={{ left: '16%', fontSize: 18, animationDuration: '6s', animationDelay: '-2s' }}>🪙</span>
+      <span className="se-cf" style={{ left: '88%', fontSize: 28, animationDuration: '5s', animationDelay: '-1s' }}>💰</span>
+      <span className="se-cf" style={{ left: '76%', fontSize: 18, animationDuration: '7s', animationDelay: '-4s' }}>⭐</span>
+      <span className="se-cf" style={{ left: '48%', fontSize: 20, animationDuration: '5.5s', animationDelay: '-3s' }}>🪙</span>
+      <span className="se-cr" style={{ left: '28%', fontSize: 17, animationDuration: '5s', animationDelay: '-2s' }}>✨</span>
+      <span className="se-cr" style={{ left: '64%', fontSize: 19, animationDuration: '6.5s', animationDelay: '-4s' }}>🪙</span>
+      <div style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 560 }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
-          <div style={{ display: 'flex', background: 'rgba(255,255,255,.1)', border: '1px solid rgba(250,204,21,.5)', borderRadius: 999, padding: 3 }}>
+          <div style={{ display: 'flex', background: 'rgba(255,255,255,.08)', border: '1px solid rgba(250,204,21,.5)', borderRadius: 999, padding: 3 }}>
             <button onClick={() => setLang('bn')} style={{ border: 'none', cursor: 'pointer', borderRadius: 999, padding: '7px 16px', fontWeight: 900, fontSize: 13.5, background: !en ? 'linear-gradient(90deg,#b45309,#facc15)' : 'transparent', color: !en ? '#451a03' : '#a7f3d0' }}>বাংলা</button>
             <button onClick={() => setLang('en')} style={{ border: 'none', cursor: 'pointer', borderRadius: 999, padding: '7px 16px', fontWeight: 900, fontSize: 13.5, background: en ? 'linear-gradient(90deg,#b45309,#facc15)' : 'transparent', color: en ? '#451a03' : '#a7f3d0' }}>English</button>
           </div>
         </div>
-        <div style={{ position: 'relative', width: 104, height: 104, margin: '0 auto', animation: 'seFade .7s both' }}>
-          <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'conic-gradient(from 0deg,#facc15,#10b981,#fde68a,#059669,#facc15)', animation: 'seRing 6s linear infinite', boxShadow: '0 0 50px rgba(250,204,21,.55)' }} />
-          <div style={{ position: 'absolute', inset: 7, borderRadius: '50%', background: 'linear-gradient(160deg,#065f46,#022c22)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44 }}>
-            <span style={{ display: 'inline-block', animation: 'seFloat 3s ease-in-out infinite' }}>🪙</span>
+        <div style={{ background: '#022c22', border: '1.5px solid rgba(250,204,21,.55)', borderRadius: 22, overflow: 'hidden', display: 'flex', boxShadow: '0 30px 60px rgba(0,0,0,.65)' }}>
+          <div className="se-welcome" style={{ flex: 1.05, background: 'linear-gradient(140deg,#065f46,#059669 55%,#10b981)', clipPath: 'polygon(0 0,100% 0,72% 100%,0 100%)', padding: '34px 44px 34px 24px', color: '#fff', animation: 'seSlideL .7s both' }}>
+            <div style={{ fontSize: 44, display: 'inline-block', animation: 'seFloat 2.6s ease-in-out infinite' }}>🪙</div>
+            <div className="se-wtitle" style={{ fontSize: 27, fontWeight: 900, marginTop: 8 }}>WELCOME!</div>
+            <div style={{ fontWeight: 700, color: '#d1fae5', marginTop: 6, fontSize: 14, lineHeight: 1.5 }}>
+              {en ? <>Welcome to SottoEarn.<br />Earn coins,<br />get rewards.</> : <>SottoEarn-এ স্বাগতম।<br />কয়েন আয় করুন,<br />পুরস্কার পান।</>}
+            </div>
+            <div style={{ marginTop: 18, fontWeight: 900, fontSize: 13, color: '#fef9c3' }}>
+              {en ? <>🎮 Games · 📋 Tasks<br />🎡 Spin · 👥 Refer</> : <>🎮 গেম · 📋 টাস্ক<br />🎡 Spin · 👥 Refer</>}
+            </div>
+          </div>
+          <div style={{ flex: 1, padding: '30px 24px 28px 8px', color: '#fff', animation: 'seSlideR .7s .15s both', minWidth: 0 }}>
+            <div style={{ fontSize: 23, fontWeight: 900, textAlign: 'center', marginBottom: 18, background: 'linear-gradient(90deg,#fde68a,#facc15,#fff7cc,#facc15)', backgroundSize: '200% 100%', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', animation: 'seShim 3.5s linear infinite' }}>
+              {mode === 'login' ? (en ? 'Login' : 'লগইন') : (en ? 'Sign Up' : 'সাইন আপ')}
+            </div>
+            <form onSubmit={submit}>
+              <label>{en ? 'Email Address' : 'ইমেইল ঠিকানা'}</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={en ? 'Enter email' : 'ইমেইল লিখুন'} required />
+              <label>{en ? 'Password' : 'পাসওয়ার্ড'}</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder={en ? 'Enter password' : 'পাসওয়ার্ড লিখুন'} minLength={6} required />
+              {mode === 'signup' && (<>
+                <label>{en ? 'Referral Code (if any)' : 'রেফারেল কোড (যদি থাকে)'}</label>
+                <input type="text" value={refCode} onChange={e => setRefCode(e.target.value)} placeholder={en ? 'e.g. URHAS3959' : 'যেমন: URHAS3959'} />
+              </>)}
+              <button className="primary-btn" disabled={loading} style={{ marginTop: 14 }}>
+                {loading ? (en ? 'Please wait...' : 'অনুগ্রহ করে অপেক্ষা করুন...') : mode === 'login' ? (en ? 'Login' : 'লগইন') : (en ? 'Create Account' : 'অ্যাকাউন্ট তৈরি করুন')}
+              </button>
+            </form>
+            <div style={{ textAlign: 'center', color: '#a7f3d0', fontWeight: 700, fontSize: 13, marginTop: 14 }}>
+              {mode === 'login'
+                ? <>{en ? "Don't have an account? " : 'অ্যাকাউন্ট নাই? '}<span onClick={() => setMode('signup')} style={{ color: '#facc15', fontWeight: 900, cursor: 'pointer' }}>{en ? 'Sign Up' : 'সাইন আপ'}</span></>
+                : <>{en ? 'Already have an account? ' : 'অ্যাকাউন্ট আছে? '}<span onClick={() => setMode('login')} style={{ color: '#facc15', fontWeight: 900, cursor: 'pointer' }}>{en ? 'Login' : 'লগইন'}</span></>}
+            </div>
+            <div className="or-divider">{en ? 'or' : 'অথবা'}</div>
+            <button className="google-btn" onClick={googleLogin}>
+              {en ? 'G Continue with Google' : 'G Google দিয়ে চালিয়ে যান'}
+            </button>
+            {message && <div className="login-message">{message}</div>}
           </div>
         </div>
-      <div className="login-card" style={{ marginTop: 18 }}>
-        <h1>SottoEarn</h1>
-        <p className="login-subtitle">{en ? 'Earn coins. Get rewards.' : 'কয়েন আয় করুন। পুরস্কার পান।'}</p>
-
-        <div className="login-tabs">
-          <button className={mode === 'login' ? 'active' : ''}
-            onClick={() => setMode('login')}>{en ? 'Login' : 'লগইন'}</button>
-          <button className={mode === 'signup' ? 'active' : ''}
-            onClick={() => setMode('signup')}>{en ? 'Sign Up' : 'সাইন আপ'}</button>
-        </div>
-
-        <form onSubmit={submit}>
-          <label>{en ? 'Email Address' : 'ইমেইল ঠিকানা'}</label>
-          <input type="email" value={email}
-            onChange={e => setEmail(e.target.value)}
-            placeholder={en ? 'Enter email' : 'ইমেইল লিখুন'} required />
-          <label>{en ? 'Password' : 'পাসওয়ার্ড'}</label>
-          <input type="password" value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder={en ? 'Enter password' : 'পাসওয়ার্ড লিখুন'} minLength={6} required />
-         {mode === 'signup' && (<>
-  <label>{en ? 'Referral Code (if any)' : 'রেফারেল কোড (যদি থাকে)'}</label>
-  <input type="text" value={refCode}
-    onChange={e => setRefCode(e.target.value)}
-    placeholder={en ? 'e.g. URHAS3959' : 'যেমন: URHAS3959'} />
-</>)} <button className="primary-btn" disabled={loading}>
-            {loading ? (en ? 'Please wait...' : 'অনুগ্রহ করে অপেক্ষা করুন...') : mode === 'login' ? (en ? 'Login' : 'লগইন') : (en ? 'Create Account' : 'অ্যাকাউন্ট তৈরি করুন')}
-          </button>
-        </form>
-
-        <div className="or-divider">{en ? 'or' : 'অথবা'}</div>
-        <button className="google-btn" onClick={googleLogin}>
-          {en ? 'G Continue with Google' : 'G Google দিয়ে চালিয়ে যান'}
-        </button>
-        {message && <div className="login-message">{message}</div>}
-      </div>
-        <div style={{ marginTop: 18, color: '#a7f3d0', fontWeight: 800, fontSize: 13, textAlign: 'center' }}>{en ? '🎮 Games · 📋 Tasks · 🎡 Spin · 👥 Refer 50 coins' : '🎮 গেম · 📋 টাস্ক · 🎡 Spin · 👥 Refer ৫০ কয়েন'}</div>
       </div>
     </div>
   );
