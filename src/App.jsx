@@ -2393,7 +2393,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [recentEarners, setRecentEarners] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 const [installPrompt, setInstallPrompt] = useState(null);
 const [installDismissed, setInstallDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-install-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
@@ -2811,6 +2811,13 @@ async function loadLiveActs() {
   } catch (e) { /* ticker how-to text dekhabe */ }
 }
 useEffect(() => { loadLiveActs(); const t = setInterval(loadLiveActs, 60000); return () => clearInterval(t); }, []);
+async function loadRecentEarners() {
+  try {
+    const { data, error } = await supabase.rpc('get_recent_earners');
+    if (!error && data?.success && Array.isArray(data.earners)) setRecentEarners(data.earners);
+  } catch (e) {}
+}
+useEffect(() => { loadRecentEarners(); const t = setInterval(loadRecentEarners, 60000); return () => clearInterval(t); }, []);
 async function loadOnlineUsers() {
   try {
     const { data, error } = await supabase.rpc('get_online_users');
@@ -2998,8 +3005,20 @@ async function submitWithdraw() {
         </div>
       </div>
       <div style={{ background: 'linear-gradient(90deg,#04231a,#065f46,#04231a)', color: '#a7f3d0', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #0aa15f' }}>
-        <div style={{ display: 'inline-block', animation: 'sottoTicker 34s linear infinite' }}>
-          <span>{(() => { const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে' }; const items = liveActs.length > 0 ? liveActs.map(a => `🔥 একজন ইউজার ${srcBn[a.source_type] || '🪙 ইনকাম করে'} +${a.coins_delta} কয়েন পেলেন`) : ['💡 কিভাবে ইনকাম করবেন: 🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন', '📋 টাস্ক করুন — কাজ শেষে কয়েন', '🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন', '🎁 প্রতিদিন ডেইলি বোনাস নিন', '🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন', '👥 বন্ধুকে রেফার করুন — বোনাস পান', '🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
+        <div style={{ display: 'inline-flex', alignItems: 'center', animation: 'sottoTicker 34s linear infinite' }}>
+          {recentEarners.length > 0 ? [...recentEarners, ...recentEarners].map((a, i) => {
+            const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', checkin: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে', post_income: '📝 পোস্ট থেকে', post_gift: '🎁 গিফট পেয়ে' };
+            return (
+              <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginRight: 34 }}>
+                {a.avatar_url
+                  ? <img src={a.avatar_url} alt="" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #facc15', verticalAlign: 'middle' }} />
+                  : <span style={{ width: 24, height: 24, borderRadius: '50%', background: 'linear-gradient(145deg,#f59e0b,#facc15)', color: '#451a03', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 12, border: '1.5px solid #facc15' }}>{(a.name || 'U').trim().charAt(0).toUpperCase()}</span>}
+                <span style={{ color: '#fff' }}>{a.name}</span>
+                <span>{srcBn[a.source_type] || '🪙 ইনকাম করে'}</span>
+                <span style={{ color: '#facc15', fontWeight: 900 }}>+{a.coins} কয়েন পেলেন</span>
+              </span>
+            );
+          }) : <span>{(() => { const items = ['💡 কিভাবে ইনকাম করবেন: 🎮 গেম খেলুন — ১ মিনিটে ১ কয়েন', '📋 টাস্ক করুন — কাজ শেষে কয়েন', '🎬 ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন', '🎁 প্রতিদিন ডেইলি বোনাস নিন', '🎡 লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন', '👥 বন্ধুকে রেফার করুন — বোনাস পান', '🪙 ১০ কয়েন = ১ টাকা, বিকাশ/নগদে তুলুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>}
         </div>
       </div>
 {showLevelPopup && (
