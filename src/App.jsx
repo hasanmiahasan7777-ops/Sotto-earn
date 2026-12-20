@@ -5709,6 +5709,18 @@ async function loadAdminReferrals() {
 useEffect(() => {
   if (userRole === 'admin' && adminTab === 'referrals') loadAdminReferrals();
 }, [userRole, adminTab]);
+const [annTitle, setAnnTitle] = useState('');
+const [annMsg, setAnnMsg] = useState('');
+const [annBusy, setAnnBusy] = useState(false);
+async function sendAnnouncement() {
+  if (!annTitle.trim() || !annMsg.trim()) { alert('Title ar message likho'); return; }
+  if (!confirm('Sob user ke ei announcement pathabe?')) return;
+  setAnnBusy(true);
+  const { data, error } = await supabase.rpc('admin_send_announcement', { p_title: annTitle, p_message: annMsg });
+  setAnnBusy(false);
+  if (!error && data?.success) { alert('✅ ' + data.sent + ' jon user ke pathano hoise'); setAnnTitle(''); setAnnMsg(''); }
+  else alert(data?.message || error?.message || 'Hoy nai');
+}
 const [limitPick, setLimitPick] = useState(null);
 const [usersLoading, setUsersLoading] = useState(false);
 const [userSearch, setUserSearch] = useState('');
@@ -5761,6 +5773,14 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>Pending Task</span>
   </div>
   <div className="admin-stat admin-stat-ok">
+    <strong>{adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).length}</strong>
+    <span>আজকে Join</span>
+  </div>
+  <div className="admin-stat">
+    <strong>{adminUsers.length}</strong>
+    <span>মোট User</span>
+  </div>
+  <div className="admin-stat admin-stat-ok">
     <strong>🛡️</strong>
     <span>Admin Active</span>
   </div>
@@ -5773,7 +5793,7 @@ const filteredUsers = adminUsers.filter((u) =>
         {[
           ['tasks', '📋', 'টাস্ক'],
           ['support', '💬', 'সাপোর্ট চ্যাট'],
-          ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার'], ['issues', '⚠️', 'User Issue']] : []),
+          ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার'], ['issues', '⚠️', 'User Issue'], ['announce', '📢', 'Announcement']] : []),
         ].map(([k, icon, label]) => (
           <button key={k} onClick={() => { setAdminTab(k); if (k === 'issues') loadUserIssues(); }} style={{ padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
             <span style={{ fontSize: 28, lineHeight: 1 }}>{icon}</span>
@@ -5848,7 +5868,7 @@ const filteredUsers = adminUsers.filter((u) =>
     ))}
   </div>
 </>)}</>)}
-{adminTab === 'users' && (<><h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন)</h2>
+{adminTab === 'users' && (<><h2 style={{ marginTop: '24px' }}>👥 ইউজার লিস্ট ({adminUsers.length} জন) · আজকে join {adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).length} জন</h2>
 <input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
 <button className="admin-refresh" onClick={loadAdminUsers} disabled={usersLoading}>{usersLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
 {usersLoading ? (
@@ -5894,6 +5914,14 @@ const filteredUsers = adminUsers.filter((u) =>
     })}
   </div>
 )}</>)}
+{adminTab === 'announce' && (<><h2 style={{ marginTop: '24px' }}>📢 সব User-কে Announcement</h2>
+<div className="admin-item">
+  <p style={{ fontWeight: 800 }}>Title লিখো</p>
+  <input type="text" placeholder="যেমন: নতুন Task এসেছে 🎉" value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} style={{ width: '100%', padding: 12, borderRadius: 12, border: '1px solid #d1d5db', marginBottom: 10, boxSizing: 'border-box' }} />
+  <p style={{ fontWeight: 800 }}>Message লিখো</p>
+  <textarea placeholder="যেমন: আজকে TikTok Follow task এসেছে, সবাই করে ২ কয়েন নাও!" value={annMsg} onChange={(e) => setAnnMsg(e.target.value)} rows={4} style={{ width: '100%', padding: 12, borderRadius: 12, border: '1px solid #d1d5db', marginBottom: 12, boxSizing: 'border-box', fontFamily: 'inherit' }} />
+  <button onClick={sendAnnouncement} disabled={annBusy} style={{ width: '100%', padding: 14, borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#059669,#10b981)', color: '#fff', fontWeight: 900, fontSize: 16, cursor: 'pointer', opacity: annBusy ? 0.6 : 1 }}>{annBusy ? 'পাঠানো হচ্ছে...' : '📢 সবাইকে পাঠাও'}</button>
+</div></>)}
 {adminTab === 'issues' && (<><h2 style={{ marginTop: '24px' }}>⚠️ User Issue ({userIssues.length} জন)</h2>
 <button className="admin-refresh" onClick={loadUserIssues} disabled={issuesLoading}>{issuesLoading ? 'লোড হচ্ছে...' : '🔄 রিফ্রেশ'}</button>
 {issuesLoading ? <p>লোড হচ্ছে...</p> : userIssues.length === 0 ? <p className="admin-empty">কোনো issue নাই 🎉</p> : (
