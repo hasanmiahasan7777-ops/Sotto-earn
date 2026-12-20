@@ -26,6 +26,11 @@ async function getDeviceFingerprintHash() {
 // Default Bangla. English mode e DOM text-node dictionary diye translate hoy,
 // Bangla mode e original text ferot ashe. Choice localStorage e save thake.
 const BN_EN = {
+  "পরিমাণ:": "Amount:",
+  "মাধ্যম:": "Method:",
+  "নম্বর": "Number",
+  "Request দিয়েছো:": "Requested:",
+  "Request ID:": "Request ID:",
   "আরো গেম দেখাও": "Show more games",
   "টি বাকি": " left",
   "দেখাও": "Show",
@@ -2562,7 +2567,7 @@ const menuItems = [
 ];
 
 export default function App() {
-  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [recentEarners, setRecentEarners] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topUpdatedAt, setTopUpdatedAt] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
+  const [session, setSession] = useState(null);const [page, setPage] = useState('Home');const [activeGame, setActiveGame] = useState(null);const snakeScoreRef = useRef(0);const [notifs, setNotifs] = useState([]);const [unreadCount, setUnreadCount] = useState(0);const [showNotifs, setShowNotifs] = useState(false);const [openNotif, setOpenNotif] = useState(null);const [wdAmount, setWdAmount] = useState('');const [wdMethod, setWdMethod] = useState('bKash');const [wdNumber, setWdNumber] = useState('');const [wdMsg, setWdMsg] = useState('');const [wdLoading, setWdLoading] = useState(false);const [myWds, setMyWds] = useState([]);const [openWd, setOpenWd] = useState(null);const [livePays, setLivePays] = useState([]);const [liveActs, setLiveActs] = useState([]);const [recentEarners, setRecentEarners] = useState([]);const [onlineUsers, setOnlineUsers] = useState(null);const [topEarners, setTopEarners] = useState(null);const [topUpdatedAt, setTopUpdatedAt] = useState(null);const [topDetail, setTopDetail] = useState(null);const [openOnline, setOpenOnline] = useState(null);const [showLevelPopup, setShowLevelPopup] = useState(false);const [myLevel, setMyLevel] = useState(null);const [chatTarget, setChatTarget] = useState(null);const [msgUnread, setMsgUnread] = useState(0);const [levelDetail, setLevelDetail] = useState(null);const [checkin, setCheckin] = useState(null);const [checkinClaiming, setCheckinClaiming] = useState(false);const [checkinMsg, setCheckinMsg] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 const [installPrompt, setInstallPrompt] = useState(null);
 const [installDismissed, setInstallDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-install-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
@@ -3696,7 +3701,7 @@ async function submitWithdraw() {
   <div style={{ background: '#0f172a', borderRadius: 20, padding: 16, marginTop: 18 }}>
     <div style={{ fontWeight: 900, fontSize: 18, color: '#fde68a', marginBottom: 12 }}>✦ উত্তোলনের ইতিহাস</div>
     {myWds.length === 0 ? <EmptyState icon="💸" title="এখনো কোনো উত্তোলন নাই।" sub="কয়েন জমলেই প্রথম উত্তোলন এখানে দেখা যাবে।" /> : myWds.map((w, wi) => (
-      <div key={w.id} style={{ background: 'linear-gradient(135deg,#1e293b,#334155)', border: wi === 0 ? '1px solid #f5b301' : '1px solid #334155', borderRadius: 20, padding: 16, color: '#fff', marginBottom: 10, boxShadow: '0 12px 28px rgba(0,0,0,.35)' }}>
+      <div key={w.id} onClick={() => setOpenWd(openWd === w.id ? null : w.id)} style={{ background: 'linear-gradient(135deg,#1e293b,#334155)', border: wi === 0 ? '1px solid #f5b301' : '1px solid #334155', borderRadius: 20, padding: 16, color: '#fff', marginBottom: 10, boxShadow: '0 12px 28px rgba(0,0,0,.35)', cursor: 'pointer' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0, overflow: 'hidden', padding: 6, boxSizing: 'border-box' }}>{w.method === 'Binance' ? <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Binance_logo.svg/250px-Binance_logo.svg.png" alt="Binance" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : w.method === 'bKash' ? <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/BKash_Logo_%28bangla%29.svg/250px-BKash_Logo_%28bangla%29.svg.png" alt="bKash" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : w.method === 'Nagad' ? <img src="https://images.seeklogo.com/logo-png/35/1/nagad-logo-png_seeklogo-355240.png" alt="Nagad" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : '📲'}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -3708,6 +3713,16 @@ async function submitWithdraw() {
             <div style={{ color: w.status === 'approved' ? '#4ade80' : w.status === 'rejected' ? '#f87171' : '#fbbf24', fontWeight: 900, fontSize: 12 }}>{w.status === 'approved' ? '✅ পেইড / অনুমোদিত' : w.status === 'rejected' ? '❌ বাতিল' : '⏳ রিভিউ চলছে'}</div>
           </div>
         </div>
+        {openWd === w.id && (
+          <div style={{ marginTop: 14, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.14)', borderRadius: 14, padding: 14, display: 'grid', gap: 8, fontSize: 14 }}>
+            <div>💸 <b>পরিমাণ:</b> ৳{Number(w.amount_taka).toLocaleString('en-US')}</div>
+            <div>🏦 <b>মাধ্যম:</b> {w.method}</div>
+            <div>{w.method === 'Binance' ? '🆔' : '📱'} <b>{w.method === 'Binance' ? 'Binance UID / Email' : 'নম্বর'}:</b> {w.number || '—'}</div>
+            <div>📅 <b>Request দিয়েছো:</b> {new Date(w.created_at).toLocaleString('bn-BD')}</div>
+            <div>📌 <b>Status:</b> {w.status === 'approved' ? '✅ পেইড / অনুমোদিত' : w.status === 'rejected' ? '❌ বাতিল' : '⏳ রিভিউ চলছে'}</div>
+            <div>🧾 <b>Request ID:</b> {String(w.id).slice(0, 8)}</div>
+          </div>
+        )}
       </div>
     ))}
   </div>
