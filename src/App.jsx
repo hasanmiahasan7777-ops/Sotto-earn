@@ -6310,7 +6310,7 @@ async function loadAdminUsers() {
 }
 
 useEffect(() => {
-  if (userRole === 'admin') loadAdminUsers();
+  if (userRole === 'admin') { loadAdminUsers(); loadUserIssues(); }
 }, [userRole]);
 
 const filteredUsers = adminUsers.filter((u) =>
@@ -6354,7 +6354,7 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>Admin Active</span>
   </div>
 </div>
-<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); } }} disabled={loading}>
+<button className="admin-refresh" onClick={() => { loadPending(); if (userRole === 'admin') { loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); loadUserIssues(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
       {/* Admin top menu — professional tabs */}
@@ -6363,12 +6363,16 @@ const filteredUsers = adminUsers.filter((u) =>
           ['tasks', '📋', 'টাস্ক'],
           ['support', '💬', 'সাপোর্ট চ্যাট'],
           ...(userRole === 'admin' ? [['monetization', '💰', 'Monetization'], ['referrals', '👥', 'রেফারেল'], ['users', '👤', 'ইউজার'], ['stats', '📊', 'হিসাব'], ['coins', '🪙', 'কয়েন রিপোর্ট'], ['deposits', '🏦', 'ডিপোজিট'], ['work', '👷', 'অর্ডার কাজ'], ['withdrawals', '💸', 'উইথড্রয়াল'], ['orders', '🛍️', 'সার্ভিস অর্ডার'], ['issues', '⚠️', 'User Issue'], ['announce', '📢', 'Announcement']] : []),
-        ].map(([k, icon, label]) => (
-          <button key={k} onClick={() => { setAdminTab(k); if (k === 'issues') loadUserIssues(); }} style={{ padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
+        ].map(([k, icon, label]) => {
+          const badge = { tasks: items.length, deposits: deposits.length, withdrawals: pendingWds.filter((w) => w.status === 'pending').length, orders: orders.filter((o) => o.status === 'pending').length, work: orders.filter((o) => o.status === 'pending').length, issues: userIssues.filter((i) => i.status !== 'resolved' && i.status !== 'closed').length }[k] || 0;
+          return (
+          <button key={k} onClick={() => { setAdminTab(k); if (k === 'issues') loadUserIssues(); }} style={{ position: 'relative', padding: '16px 6px 13px', borderRadius: 18, border: adminTab === k ? '2px solid #facc15' : '2px solid #d1fae5', fontWeight: 900, fontSize: 13, cursor: 'pointer', background: adminTab === k ? 'linear-gradient(145deg,#065f46,#059669)' : 'linear-gradient(145deg,#ffffff,#ecfdf5)', color: adminTab === k ? '#fff' : '#065f46', boxShadow: adminTab === k ? '0 8px 20px rgba(5,150,105,0.35)' : '0 4px 12px rgba(6,95,70,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7 }}>
+            {badge > 0 && <span style={{ position: 'absolute', top: -8, right: -6, minWidth: 24, height: 24, padding: '0 7px', borderRadius: 999, background: 'linear-gradient(135deg,#ef4444,#dc2626)', color: '#fff', fontSize: 13, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #fff', boxShadow: '0 4px 10px rgba(220,38,38,0.45)', zIndex: 2 }}>{badge > 99 ? '99+' : badge}</span>}
             <span style={{ fontSize: 28, lineHeight: 1 }}>{icon}</span>
             <span>{label}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
 
       {message && <p className="admin-message">{message}</p>}
