@@ -6500,8 +6500,10 @@ if (!result.error && refCode.trim()) {
         <div style={{ background: '#022c22', border: '1.5px solid rgba(250,204,21,.55)', borderRadius: 22, overflow: 'hidden', display: 'flex', boxShadow: '0 30px 60px rgba(0,0,0,.65)' }}>
           <div className="se-welcome" style={{ flex: 1.05, background: 'linear-gradient(140deg,#065f46,#059669 55%,#10b981)', clipPath: 'polygon(0 0,100% 0,72% 100%,0 100%)', padding: '34px 44px 34px 24px', color: '#fff', animation: 'seSlideL .7s both' }}>
             <div style={{ fontSize: 44, display: 'inline-block', animation: 'seFloat 2.6s ease-in-out infinite' }}>🪙</div>
-            <div className="se-wtitle" style={{ fontSize: 27, fontWeight: 900, marginTop: 8 }}>WELCOME!</div>
-            <div style={{ fontWeight: 700, color: '#d1fae5', marginTop: 6, fontSize: 14, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, letterSpacing: 4, color: '#fde68a', fontWeight: 700, marginTop: 10 }}>✦ PREMIUM ✦</div>
+            <div className="se-wtitle" style={{ fontSize: 31, fontWeight: 900, letterSpacing: 1, marginTop: 4, textShadow: '0 3px 14px rgba(0,0,0,.4)' }}>WELCOME!</div>
+            <div style={{ width: 52, height: 3, background: 'linear-gradient(90deg,#facc15,transparent)', borderRadius: 99, margin: '12px 0' }}></div>
+            <div style={{ fontWeight: 700, color: '#ecfdf5', fontSize: 15, lineHeight: 1.65 }}>
               {en ? <>Welcome to SottoEarn.<br />Earn coins,<br />get rewards.</> : <>SottoEarn-এ স্বাগতম।<br />কয়েন আয় করুন,<br />পুরস্কার পান।</>}
             </div>
             <div style={{ marginTop: 18, fontWeight: 900, fontSize: 13, color: '#fef9c3' }}>
@@ -6509,7 +6511,7 @@ if (!result.error && refCode.trim()) {
             </div>
           </div>
           <div style={{ flex: 1, padding: '30px 24px 28px 8px', color: '#fff', animation: 'seSlideR .7s .15s both', minWidth: 0 }}>
-            <div style={{ fontSize: 23, fontWeight: 900, textAlign: 'center', marginBottom: 18, background: 'linear-gradient(90deg,#fde68a,#facc15,#fff7cc,#facc15)', backgroundSize: '200% 100%', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', animation: 'seShim 3.5s linear infinite' }}>
+            <div style={{ fontSize: 27, fontWeight: 900, textAlign: 'center', marginBottom: 20, background: 'linear-gradient(90deg,#fde68a,#facc15,#fff7cc,#facc15)', backgroundSize: '200% 100%', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', animation: 'seShim 3.5s linear infinite' }}>
               {mode === 'login' ? (en ? 'Login' : 'লগইন') : (en ? 'Sign Up' : 'সাইন আপ')}
             </div>
             <form onSubmit={submit}>
