@@ -6054,12 +6054,23 @@ const filteredUsers = adminUsers.filter((u) =>
             <button onClick={() => setUserAnalysis(null)} style={{ border: 'none', background: 'rgba(255,255,255,0.25)', color: '#fff', borderRadius: 10, padding: '6px 12px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
           </div>
           <p style={{ margin: '6px 0 0', opacity: 0.9 }}>📧 {userAnalysis.email}</p>
+          <p style={{ margin: '4px 0 0', opacity: 0.95, fontWeight: 800 }}>🌍 কোথা থেকে এসেছে: {userAnalysis.source === 'tiktok' ? '🎵 TikTok' : userAnalysis.source === 'facebook' ? '📘 Facebook' : userAnalysis.source === 'google' ? '🔍 Google Search' : userAnalysis.source === 'youtube' ? '▶️ YouTube' : userAnalysis.source === 'telegram' ? '✈️ Telegram' : userAnalysis.source === 'instagram' ? '📸 Instagram' : userAnalysis.source === 'referral link' ? '👥 Referral Link' : userAnalysis.source === 'sottotrend blog' ? '📰 SottoTrend Blog' : userAnalysis.source === 'direct / app' ? '📱 Direct / App' : userAnalysis.source && userAnalysis.source !== 'unknown' ? '🌐 ' + userAnalysis.source : '❓ জানা নাই (আগের user)'}</p>
+          {userAnalysis.joined_at && <p style={{ margin: '4px 0 0', opacity: 0.9 }}>📅 Join: {new Date(userAnalysis.joined_at).toLocaleString('bn-BD')} · {userAnalysis.provider === 'google' ? '🔵 Google' : '✉️ Email'}{userAnalysis.is_verified ? ' · ✔️ Verified' : ''}{userAnalysis.is_limited ? ' · 🚫 Limited' : ''}</p>}
+          <p style={{ margin: '4px 0 0', opacity: 0.9 }}>{userAnalysis.last_seen_at && (Date.now() - new Date(userAnalysis.last_seen_at).getTime()) < 5 * 60 * 1000 ? '● এখন Active আছে' : '⚪ Offline' + (userAnalysis.last_seen_at ? ' — শেষ: ' + new Date(userAnalysis.last_seen_at).toLocaleString('bn-BD') : '')}</p>
         </div>
         <div style={{ padding: 16 }}>
         <div style={{ background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: 14, padding: 14, textAlign: 'center' }}>
           <p style={{ margin: 0, fontSize: 13, color: '#92400e', fontWeight: 700 }}>💰 মোট আয়</p>
           <p style={{ margin: '4px 0 0', fontSize: 26, fontWeight: 900, color: '#78350f' }}>{userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0)} কয়েন</p>
           <p style={{ margin: '2px 0 0', fontWeight: 800, color: '#92400e' }}>৳{(userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0) / 10).toFixed(1)}</p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
+          {[['🪙 এখন Balance', (userAnalysis.balance || 0) + ' কয়েন'], ['👥 Referral', (userAnalysis.referrals_total || 0) + ' জন (Verified ' + (userAnalysis.referrals_verified || 0) + ')'], ['📋 Task Approved', (userAnalysis.tasks_approved || 0) + ' টা (Pending ' + (userAnalysis.tasks_pending || 0) + ')'], ['💸 Withdrawal', (userAnalysis.withdrawals_count || 0) + ' বার — ৳' + (userAnalysis.withdrawals_taka || 0)], ['📝 Post', (userAnalysis.posts_count || 0) + ' টা'], ['👥 Follower', (userAnalysis.followers_count || 0) + ' জন']].map(([label, val]) => (
+            <div key={label} style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: '10px 12px' }}>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: '#065f46' }}>{label}</p>
+              <p style={{ margin: '3px 0 0', fontWeight: 900, color: '#022c22' }}>{val}</p>
+            </div>
+          ))}
         </div>
         <h4 style={{ margin: '18px 0 8px', background: '#ecfdf5', color: '#065f46', padding: '8px 12px', borderRadius: 10 }}>📊 সব সময় — কিভাবে কত কয়েন</h4>
         {userAnalysis.sources.length === 0 ? <p>এখনো কোনো কয়েন আয় নাই।</p> : userAnalysis.sources.map((s, i) => (
