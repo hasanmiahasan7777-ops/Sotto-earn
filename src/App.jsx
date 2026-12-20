@@ -187,6 +187,11 @@ const BN_EN = {
   'বিজ্ঞাপন দেখুন এবং পুরস্কার আয় করুন': 'Watch ads and earn rewards',
   'ভিডিও দেখুন': 'Watch Video',
   'টেলিগ্রাম জয়েন করো': 'Join Telegram',
+  'টিকটক ফলো করো': 'Follow on TikTok',
+  'টিকটক ফলো': 'TikTok Follow',
+  'আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও': 'Follow our TikTok @sottoearn and send a screenshot',
+  'অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে': 'Get 2 coins after admin approval',
+  'জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।': 'Submitted! ✅ You will get 2 coins after admin approval.',
   'টেলিগ্রাম জয়েন': 'Telegram Join',
   'আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও': 'Join our Telegram channel and send a screenshot',
   'স্ক্রিনশট বাছাই হয়েছে': 'Screenshot selected',
@@ -2475,6 +2480,11 @@ const [totalCoins, setTotalCoins] = useState(0);const [userRole, setUserRole] = 
 const [tgMsg, setTgMsg] = useState('');
 const [tgLoading, setTgLoading] = useState(false);
 const [tgDone, setTgDone] = useState(false);
+const [ttFile, setTtFile] = useState(null);
+const [ttMsg, setTtMsg] = useState('');
+const [ttLoading, setTtLoading] = useState(false);
+const [ttDone, setTtDone] = useState(false);
+useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1); if (data && data.length > 0) { setTtDone(true); setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1); if (data && data.length > 0) { setTgDone(true); setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
@@ -2877,6 +2887,25 @@ async function submitWithdraw() {
   setTgMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।');
   setTgFile(null);
   setTgDone(true);
+  }
+  async function submitTikTokFollow() {
+  if (!ttFile) { setTtMsg('স্ক্রিনশট দাও'); return; }
+  setTtLoading(true);
+  setTtMsg('স্ক্রিনশট আপলোড হচ্ছে...');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { setTtMsg('লগইন করো'); setTtLoading(false); return; }
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1);
+  if (existing && existing.length > 0) { setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTtDone(true); setTtLoading(false); return; }
+  const path = `${user.id}/${Date.now()}_${ttFile.name}`;
+  const { error: upErr } = await supabase.storage.from('proofs').upload(path, ttFile);
+  if (upErr) { setTtMsg(upErr.message); setTtLoading(false); return; }
+  const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
+  const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: 'f561e7f1-c943-40fd-9463-92bd8ae4fbda', proof: proofUrl, status: 'pending' });
+  setTtLoading(false);
+  if (error) { setTtMsg(error.message.includes('duplicate') || error.message.includes('unique') ? 'তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।' : error.message); if (error.message.includes('duplicate') || error.message.includes('unique')) setTtDone(true); return; }
+  setTtMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।');
+  setTtFile(null);
+  setTtDone(true);
   }
   async function logout() {
     await supabase.auth.signOut();
@@ -3331,6 +3360,27 @@ async function submitWithdraw() {
       {tgDone ? '✅ জমা হয়েছে' : tgLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
     </button>
     {tgMsg && <p>{tgMsg}</p>}
+  </div>
+</div>
+
+<div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+  <div>
+    <h3>🎵 টিকটক ফলো</h3>
+    <p>আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।</p>
+    <strong>+২ কয়েন</strong>
+  </div>
+<div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+    <button onClick={() => window.open('https://www.tiktok.com/@sottoearn', '_blank')}>
+      🎵 টিকটক ফলো করো
+    </button>
+    <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
+      {ttFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
+      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => setTtFile(e.target.files?.[0] || null)} />
+    </label>
+    <button onClick={submitTikTokFollow} disabled={ttLoading || ttDone}>
+      {ttDone ? '✅ জমা হয়েছে' : ttLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
+    </button>
+    {ttMsg && <p>{ttMsg}</p>}
   </div>
 </div>
 
