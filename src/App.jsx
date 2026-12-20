@@ -686,6 +686,7 @@ function bnToEn(str) {
     // Dynamic Binance min (live dollar rate) — number bodlay, tai pattern replace
     out = out.replace(/টাকার পরিমাণ \(কমপক্ষে ৳([০-৯0-9]+) = \$1\)/g, (m, d) => 'Amount (minimum ৳' + bnDigitsToEn(d) + ' = $1)');
     out = out.replace(/Binance এ কমপক্ষে ৳([০-৯0-9]+) \(\$1\) তুলতে পারবে/g, (m, d) => 'Minimum Binance withdrawal is ৳' + bnDigitsToEn(d) + ' ($1)');
+    out = bnDigitsToEn(out);
     if (bnEnCache.size > 2000) bnEnCache.clear();
     bnEnCache.set(str, out);
     return out;
@@ -3662,10 +3663,10 @@ async function submitWithdraw() {
   <AdminPanel userRole={userRole} />
 )}{page === 'Wallet' && (<>
   <div className="wallet-card">
-  <span>মোট ব্যালেন্স</span>
+  <span style={{ color: '#ecfdf5', fontWeight: 800 }}>মোট ব্যালেন্স</span>
   <h1>৳ {(walletCoins / 10).toFixed(2)}</h1>
-  <p>{walletCoins} কয়েন</p>
-  <small>১০ কয়েন = ৳১</small>
+  <p style={{ color: '#fef9c3', fontWeight: 900, fontSize: 19 }}>🪙 {walletCoins} কয়েন</p>
+  <small style={{ color: '#d1fae5', fontWeight: 800 }}>১০ কয়েন = ৳১</small>
 </div><div className="wallet-options">
     <button className="wallet-option wallet-option-deposit" onClick={() => setPage('Deposit')}>
       💰 ডিপোজিট
