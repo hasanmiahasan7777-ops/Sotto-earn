@@ -62,6 +62,10 @@ const BN_EN = {
   "টি বাকি": " left",
   "দেখাও": "Show",
   "জানা নাই (আগের user)": "Unknown (old user)",
+  "কমেন্ট": "Comment",
+  "শেয়ার": "Share",
+  "রিপোস্ট": "Repost",
+  "গিফট": "Gift",
   "টা": "",
   "জন": "people",
   "জানা নাই (user আবার ঢুকলে আসবে)": "Unknown (will appear when the user returns)",
@@ -662,8 +666,8 @@ const BN_EN = {
   'ফিড লোড হচ্ছে...': 'Loading feed...',
   'ফিড লোড হয়নি': 'Feed could not load',
   'লাইক': 'Likes',
-  'কমেন্ট': 'Comments',
-  'শেয়ার': 'Shares',
+  'কমেন্ট': 'Comment',
+  'শেয়ার': 'Share',
   'কমেন্ট লিখো...': 'Write a comment...',
   'কমেন্ট লোড হচ্ছে...': 'Loading comments...',
   'এখনো কোনো কমেন্ট নাই। প্রথম কমেন্টটা করো!': 'No comments yet. Be the first to comment!',
@@ -690,7 +694,7 @@ const BN_EN = {
   'রিলস': 'Reels',
   'সবার ছবি, ভিডিও আর রিলস দেখো।': 'See everyone\'s photos, videos and reels.',
   'ট্রেন্ডিং': 'Trending',
-  'রিপোস্ট': 'Reposts',
+  'রিপোস্ট': 'Repost',
   'রিপোস্ট করেছে': 'reposted this',
   'তুমি রিপোস্ট করেছো': 'You reposted this',
   'রিপোস্ট হয়েছে!': 'Reposted!',
@@ -1687,9 +1691,9 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
 
   const actionBtn = (active) => ({
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-    padding: '10px 4px', borderRadius: 12, border: 'none', cursor: 'pointer',
+    padding: '9px 2px', borderRadius: 12, border: 'none', cursor: 'pointer',
     background: active ? '#e7f3ff' : 'transparent',
-    color: active ? '#1877f2' : '#65676b', fontSize: 13, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
+    color: active ? '#1877f2' : '#65676b', fontSize: 12, fontWeight: 900, minWidth: 0, whiteSpace: 'nowrap',
   });
 
   return (
@@ -1725,7 +1729,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           <button onClick={() => { setCaptionDraft(captionText); setEditingCaption(!editingCaption); }} aria-label="পোস্ট এডিট" title="পোস্ট এডিট"
             style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1877f2', fontSize: 15, cursor: 'pointer', flexShrink: 0 }}>✏️</button>
         )}
-        {(post.is_mine || isAdmin) && (
+        {isAdmin && (
           <button onClick={deletePost} disabled={busy === 'delete'} aria-label="পোস্ট মুছো" title="পোস্ট মুছো"
             style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 15, cursor: 'pointer', flexShrink: 0 }}>
             {busy === 'delete' ? '⏳' : '🗑️'}
@@ -1768,7 +1772,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
         </div>
       )}
       <div style={{ display: 'flex', gap: 4, padding: '4px 10px 6px', margin: '0 8px', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
-        <button onClick={toggleLike} style={{ ...actionBtn(liked), background: liked ? '#1877f2' : 'transparent', color: liked ? '#fff' : '#65676b' }}>👍 {liked ? 'Liked' : 'Like'} · {toBnNum(likeCount)}</button>
+        <button onClick={toggleLike} style={{ ...actionBtn(liked), background: liked ? '#1877f2' : 'transparent', color: liked ? '#fff' : '#65676b' }}>👍 {liked ? 'Liked' : 'Like'}</button>
         <button onClick={toggleComments} style={actionBtn(showComments)}>💬 কমেন্ট</button>
         <button onClick={sharePost} style={actionBtn(false)}>↗️ শেয়ার</button>
         {!post.is_mine && (
