@@ -566,7 +566,7 @@ const BN_EN = {
   'লগইন দিন': 'Login days',
   'অনুমোদিত টাস্ক': 'Approved tasks',
   'প্রতিদিন চেক-ইন': 'Daily Check-in',
-  'টানা ৭ দিন চেক-ইন করলেই বেশি বোনাস': 'Check in 7 days in a row for a bigger bonus',
+  'প্রতিদিন চেক-ইন করলেই ২ কয়েন বোনাস': 'Check in 7 days in a row for a bigger bonus',
   'আজকের চেক-ইন নাও': "Claim today's check-in",
   'আজকের চেক-ইন নেওয়া হয়েছে': "Today's check-in claimed",
   'দিন': 'Day',
@@ -968,7 +968,7 @@ function EmptyState({ icon = '📭', title, sub }) {
     </div>
   );
 }
-const CHECKIN_REWARDS = [5, 5, 10, 10, 15, 20, 30];
+const CHECKIN_REWARDS = [2, 2, 2, 2, 2, 2, 2];
 async function sendChromePush(subs, title, message) {
   try {
     if (!subs || !subs.length) return;
@@ -986,7 +986,7 @@ function CheckinCalendar({ status, claiming, onClaim, msg }) {
       <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div>
           <strong style={{ fontSize: 18, display: 'flex', alignItems: 'center', gap: 8 }}>📅 প্রতিদিন চেক-ইন</strong>
-          <small style={{ color: '#a7f3d0', fontSize: 12.5 }}>টানা ৭ দিন চেক-ইন করলেই বেশি বোনাস</small>
+          <small style={{ color: '#a7f3d0', fontSize: 12.5 }}>প্রতিদিন চেক-ইন করলেই ২ কয়েন বোনাস</small>
         </div>
         <span style={{ padding: '5px 12px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontSize: 12.5, fontWeight: 900, boxShadow: '0 4px 14px rgba(250,204,21,.5)' }}>🔥 {toBnNum(streak)} দিন</span>
       </div>
@@ -1017,7 +1017,7 @@ const FAQ_ITEMS = [
   ['📋 টাস্কের কয়েন কখন পাবো?', 'টাস্কের প্রমাণ (স্ক্রিনশট) জমা দিলে অ্যাডমিন যাচাই করে অনুমোদন দিলে কয়েন ব্যালেন্সে যোগ হবে। ভুল বা নকল প্রমাণ দিলে টাস্ক বাতিল হতে পারে।'],
   ['🎡 লাকি স্পিন কয়বার ঘুরানো যায়?', 'প্রতি ২৪ ঘণ্টায় ৩ বার ফ্রি স্পিন। সর্বোচ্চ ১০ কয়েন পর্যন্ত জিততে পারবে।'],
   ['👥 রেফার করলে কত পাবো?', 'তোমার লিংকে বন্ধু যোগ দিয়ে Verified হলে (৩ দিন লগইন + ৩টি অনুমোদিত টাস্ক) তুমি ৫০ কয়েন পাবে। বন্ধুও স্বাগত বোনাস পাবে।'],
-  ['📅 প্রতিদিন চেক-ইন কি?', 'প্রতিদিন অ্যাপে এসে চেক-ইন নিলে বোনাস বাড়তে থাকে — দিন ১ থেকে ৭ পর্যন্ত ৫, ৫, ১০, ১০, ১৫, ২০, ৩০ কয়েন। একদিন মিস করলে আবার দিন ১ থেকে শুরু হবে।'],
+  ['📅 প্রতিদিন চেক-ইন কি?', 'প্রতিদিন অ্যাপে এসে চেক-ইন নিলে প্রতিদিন ২ কয়েন বোনাস পাবে।'],
   ['✔️ Verified ব্যাজ কিভাবে পাবো?', 'Verified ব্যাজ অ্যাডমিন দেয়। নিয়মিত সক্রিয় থাকো, সঠিকভাবে টাস্ক করো — অ্যাডমিন যোগ্য মনে করলে ব্যাজ দেবে।'],
   ['💬 সমস্যা হলে কোথায় বলবো?', 'মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠাও। সাপোর্ট টিম রিপ্লাই করবে।'],
 ];
