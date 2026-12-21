@@ -2810,6 +2810,7 @@ async function claimCheckin() {
   setCheckinClaiming(false);
 }
 useEffect(() => { if (page === 'Profile') { loadProfile(); loadMyLevel(); } if (page === 'Withdraw' || page === 'Wallet') loadMyWds(); if (page === 'Home' || page === 'Bonus') loadCheckin(); }, [page]);
+useEffect(() => { if (session) { supabase.rpc('set_current_page', { p_page: page }).then(() => {}, () => {}); } }, [page, session]);
 useEffect(() => {
   if (!session) return;
   const heartbeat = async () => {
@@ -6262,7 +6263,11 @@ async function openUserAnalysis(uid) {
   setUserAnalysis({ loading: true });
   const { data, error } = await supabase.rpc('get_user_coin_analysis', { p_user_id: uid });
   if (error) { alert(error.message); setUserAnalysis(null); return; }
-  if (data?.success) setUserAnalysis(data);
+  if (data?.success) {
+    let detail = {};
+    try { const r = await supabase.rpc('get_admin_user_detail', { p_user_id: uid }); if (r.data?.success) detail = r.data; } catch (e) {}
+    setUserAnalysis({ ...data, ...detail });
+  }
   else { alert(data?.message || 'লোড হয় নাই'); setUserAnalysis(null); }
 }
 const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ', service_order_refund: '↩️ অর্ডার রিফান্ড', admin_zero_balance: '🚫 অ্যাডমিন ব্যালেন্স 0', withdrawal: '💸 উইথড্রয়াল' };
@@ -6535,7 +6540,7 @@ const filteredUsers = adminUsers.filter((u) =>
   {adminUsers.filter((u) => u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60 * 1000).length === 0
     ? <p style={{ margin: 0, color: '#a7f3d0', fontWeight: 700, fontSize: 13.5 }}>এখন কেউ active নাই। নিচে সবার শেষ active সময় দেওয়া আছে।</p>
     : adminUsers.filter((u) => u.last_seen_at && (Date.now() - new Date(u.last_seen_at).getTime()) < 5 * 60 * 1000).map((u) => (
-      <p key={'act-' + u.id} style={{ margin: '4px 0', color: '#fff', fontWeight: 800, fontSize: 14 }}>● {u.name || 'নাম নাই'} <span style={{ color: '#a7f3d0', fontWeight: 700, fontSize: 12.5 }}>({u.email})</span></p>
+      <button key={'act-' + u.id} onClick={() => openUserAnalysis(u.id)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(167,243,208,0.35)', borderRadius: 10, padding: '8px 10px', margin: '5px 0', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>● {u.name || 'নাম নাই'} <span style={{ color: '#a7f3d0', fontWeight: 700, fontSize: 12.5 }}>({u.email})</span> <span style={{ float: 'right' }}>›</span></button>
     ))}
 </div>
 <input type="text" placeholder="🔍 নাম বা ইমেইল খুঁজো..." value={userSearch} onChange={(e) => setUserSearch(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #d1d5db', marginBottom: '10px' }} />
@@ -6755,6 +6760,15 @@ const filteredUsers = adminUsers.filter((u) =>
           <p style={{ margin: '4px 0 0', color: '#a7f3d0', fontWeight: 900 }}>🌍 কোথা থেকে এসেছে: {userAnalysis.source === 'tiktok' ? '🎵 TikTok' : userAnalysis.source === 'facebook' ? '📘 Facebook' : userAnalysis.source === 'google' ? '🔍 Google Search' : userAnalysis.source === 'youtube' ? '▶️ YouTube' : userAnalysis.source === 'telegram' ? '✈️ Telegram' : userAnalysis.source === 'instagram' ? '📸 Instagram' : userAnalysis.source === 'referral link' ? '👥 Referral Link' : userAnalysis.source === 'sottotrend blog' ? '📰 SottoTrend Blog' : userAnalysis.source === 'direct / app' ? '📱 Direct / App' : userAnalysis.source && userAnalysis.source !== 'unknown' ? '🌐 ' + userAnalysis.source : '❓ জানা নাই (আগের user)'}</p>
           {userAnalysis.joined_at && <p style={{ margin: '4px 0 0', color: '#bfdbfe', fontWeight: 800 }}>📅 Join: {new Date(userAnalysis.joined_at).toLocaleString('bn-BD')} · {userAnalysis.provider === 'google' ? '🔵 Google' : '✉️ Email'}{userAnalysis.is_verified ? ' · ✔️ Verified' : ''}{userAnalysis.is_limited ? ' · 🚫 Limited' : ''}</p>}
           <p style={{ margin: '4px 0 0', color: '#fbcfe8', fontWeight: 800 }}>{userAnalysis.last_seen_at && (Date.now() - new Date(userAnalysis.last_seen_at).getTime()) < 5 * 60 * 1000 ? '● এখন Active আছে' : '⚪ Offline' + (userAnalysis.last_seen_at ? ' — শেষ: ' + new Date(userAnalysis.last_seen_at).toLocaleString('bn-BD') : '')}</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 14, padding: '10px 12px', marginTop: 12 }}>
+            {userAnalysis.avatar_url ? <img src={userAnalysis.avatar_url} alt="" style={{ width: 54, height: 54, borderRadius: '50%', objectFit: 'cover', border: '2.5px solid #f59e0b', flexShrink: 0 }} /> : <div style={{ width: 54, height: 54, borderRadius: '50%', background: 'rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>👤</div>}
+            <div style={{ minWidth: 0 }}>
+              <p style={{ margin: 0, fontWeight: 900, fontSize: 16 }}>{userAnalysis.name || 'নাম নাই'}{userAnalysis.is_verified ? ' ✔️' : ''}</p>
+              <p style={{ margin: '3px 0 0', color: '#d1fae5', fontWeight: 800, fontSize: 13 }}>👥 Follower {userAnalysis.followers_count || 0} জন · 📝 Post {userAnalysis.posts_count || 0} টা</p>
+              <p style={{ margin: '3px 0 0', color: '#bfdbfe', fontWeight: 900, fontSize: 13.5 }}>🌐 IP: {userAnalysis.last_ip || 'জানা নাই'}{userAnalysis.last_ip_country ? ' — ' + String.fromCodePoint(...userAnalysis.last_ip_country.split('').map((c) => 127397 + c.charCodeAt(0))) + ' ' + userAnalysis.last_ip_country : ''}</p>
+              <p style={{ margin: '3px 0 0', color: '#fef9c3', fontWeight: 900, fontSize: 13.5 }}>{userAnalysis.last_seen_at && (Date.now() - new Date(userAnalysis.last_seen_at).getTime()) < 5 * 60 * 1000 ? '👀 এখন কি করতেছে: ' + ({ Home: '🏠 হোমে আছে', Feed: '📸 For You feed দেখতেছে', Tasks: '📋 টাস্ক পেজে আছে', Games: '🎮 গেম খেলতেছে', Wallet: '💳 ওয়ালেটে আছে', Profile: '👤 প্রোফাইলে আছে', Withdraw: '💸 উইথড্রয়ালে আছে', Deposit: '💰 ডিপোজিটে আছে', Messages: '💬 মেসেজে আছে', Live: '🔴 Live দেখতেছে', Bonus: '🎁 বোনাস পেজে আছে', Shopping: '🛒 শপিংয়ে আছে', Online: '🟢 Online list দেখতেছে', Top: '🏆 Top Earner দেখতেছে' }[userAnalysis.current_page] || (userAnalysis.current_page ? '📱 ' + userAnalysis.current_page + ' পেজে আছে' : '📱 app-এ আছে')) : '⚪ এখন Offline' + (userAnalysis.current_page ? ' — শেষ ছিল: ' + userAnalysis.current_page + ' পেজে' : '')}</p>
+            </div>
+          </div>
         </div>
         <div style={{ padding: 16 }}>
         <div style={{ background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: 14, padding: 14, textAlign: 'center' }}>
