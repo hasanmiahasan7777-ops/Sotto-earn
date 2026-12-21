@@ -1462,6 +1462,9 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const [reposted, setReposted] = useState(!!(post.is_reposted || post.reposted_by_me));
   const [repostCount, setRepostCount] = useState(Number(post.repost_count || 0));
   const [reported, setReported] = useState(!!post.reported_by_me);
+  const [showReport, setShowReport] = useState(false);
+  const [reportReason, setReportReason] = useState('18+ / Nudity');
+  const [reportNote, setReportNote] = useState('');
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState(null);
   const [commentText, setCommentText] = useState('');
@@ -1660,13 +1663,12 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
 
   async function reportPost() {
     if (busy || reported) return;
-    const reason = window.prompt('কেন রিপোর্ট করছো? (কারণ লিখো, খালি রাখলেও হবে)', '');
-    if (reason === null) return;
+    const reason = reportReason + (reportNote.trim() ? ' — ' + reportNote.trim() : '');
     setBusy('report'); setMsg('');
     try {
       const { data, error } = await supabase.rpc('report_post', { p_post_id: post.id, p_reason: reason || '' });
       if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
-      setReported(true);
+      setReported(true); setShowReport(false);
       setMsg('রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ!');
     } catch (e) { setMsg('রিপোর্ট হয়নি, আবার চেষ্টা করো'); }
     setBusy('');
@@ -1788,11 +1790,36 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           <button onClick={() => setShowGift(!showGift)} style={{ ...actionBtn(showGift), background: showGift ? 'linear-gradient(135deg,#f59e0b,#facc15)' : 'transparent', color: showGift ? '#451a03' : '#b45309' }}>🎁 গিফট</button>
         )}
         {!post.is_mine && (
-          <button onClick={reportPost} disabled={reported} style={{ ...actionBtn(reported), flex: '0 0 auto', padding: '10px 10px', opacity: reported ? 0.65 : 1 }}>
+          <button onClick={() => setShowReport(true)} disabled={reported} style={{ ...actionBtn(reported), flex: '0 0 auto', padding: '10px 10px', opacity: reported ? 0.65 : 1 }}>
             {reported ? '🚩 রিপোর্ট হয়েছে' : '🚩'}
           </button>
         )}
       </div>
+
+      {showReport && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(2,20,14,0.72)', backdropFilter: 'blur(6px)', zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={() => setShowReport(false)}>
+          <div style={{ background: '#fff', borderRadius: '24px 24px 0 0', width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', borderTop: '3px solid #f59e0b' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ background: 'linear-gradient(150deg,#022c22,#065f46 55%,#0aa15f)', padding: '18px 16px', textAlign: 'center', borderBottom: '3px solid #f59e0b' }}>
+              <p style={{ margin: 0, color: '#fff', fontWeight: 900, fontSize: 22 }}>🚩 Report</p>
+              <p style={{ margin: '4px 0 0', color: '#fde68a', fontWeight: 800 }}>কেন রিপোর্ট করতেছো?</p>
+            </div>
+            <div style={{ padding: 14 }}>
+              {[['🔞','18+ / Nudity','অশ্লীল ছবি বা ভিডিও'],['👊','Violence','মারামারি / রক্ত / ভয়ংকর'],['😡','Harassment','গালি / হুমকি / বিরক্ত করা'],['🗑️','Spam','একই পোস্ট বারবার'],['💸','Scam / Fraud','টাকা হাতানোর ফাঁদ'],['🚫','Hate Speech','ধর্ম/জাতি নিয়ে ঘৃণা'],['📰','False Information','ভুয়া খবর'],['✏️','Other','অন্য কারণ']].map(([emoji, title, sub]) => (
+                <button key={title} onClick={() => setReportReason(title)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '11px 14px', marginBottom: 8, borderRadius: 16, cursor: 'pointer', border: reportReason === title ? '2px solid #f59e0b' : '1px solid #a7f3d0', background: reportReason === title ? '#fef3c7' : '#f0fdf4' }}>
+                  <span style={{ fontSize: 24 }}>{emoji}</span>
+                  <span style={{ flex: 1 }}><strong style={{ display: 'block', color: '#064e3b', fontSize: 15 }}>{title}</strong><small style={{ color: '#6b7280', fontWeight: 700 }}>{sub}</small></span>
+                  <span style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid #059669', background: reportReason === title ? '#059669' : '#fff', boxShadow: reportReason === title ? 'inset 0 0 0 3px #fff' : 'none' }} />
+                </button>
+              ))}
+              <input type="text" placeholder="আরো কিছু লিখতে চাইলে লেখো..." value={reportNote} maxLength={200} onChange={(e) => setReportNote(e.target.value)} style={{ width: '100%', padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14, boxSizing: 'border-box', marginBottom: 12 }} />
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button onClick={() => setShowReport(false)} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
+                <button onClick={reportPost} disabled={busy === 'report'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{busy === 'report' ? '⏳' : '🚩 Report'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {isAdmin && Number(post.report_count || 0) > 0 && (
         <p style={{ margin: '0 14px 8px', color: '#dc2626', fontSize: 12.5, fontWeight: 900 }}>🚩 {toBnNum(post.report_count)}টি রিপোর্ট এসেছে</p>
       )}
