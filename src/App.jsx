@@ -6746,22 +6746,22 @@ const filteredUsers = adminUsers.filter((u) =>
   </>) : coinError ? <p style={{ color: '#dc2626', fontWeight: 700 }}>হয়নি: {coinError} — SQL file ta run koro।</p> : <p>লোড হচ্ছে...</p>}
 </>)}
 {userAnalysis && (
-  <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setUserAnalysis(null)}>
-    <div style={{ background: '#fff', borderRadius: 18, width: '100%', maxWidth: 480, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }} onClick={(e) => e.stopPropagation()}>
+  <div style={{ position: 'fixed', inset: 0, background: 'rgba(2,20,14,0.72)', backdropFilter: 'blur(6px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={() => setUserAnalysis(null)}>
+    <div style={{ background: 'linear-gradient(180deg,#ffffff,#f0fdf4)', borderRadius: 24, width: '100%', maxWidth: 480, maxHeight: '88vh', overflowY: 'auto', boxShadow: '0 30px 70px rgba(0,0,0,0.5), 0 0 0 1px rgba(245,158,11,0.35)' }} onClick={(e) => e.stopPropagation()}>
       {userAnalysis.loading ? (
         <p style={{ padding: 20 }}>লোড হচ্ছে...</p>
       ) : (<>
-        <div style={{ background: 'linear-gradient(135deg, #0f766e, #059669)', padding: '18px 16px', color: '#fff', borderRadius: '18px 18px 0 0' }}>
+        <div style={{ background: 'linear-gradient(150deg, #022c22 0%, #065f46 55%, #0aa15f 100%)', padding: '20px 16px 18px', color: '#fff', borderRadius: '24px 24px 0 0', borderBottom: '3px solid #f59e0b', textAlign: 'left' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ margin: 0, fontSize: 20 }}>📊 {userAnalysis.name || userAnalysis.email || 'ইউজার'}</h3>
-            <button onClick={() => setUserAnalysis(null)} style={{ border: 'none', background: 'rgba(255,255,255,0.25)', color: '#fff', borderRadius: 10, padding: '6px 12px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
+            <button onClick={() => setUserAnalysis(null)} style={{ border: '1px solid rgba(245,158,11,0.6)', background: 'rgba(0,0,0,0.25)', color: '#fde68a', borderRadius: 999, padding: '6px 14px', fontWeight: 800, cursor: 'pointer' }}>✕ বন্ধ</button>
           </div>
           <p style={{ margin: '6px 0 0', color: '#fef9c3', fontWeight: 800 }}>📧 {userAnalysis.email}</p>
           <p style={{ margin: '4px 0 0', color: '#a7f3d0', fontWeight: 900 }}>🌍 কোথা থেকে এসেছে: {userAnalysis.source === 'tiktok' ? '🎵 TikTok' : userAnalysis.source === 'facebook' ? '📘 Facebook' : userAnalysis.source === 'google' ? '🔍 Google Search' : userAnalysis.source === 'youtube' ? '▶️ YouTube' : userAnalysis.source === 'telegram' ? '✈️ Telegram' : userAnalysis.source === 'instagram' ? '📸 Instagram' : userAnalysis.source === 'referral link' ? '👥 Referral Link' : userAnalysis.source === 'sottotrend blog' ? '📰 SottoTrend Blog' : userAnalysis.source === 'direct / app' ? '📱 Direct / App' : userAnalysis.source && userAnalysis.source !== 'unknown' ? '🌐 ' + userAnalysis.source : '❓ জানা নাই (আগের user)'}</p>
           {userAnalysis.joined_at && <p style={{ margin: '4px 0 0', color: '#bfdbfe', fontWeight: 800 }}>📅 Join: {new Date(userAnalysis.joined_at).toLocaleString('bn-BD')} · {userAnalysis.provider === 'google' ? '🔵 Google' : '✉️ Email'}{userAnalysis.is_verified ? ' · ✔️ Verified' : ''}{userAnalysis.is_limited ? ' · 🚫 Limited' : ''}</p>}
           <p style={{ margin: '4px 0 0', color: '#fbcfe8', fontWeight: 800 }}>{userAnalysis.last_seen_at && (Date.now() - new Date(userAnalysis.last_seen_at).getTime()) < 5 * 60 * 1000 ? '● এখন Active আছে' : '⚪ Offline' + (userAnalysis.last_seen_at ? ' — শেষ: ' + new Date(userAnalysis.last_seen_at).toLocaleString('bn-BD') : '')}</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 14, padding: '10px 12px', marginTop: 12 }}>
-            {userAnalysis.avatar_url ? <img src={userAnalysis.avatar_url} alt="" style={{ width: 54, height: 54, borderRadius: '50%', objectFit: 'cover', border: '2.5px solid #f59e0b', flexShrink: 0 }} /> : <div style={{ width: 54, height: 54, borderRadius: '50%', background: 'rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>👤</div>}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05))', border: '1px solid rgba(245,158,11,0.55)', borderRadius: 18, padding: '12px 14px', marginTop: 14, boxShadow: '0 10px 24px rgba(0,0,0,0.25)' }}>
+            {userAnalysis.avatar_url ? <img src={userAnalysis.avatar_url} alt="" style={{ width: 62, height: 62, borderRadius: '50%', objectFit: 'cover', border: '3px solid #f59e0b', boxShadow: '0 0 0 3px rgba(245,158,11,0.3), 0 8px 18px rgba(0,0,0,0.35)', flexShrink: 0 }} /> : <div style={{ width: 54, height: 54, borderRadius: '50%', background: 'rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, flexShrink: 0 }}>👤</div>}
             <div style={{ minWidth: 0, textAlign: 'left' }}>
               <p style={{ margin: 0, fontWeight: 900, fontSize: 16, color: '#fff', textAlign: 'left' }}>{userAnalysis.name || 'নাম নাই'}{userAnalysis.is_verified ? ' ✔️' : ''}</p>
               <p style={{ margin: '3px 0 0', color: '#d1fae5', fontWeight: 800, fontSize: 13, textAlign: 'left' }}>👥 Follower {userAnalysis.followers_count || 0} জন · 📝 Post {userAnalysis.posts_count || 0} টা</p>
@@ -6771,10 +6771,10 @@ const filteredUsers = adminUsers.filter((u) =>
           </div>
         </div>
         <div style={{ padding: 16 }}>
-        <div style={{ background: 'linear-gradient(135deg, #fef3c7, #fde68a)', borderRadius: 14, padding: 14, textAlign: 'center' }}>
-          <p style={{ margin: 0, fontSize: 13, color: '#92400e', fontWeight: 700 }}>💰 মোট আয়</p>
-          <p style={{ margin: '4px 0 0', fontSize: 26, fontWeight: 900, color: '#78350f' }}>{userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0)} কয়েন</p>
-          <p style={{ margin: '2px 0 0', fontWeight: 800, color: '#92400e' }}>৳{(userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0) / 10).toFixed(1)}</p>
+        <div style={{ background: 'linear-gradient(135deg, #451a03, #92400e 55%, #f59e0b)', borderRadius: 18, padding: 16, textAlign: 'center', boxShadow: '0 14px 30px rgba(146,64,14,0.35)', border: '1px solid rgba(245,158,11,0.6)' }}>
+          <p style={{ margin: 0, fontSize: 13, color: '#fde68a', fontWeight: 800, letterSpacing: 1 }}>👑 মোট আয়</p>
+          <p style={{ margin: '4px 0 0', fontSize: 30, fontWeight: 900, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.4)' }}>{userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0)} কয়েন</p>
+          <p style={{ margin: '2px 0 0', fontWeight: 900, color: '#fde68a', fontSize: 16 }}>৳{(userAnalysis.sources.reduce((a, s) => a + s.total_coins, 0) / 10).toFixed(1)}</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
           {[['🪙 এখন Balance', (userAnalysis.balance || 0) + ' কয়েন'], ['👥 Referral', (userAnalysis.referrals_total || 0) + ' জন (Verified ' + (userAnalysis.referrals_verified || 0) + ')'], ['📋 Task Approved', (userAnalysis.tasks_approved || 0) + ' টা (Pending ' + (userAnalysis.tasks_pending || 0) + ')'], ['💸 Withdrawal', (userAnalysis.withdrawals_count || 0) + ' বার — ৳' + (userAnalysis.withdrawals_taka || 0)], ['📝 Post', (userAnalysis.posts_count || 0) + ' টা'], ['👥 Follower', (userAnalysis.followers_count || 0) + ' জন']].map(([label, val]) => (
