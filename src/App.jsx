@@ -239,6 +239,8 @@ const BN_EN = {
   'গেম খেলুন — ১ মিনিটে ১ কয়েন': 'Play games — 1 coin per minute',
   'টাস্ক করুন — কাজ শেষে কয়েন': 'Do tasks — coins when done',
   'ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন': 'Watch video ads — 1 coin per ad',
+  '⚠️ অ্যাড খোলেনি, তাই কয়েন দেওয়া হয়নি। ব্রাউজারে popup allow করে আবার চেষ্টা করো।': '⚠️ The ad did not open, so no coin was given. Allow popups in your browser and try again.',
+  '⚠️ অ্যাড পেজে থাকোনি, তাই কয়েন দেওয়া হয়নি। অ্যাড খুললে ওই পেজে অন্তত ১০ সেকেন্ড থেকে তারপর ফিরে আসো।': '⚠️ You did not stay on the ad page, so no coin was given. When the ad opens, stay on that page for at least 10 seconds, then come back.',
   'প্রতিদিন ডেইলি বোনাস নিন': 'Claim your daily bonus every day',
   'লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন': 'Spin the Lucky Spin — win coins free',
   'বন্ধুকে রেফার করুন — বোনাস পান': 'Refer friends — get a bonus',
@@ -3202,13 +3204,33 @@ async function submitWithdraw() {
     setWdMsg(data?.message || 'Request hoy nai');
   }
 }
-  async function handleVideoAd() { if (videoAd.status !== 'idle') return;window.open('https://uplcm.com/4/12437264', '_blank');
+  async function handleVideoAd() { if (videoAd.status !== 'idle') return;
+  // Ads na khulle / user ads page e na thakle coin dewa hobe na (2026-12-21).
+  const adWin = window.open('https://uplcm.com/4/12437264', '_blank');
+  if (!adWin) {
+    alert('⚠️ অ্যাড খোলেনি, তাই কয়েন দেওয়া হয়নি। ব্রাউজারে popup allow করে আবার চেষ্টা করো।');
+    return;
+  }
   setVideoAd({ status: 'waiting', secs: 15 });
   let s = 15;
+  let awayMs = 0;
+  let hiddenSince = document.hidden ? Date.now() : null;
+  const onVis = () => {
+    if (document.hidden) { if (!hiddenSince) hiddenSince = Date.now(); }
+    else if (hiddenSince) { awayMs += Date.now() - hiddenSince; hiddenSince = null; }
+  };
+  document.addEventListener('visibilitychange', onVis);
   const timer = setInterval(async () => {
     s -= 1;
     if (s <= 0) {
       clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVis);
+      const totalAwayMs = awayMs + (hiddenSince ? Date.now() - hiddenSince : 0);
+      if (totalAwayMs < 8000) {
+        alert('⚠️ অ্যাড পেজে থাকোনি, তাই কয়েন দেওয়া হয়নি। অ্যাড খুললে ওই পেজে অন্তত ১০ সেকেন্ড থেকে তারপর ফিরে আসো।');
+        setVideoAd({ status: 'idle', secs: 0 });
+        return;
+      }
       setVideoAd({ status: 'claiming', secs: 0 });
       const { data } = await supabase.rpc('claim_video_ad_reward');
       if (data && data.success) {
