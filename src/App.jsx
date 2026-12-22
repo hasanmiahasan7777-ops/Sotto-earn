@@ -1524,6 +1524,14 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
   });
 }
 
+function renderCaptionText(text) {
+  const parts = String(text || '').split(/(#[\p{L}\p{N}_]+)/gu);
+  return parts.map((part, i) => part.startsWith('#')
+    ? <span key={i} onClick={(e) => { e.stopPropagation(); try { window.dispatchEvent(new CustomEvent('sotto-hashtag', { detail: part.slice(1) })); } catch (err) {} }}
+        style={{ color: '#1877f2', fontWeight: 800, cursor: 'pointer' }}>{part}</span>
+    : <span key={i}>{part}</span>);
+}
+
 function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trendRank = 0, viewSource = 'foryou' }) {
   const [liked, setLiked] = useState(!!post.liked_by_me);
   const [likeCount, setLikeCount] = useState(Number(post.like_count || 0));
@@ -1866,7 +1874,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           </div>
         </div>
       ) : captionText ? (
-        <p style={{ margin: '0 14px 10px', color: '#1f2937', fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{captionText}</p>
+        <p style={{ margin: '0 14px 10px', color: '#1f2937', fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{renderCaptionText(captionText)}</p>
       ) : null}
 
       {post.media_type === 'video'
@@ -2423,6 +2431,21 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
   }
 
   useEffect(() => { if (filter !== 'search' && filter !== 'groups') { setPosts(null); loadFeed(filter); } if (isAdmin) loadReports(); }, [filter]);
+  useEffect(() => {
+    const onTag = async (e) => {
+      const tag = String(e.detail || '').trim();
+      if (!tag) return;
+      setFilter('search'); setSearchText('#' + tag); setPosts(null);
+      try {
+        const { data, error } = await supabase.rpc('search_posts', { p_query: tag });
+        setPosts(!error && data?.success && Array.isArray(data.posts) ? data.posts : []);
+        setLoadErr(!!error);
+      } catch (err) { setPosts([]); setLoadErr(true); }
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+    };
+    window.addEventListener('sotto-hashtag', onTag);
+    return () => window.removeEventListener('sotto-hashtag', onTag);
+  }, []);
   async function doSearch() {
     if (!searchText.trim()) return;
     setPosts(null);
