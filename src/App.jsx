@@ -1536,6 +1536,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const [reportReason, setReportReason] = useState('18+ / Nudity');
   const [reportNote, setReportNote] = useState('');
   const [showComments, setShowComments] = useState(false);
+  const [likers, setLikers] = useState(null);
   const [comments, setComments] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [busy, setBusy] = useState('');
@@ -1598,6 +1599,15 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
       setMsg('লাইক হয়নি, আবার চেষ্টা করো');
     }
     setBusy('');
+  }
+
+  async function openLikers() {
+    setLikers('loading');
+    try {
+      const { data, error } = await supabase.rpc('get_post_likers', { p_post_id: post.id });
+      if (!error && data?.success && Array.isArray(data.likers)) setLikers(data.likers);
+      else setLikers([]);
+    } catch (e) { setLikers([]); }
   }
 
   async function loadComments() {
@@ -1831,8 +1841,10 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
             style={{ width: '100%', maxHeight: 560, objectFit: 'cover', display: 'block', cursor: 'pointer', background: '#ecfdf5' }} />}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 14px 7px', color: '#65676b', fontSize: 13.5, fontWeight: 600 }}>
-        <span style={{ background: '#1877f2', color: '#fff', borderRadius: '50%', width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>👍</span>
-        <span>{toBnNum(likeCount)}</span>
+        <button onClick={openLikers} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#65676b', fontSize: 13.5, fontWeight: 600 }}>
+          <span style={{ background: '#1877f2', color: '#fff', borderRadius: '50%', width: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>👍</span>
+          <span>{toBnNum(likeCount)}</span>
+        </button>
         <span style={{ marginLeft: 'auto' }}>👁️ {toBnNum(viewCount)} · {toBnNum(commentCount)} কমেন্ট · {toBnNum(shareCount)} শেয়ার · {toBnNum(repostCount)} রিপোস্ট</span>
       </div>
       {post.is_mine && (
@@ -1955,6 +1967,32 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
               style={{ padding: '11px 18px', borderRadius: 999, border: 'none', fontWeight: 900, fontSize: 14, cursor: 'pointer', background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', opacity: busy === 'comment' || !commentText.trim() ? 0.5 : 1, flexShrink: 0 }}>
               {busy === 'comment' ? '⏳' : 'পাঠাও'}
             </button>
+          </div>
+        </div>
+      )}
+      {likers !== null && (
+        <div onClick={() => setLikers(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', width: '100%', maxWidth: 480, maxHeight: '72vh', borderRadius: '20px 20px 0 0', padding: '14px 16px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <span style={{ background: '#1877f2', color: '#fff', borderRadius: '50%', width: 24, height: 24, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>👍</span>
+              <strong style={{ flex: 1, color: '#064e3b', fontSize: 16 }}>কে কে লাইক করেছে ({toBnNum(likeCount)})</strong>
+              <button onClick={() => setLikers(null)} style={{ background: '#ecfdf5', border: 'none', borderRadius: '50%', width: 32, height: 32, cursor: 'pointer', fontSize: 15, fontWeight: 900, color: '#065f46' }}>✕</button>
+            </div>
+            {likers === 'loading' ? (
+              <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800, fontSize: 14, margin: '18px 0' }}>লোড হচ্ছে...</p>
+            ) : likers.length === 0 ? (
+              <p style={{ textAlign: 'center', color: '#6b7280', fontWeight: 700, fontSize: 14, margin: '18px 0' }}>এখনো কেউ লাইক করেনি।</p>
+            ) : (
+              <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {likers.map((u) => (
+                  <div key={u.user_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 4px', borderBottom: '1px solid #ecfdf5' }}>
+                    <AvatarFrame src={u.avatar} name={u.name} size={40} level={u.level || 'Free'} verified={!!u.is_verified} />
+                    <strong style={{ flex: 1, minWidth: 0, color: '#064e3b', fontSize: 14.5, display: 'flex', alignItems: 'center', gap: 5 }}>{u.name || 'ইউজার'}{u.is_verified && <BlueTick size={14} />}{u.is_mine && <span style={{ color: '#059669', fontSize: 12 }}>(তুমি)</span>}</strong>
+                    <small style={{ color: '#9ca3af', fontSize: 11.5, fontWeight: 700 }}>{feedTimeLabel(u.created_at)}</small>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
