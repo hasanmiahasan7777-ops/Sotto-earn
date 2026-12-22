@@ -1229,7 +1229,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
   let joined = '';
   try { if (p.joined_at) joined = new Date(p.joined_at).toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' }); } catch (e) {}
   const infoRows = [
-    p.work ? ['💼', <span><b>{p.work}</b>-এ কাজ করে</span>] : null,
+    p.work ? ['💼', <span><b>{p.work}</b></span>] : null,
     p.location ? ['📍', <span><b>{p.location}</b>-এ থাকে</span>] : null,
     p.education ? ['🎓', <span><b>{p.education}</b></span>] : null,
     p.gender === 'male' ? ['👤', <span>ছেলে</span>] : p.gender === 'female' ? ['👤', <span>মেয়ে</span>] : p.gender === 'other' ? ['👤', <span>অন্যান্য</span>] : null,
