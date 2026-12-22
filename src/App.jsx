@@ -7,6 +7,33 @@ import { supabase } from './supabase.js';
 import Shopping from './Shopping.jsx';
 import MoreGames from './MoreGames.jsx';
 
+// ===== Image auto-compress before upload (storage bachate, quality valo rekhe) =====
+async function compressImage(file, maxDim = 1600, quality = 0.82) {
+  try {
+    if (!file || !file.type || !file.type.startsWith('image/')) return file;
+    if (file.type === 'image/gif') return file;
+    if (file.size < 300 * 1024) return file;
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    URL.revokeObjectURL(url);
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file;
+    const name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], name, { type: 'image/jpeg' });
+  } catch (e) { return file; }
+}
+
 async function getDeviceFingerprintHash() {
   let deviceId = localStorage.getItem('sotto_device_id');
 
@@ -1254,9 +1281,10 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
     try {
       const { data: u } = await supabase.auth.getUser();
       const uid = u?.user?.id || p.user_id;
-      const safeName = (f.name || 'cover').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const cf = await compressImage(f);
+      const safeName = (cf.name || 'cover').replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${uid}/cover_${Date.now()}_${safeName}`;
-      const { error: upErr } = await supabase.storage.from('post-media').upload(path, f, { contentType: f.type });
+      const { error: upErr } = await supabase.storage.from('post-media').upload(path, cf, { contentType: cf.type });
       if (upErr) throw new Error(upErr.message);
       const publicUrl = supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl;
       setForm((prev) => ({ ...prev, cover_url: publicUrl }));
@@ -2508,9 +2536,10 @@ function StoryBar({ session, profileAvatar, profileName, profileVerified, myLeve
     if (isVideo && f.size > 50 * 1024 * 1024) { setMsg('ভিডিও সর্বোচ্চ 50MB'); return; }
     setBusy('add'); setMsg('');
     try {
-      const safeName = (f.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const cf = await compressImage(f);
+      const safeName = (cf.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${uid}/story_${Date.now()}_${safeName}`;
-      const { error: upErr } = await supabase.storage.from('post-media').upload(path, f, { contentType: f.type });
+      const { error: upErr } = await supabase.storage.from('post-media').upload(path, cf, { contentType: cf.type });
       if (upErr) throw new Error(upErr.message);
       const publicUrl = supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl;
       const { data, error } = await supabase.rpc('create_story', {
@@ -2729,11 +2758,12 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
     const isImage = file.type.startsWith('image/');
     setPosting(true); setMsg('');
     try {
-      const safeName = (file.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const upFile = await compressImage(file);
+      const safeName = (upFile.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${uid}/${Date.now()}_${safeName}`;
       const { error: upErr } = await supabase.storage
         .from('post-media')
-        .upload(path, file, { contentType: file.type });
+        .upload(path, upFile, { contentType: upFile.type });
       if (upErr) throw new Error(upErr.message);
       const publicUrl = supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl;
       const { data, error } = await supabase.rpc('create_post', {
@@ -3634,8 +3664,9 @@ async function saveProfile() {
   if (!user) { setProfileMsg('লগইন করো'); setProfileSaving(false); return; }
   let avatarUrl = profileAvatar;
   if (profileFile) {
-    const path = `${user.id}/${Date.now()}_${profileFile.name}`;
-    const { error: upErr } = await supabase.storage.from('avatars').upload(path, profileFile);
+    const pf = await compressImage(profileFile, 800, 0.85);
+    const path = `${user.id}/${Date.now()}_${pf.name}`;
+    const { error: upErr } = await supabase.storage.from('avatars').upload(path, pf, { contentType: pf.type });
     if (upErr) { setProfileMsg(upErr.message); setProfileSaving(false); return; }
     avatarUrl = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
   }
@@ -3659,8 +3690,9 @@ async function submitOrderWork(id) {
   if (workFile) {
     setWorkMsg('স্ক্রিনশট আপলোড হচ্ছে...');
     const { data: { user: authUser } } = await supabase.auth.getUser();
-    const path = `${authUser.id}/${Date.now()}_${workFile.name}`;
-    const { error: upErr } = await supabase.storage.from('proofs').upload(path, workFile);
+    const wf = await compressImage(workFile);
+    const path = `${authUser.id}/${Date.now()}_${wf.name}`;
+    const { error: upErr } = await supabase.storage.from('proofs').upload(path, wf, { contentType: wf.type });
     if (upErr) { setWorkMsg(upErr.message); return; }
     proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
   }
@@ -3938,8 +3970,9 @@ async function submitWithdraw() {
   if (!user) { setTgMsg('লগইন করো'); setTgLoading(false); return; }
   const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1);
   if (existing && existing.length > 0) { setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTgDone(true); setTgLoading(false); return; }
-  const path = `${user.id}/${Date.now()}_${tgFile.name}`;
-  const { error: upErr } = await supabase.storage.from('proofs').upload(path, tgFile);
+  const tf = await compressImage(tgFile);
+  const path = `${user.id}/${Date.now()}_${tf.name}`;
+  const { error: upErr } = await supabase.storage.from('proofs').upload(path, tf, { contentType: tf.type });
   if (upErr) { setTgMsg(upErr.message); setTgLoading(false); return; }
   const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
   const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: '930d9c52-60a6-4597-9c94-d3ee4c6dbd19', proof: proofUrl, status: 'pending' });
@@ -3957,8 +3990,9 @@ async function submitWithdraw() {
   if (!user) { setTtMsg('লগইন করো'); setTtLoading(false); return; }
   const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1);
   if (existing && existing.length > 0) { setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTtDone(true); setTtLoading(false); return; }
-  const path = `${user.id}/${Date.now()}_${ttFile.name}`;
-  const { error: upErr } = await supabase.storage.from('proofs').upload(path, ttFile);
+  const tf2 = await compressImage(ttFile);
+  const path = `${user.id}/${Date.now()}_${tf2.name}`;
+  const { error: upErr } = await supabase.storage.from('proofs').upload(path, tf2, { contentType: tf2.type });
   if (upErr) { setTtMsg(upErr.message); setTtLoading(false); return; }
   const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
   const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: 'f561e7f1-c943-40fd-9463-92bd8ae4fbda', proof: proofUrl, status: 'pending' });
@@ -6224,11 +6258,12 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
     setUploading(true);
     setErr('');
     try {
-      const safeName = (file.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const upFile = await compressImage(file);
+      const safeName = (upFile.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${uid}/${Date.now()}_${safeName}`;
       const { error: upErr } = await supabase.storage
         .from('chat-media')
-        .upload(path, file, { contentType: file.type });
+        .upload(path, upFile, { contentType: upFile.type });
       if (upErr) { setErr('আপলোড হয়নি: ' + upErr.message); setUploading(false); return; }
       const publicUrl = supabase.storage.from('chat-media').getPublicUrl(path).data.publicUrl;
       await sendMessage(publicUrl, isImage ? 'image' : 'video');
