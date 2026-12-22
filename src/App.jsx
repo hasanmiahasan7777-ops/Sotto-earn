@@ -1206,8 +1206,13 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuView, setMenuView] = useState('menu');
+  const [repReason, setRepReason] = useState('Harassment');
+  const [repNote, setRepNote] = useState('');
+  const [menuBusy, setMenuBusy] = useState('');
   const coverRef = useRef(null);
-  useEffect(() => { setProf(profile); setTab('posts'); setEditing(false); setMsg(''); }, [profile?.user_id, profile?.loading]);
+  useEffect(() => { setProf(profile); setTab('posts'); setEditing(false); setMsg(''); setMenuOpen(false); setMenuView('menu'); setRepNote(''); }, [profile?.user_id, profile?.loading]);
   useEffect(() => {
     if (!profile?.user_id) { setPosts(null); return; }
     let alive = true; setPosts(null);
@@ -1275,6 +1280,38 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
     } catch (e) { setMsg('সেভ হয়নি — SQL Run করা হয়েছে কিনা দেখো, তারপর আবার চেষ্টা করো'); }
     setSaving(false);
   }
+  async function doPoke() {
+    if (menuBusy) return;
+    setMenuBusy('poke');
+    try {
+      const { data, error } = await supabase.rpc('poke_user', { p_user_id: p.user_id });
+      if (error || !data?.success) throw new Error(data?.message || 'SQL Run করা হয়েছে কিনা দেখো');
+      setMenuOpen(false); setMsg('👋 Poke পাঠানো হয়েছে!');
+    } catch (e) { setMenuOpen(false); setMsg(e.message || 'Poke হয়নি, আবার চেষ্টা করো'); }
+    setMenuBusy('');
+  }
+  async function doReport() {
+    if (menuBusy) return;
+    setMenuBusy('report');
+    try {
+      const { data, error } = await supabase.rpc('report_user', { p_user_id: p.user_id, p_reason: repReason, p_note: repNote.trim() });
+      if (error || !data?.success) throw new Error(data?.message || 'SQL Run করা হয়েছে কিনা দেখো');
+      setMenuOpen(false); setMenuView('menu'); setRepNote(''); setMsg('🚩 রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ!');
+    } catch (e) { setMsg(e.message || 'রিপোর্ট হয়নি, আবার চেষ্টা করো'); }
+    setMenuBusy('');
+  }
+  async function doBlock() {
+    if (menuBusy) return;
+    setMenuBusy('block');
+    try {
+      const { data, error } = await supabase.rpc('toggle_block_user', { p_user_id: p.user_id });
+      if (error || !data?.success) throw new Error(data?.message || 'SQL Run করা হয়েছে কিনা দেখো');
+      setProf((prev) => ({ ...prev, is_blocked: !!data.blocked, is_following: data.blocked ? false : prev.is_following }));
+      setMenuOpen(false); setMenuView('menu');
+      setMsg(data.blocked ? '🚫 ব্লক করা হয়েছে' : '✅ আনব্লক করা হয়েছে');
+    } catch (e) { setMsg(e.message || 'হয়নি, আবার চেষ্টা করো'); }
+    setMenuBusy('');
+  }
   const inputStyle = { width: '100%', padding: '12px 14px', borderRadius: 14, border: '1.5px solid #d1fae5', fontSize: 15, background: '#f0fdf4', color: '#1f2937', boxSizing: 'border-box', fontFamily: 'inherit' };
   const labelStyle = { display: 'block', fontWeight: 900, color: '#065f46', fontSize: 13.5, margin: '14px 0 6px' };
   return (
@@ -1284,6 +1321,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
           {!p.cover_url && <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 82% 18%, rgba(250,204,21,.55), transparent 42%), radial-gradient(circle at 12% 88%, rgba(52,211,153,.5), transparent 45%)' }} />}
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.28), transparent 45%, rgba(0,0,0,.22))' }} />
           <button onClick={onClose} aria-label="ফিরে যাও" style={{ position: 'absolute', top: 16, left: 16, width: 42, height: 42, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,.65)', background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: 20, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>←</button>
+          {!isMe && p.user_id && <button onClick={() => { setMenuView('menu'); setMenuOpen(true); }} aria-label="আরো অপশন" style={{ position: 'absolute', top: 16, right: 16, width: 42, height: 42, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,.65)', background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: 22, fontWeight: 900, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,.35)', lineHeight: 1 }}>⋯</button>}
         </div>
         <div style={{ background: '#fff', padding: '0 20px 20px', textAlign: 'center', borderBottom: '1px solid #e5e7eb', boxShadow: '0 6px 22px rgba(6,95,70,.08)' }}>
           <div style={{ width: 132, height: 132, margin: '-66px auto 10px', borderRadius: '50%', padding: 5, background: 'linear-gradient(45deg,#b45309,#facc15,#f59e0b,#fde68a,#059669)', boxShadow: '0 14px 34px rgba(180,83,9,.42)', position: 'relative' }}>
@@ -1396,6 +1434,45 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
             ))}
         </div>
       </div>
+      {menuOpen && !isMe && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(2,20,14,0.72)', backdropFilter: 'blur(6px)', zIndex: 10000, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={() => setMenuOpen(false)}>
+          <div style={{ background: '#fff', borderRadius: '24px 24px 0 0', width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', borderTop: '3px solid #f59e0b' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ background: 'linear-gradient(150deg,#022c22,#065f46 55%,#0aa15f)', padding: '18px 16px', textAlign: 'center', borderBottom: '3px solid #f59e0b' }}>
+              <p style={{ margin: 0, color: '#fff', fontWeight: 900, fontSize: 21 }}>{menuView === 'report' ? '🚩 Report' : menuView === 'block' ? (p.is_blocked ? '✅ আনব্লক' : '🚫 ব্লক') : (p.name || 'ইউজার')}</p>
+              <p style={{ margin: '4px 0 0', color: '#fde68a', fontWeight: 800, fontSize: 14 }}>{menuView === 'report' ? 'কেন রিপোর্ট করতেছো?' : menuView === 'block' ? 'নিশ্চিত তো?' : 'কী করতে চাও?'}</p>
+            </div>
+            <div style={{ padding: 14 }}>
+              {menuView === 'menu' && (<>
+                <button onClick={doPoke} disabled={!!menuBusy} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #a7f3d0', background: '#f0fdf4', fontSize: 16, fontWeight: 900, color: '#064e3b' }}><span style={{ fontSize: 24 }}>👋</span>Poke করো{menuBusy === 'poke' ? ' ⏳' : ''}</button>
+                <button onClick={() => setMenuView('report')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #fecaca', background: '#fef2f2', fontSize: 16, fontWeight: 900, color: '#991b1b' }}><span style={{ fontSize: 24 }}>🚩</span>রিপোর্ট করো</button>
+                <button onClick={() => setMenuView('block')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #e5e7eb', background: '#f9fafb', fontSize: 16, fontWeight: 900, color: '#374151' }}><span style={{ fontSize: 24 }}>{p.is_blocked ? '✅' : '🚫'}</span>{p.is_blocked ? 'আনব্লক করো' : 'ব্লক করো'}</button>
+                <button onClick={() => setMenuOpen(false)} style={{ width: '100%', padding: 14, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, fontSize: 15.5, cursor: 'pointer' }}>✖ বন্ধ করো</button>
+              </>)}
+              {menuView === 'report' && (<>
+                {[['🔞','18+ / Nudity','অশ্লীল ছবি বা ভিডিও'],['👊','Violence','মারামারি / রক্ত / ভয়ংকর'],['😡','Harassment','গালি / হুমকি / বিরক্ত করা'],['🗑️','Spam','একই পোস্ট বারবার'],['💸','Scam / Fraud','টাকা হাতানোর ফাঁদ'],['🚫','Hate Speech','ধর্ম/জাতি নিয়ে ঘৃণা'],['📰','False Information','ভুয়া খবর'],['✏️','Other','অন্য কারণ']].map(([emoji, title, sub]) => (
+                  <button key={title} onClick={() => setRepReason(title)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '11px 14px', marginBottom: 8, borderRadius: 16, cursor: 'pointer', border: repReason === title ? '2px solid #f59e0b' : '1px solid #a7f3d0', background: repReason === title ? '#fef3c7' : '#f0fdf4' }}>
+                    <span style={{ fontSize: 24 }}>{emoji}</span>
+                    <span style={{ flex: 1 }}><strong style={{ display: 'block', color: '#064e3b', fontSize: 15 }}>{title}</strong><small style={{ color: '#6b7280', fontWeight: 700 }}>{sub}</small></span>
+                    <span style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid #059669', background: repReason === title ? '#059669' : '#fff', boxShadow: repReason === title ? 'inset 0 0 0 3px #fff' : 'none' }} />
+                  </button>
+                ))}
+                <input type="text" placeholder="আরো কিছু লিখতে চাইলে লেখো..." value={repNote} maxLength={200} onChange={(e) => setRepNote(e.target.value)} style={{ width: '100%', padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14, boxSizing: 'border-box', marginBottom: 12 }} />
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
+                  <button onClick={doReport} disabled={menuBusy === 'report'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'report' ? '⏳' : '🚩 Report'}</button>
+                </div>
+              </>)}
+              {menuView === 'block' && (<>
+                <p style={{ margin: '2px 2px 16px', color: '#374151', fontSize: 15.5, fontWeight: 700, lineHeight: 1.55 }}>{p.is_blocked ? 'এই ইউজারকে আনব্লক করবে?' : 'এই ইউজারকে ব্লক করবে? ব্লক করলে তোমাদের follow সম্পর্কও মুছে যাবে।'}</p>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
+                  <button onClick={doBlock} disabled={menuBusy === 'block'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: p.is_blocked ? '#059669' : '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'block' ? '⏳' : (p.is_blocked ? '✅ আনব্লক করো' : '🚫 ব্লক করো')}</button>
+                </div>
+              </>)}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -3321,7 +3398,7 @@ const [profileDob, setProfileDob] = useState('');
 const [profileAvatar, setProfileAvatar] = useState('');
 const [profileFile, setProfileFile] = useState(null);
 const [profileMsg, setProfileMsg] = useState('');
-const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);
+const [profileSaving, setProfileSaving] = useState(false);const [isEditing, setIsEditing] = useState(false);const [myProfileCard, setMyProfileCard] = useState(null);
 const [myLimit, setMyLimit] = useState(null);
 
 async function loadMyLimit() {
@@ -4468,6 +4545,7 @@ async function submitWithdraw() {
 <h3 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff', fontSize: 30, fontWeight: 1000, margin: '0 0 12px', lineHeight: 1.2, textShadow: '0 3px 10px rgba(0,0,0,.45)' }}>{profileName || 'নাম দেওয়া হয়নি'}{profileVerified && <BlueTick size={22} label />}</h3>
 <p style={{ display: 'inline-block', margin: '0 0 18px', padding: '8px 20px', borderRadius: 999, background: 'rgba(255,255,255,.14)', border: '1px solid rgba(253,230,138,.55)', color: '#fef3c7', fontWeight: 900, fontSize: 16 }}>📞 {profilePhone || 'ফোন নম্বর দেওয়া হয়নি'}</p>
 <button onClick={() => setIsEditing(true)} style={{ display: 'block', width: '100%', padding: '16px', borderRadius: 999, border: 'none', background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 18, fontWeight: 1000, cursor: 'pointer', boxShadow: '0 10px 26px rgba(245,158,11,.5)' }}>✏️ এডিট করুন</button>
+<button onClick={async () => { const uid = session?.user?.id; if (!uid) return; setMyProfileCard({ user_id: uid, name: profileName, avatar_url: profileAvatar, is_verified: profileVerified, level: myLevel, is_me: true, loading: true }); try { const { data } = await supabase.rpc('get_public_profile', { p_user_id: uid }); if (data?.success) setMyProfileCard({ ...data.profile, user_id: uid }); } catch (e) {} }} style={{ display: 'block', width: '100%', marginTop: 12, padding: '16px', borderRadius: 999, border: '2px solid rgba(250,204,21,.8)', background: 'rgba(255,255,255,.1)', color: '#fff', fontSize: 18, fontWeight: 1000, cursor: 'pointer' }}>👤 আমার প্রোফাইল</button>
 </div>
 {profileMsg && <p>{profileMsg}</p>}
 </>
@@ -4475,6 +4553,7 @@ async function submitWithdraw() {
   </div>
 )}
 {page === 'Profile' && <FollowStats />}
+<ProfileCardModal profile={myProfileCard} onClose={() => setMyProfileCard(null)} />
 {page === 'Profile' && <MyPostsGrid session={session} userRole={userRole} />}
 {page === 'Profile' && (
   <div style={{ position: 'relative', overflow: 'hidden', marginTop: 16, padding: 20, borderRadius: 24, background: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%)', border: '2px solid transparent', backgroundImage: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%), linear-gradient(135deg,#b45309,#facc15 30%,#fef08a 50%,#f59e0b 72%,#92400e)', backgroundOrigin: 'border-box', backgroundClip: 'padding-box, border-box', boxShadow: '0 18px 44px rgba(1,26,19,.55), 0 0 32px rgba(250,204,21,.28), inset 0 1px 0 rgba(254,240,138,.35)', color: '#fff', textAlign: 'left' }}>
@@ -4557,7 +4636,7 @@ async function submitWithdraw() {
 {page === 'Profile' && <CoinGraph />}
 {page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
-                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট', post_repost: 'রিপোস্ট', story_reply: 'Story রিপ্লাই'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট', post_repost: 'রিপোস্ট', story_reply: 'Story রিপ্লাই', poke: 'Poke', user_report: 'ইউজার রিপোর্ট'})[openNotif.type] || 'নোটিফিকেশন'}</span>
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
                 <p>{openNotif.message}</p>
                 <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
