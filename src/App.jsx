@@ -241,6 +241,7 @@ const BN_EN = {
   'ভিডিও অ্যাড দেখুন — প্রতি অ্যাডে ১ কয়েন': 'Watch video ads — 1 coin per ad',
   '⚠️ অ্যাড খোলেনি, তাই কয়েন দেওয়া হয়নি। ব্রাউজারে popup allow করে আবার চেষ্টা করো।': '⚠️ The ad did not open, so no coin was given. Allow popups in your browser and try again.',
   '⚠️ অ্যাড পেজে থাকোনি, তাই কয়েন দেওয়া হয়নি। অ্যাড খুললে ওই পেজে অন্তত ১০ সেকেন্ড থেকে তারপর ফিরে আসো।': '⚠️ You did not stay on the ad page, so no coin was given. When the ad opens, stay on that page for at least 10 seconds, then come back.',
+  '⚠️ অ্যাড আসেনি, তাই কয়েন দেওয়া হয়নি। একটু পরে আবার চেষ্টা করো।': '⚠️ The ad did not load, so no coin was given. Try again in a little while.',
   'প্রতিদিন ডেইলি বোনাস নিন': 'Claim your daily bonus every day',
   'লাকি স্পিন ঘুরান — ফ্রি স্পিনে কয়েন জিতুন': 'Spin the Lucky Spin — win coins free',
   'বন্ধুকে রেফার করুন — বোনাস পান': 'Refer friends — get a bonus',
@@ -1454,6 +1455,73 @@ function FeedAdCard() {
       )}
     </div>
   );
+}
+
+// Full-screen ad with countdown + Skip (style 1, user choice 2026-12-21):
+// ad opens inside SottoEarn, countdown runs, Skip Ad button enables after
+// the countdown, clicking it closes the ad. Resolves true only if an ad
+// actually rendered (in-page container got content or a new iframe appeared);
+// if no ad loaded, resolves false so no coin is paid for a blank ad.
+function showAdCountdownOverlay(totalSecs = 10, onTick) {
+  return new Promise((resolve) => {
+    const beforeIframes = document.querySelectorAll('iframe').length;
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:linear-gradient(180deg,#1e3a8a,#6d28d9 55%,#be123c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;';
+    const timer = document.createElement('div');
+    timer.style.cssText = 'position:absolute;top:18px;left:18px;background:rgba(0,0,0,.85);color:#fff;font-weight:900;font-size:20px;border-radius:10px;padding:8px 16px;';
+    const label = document.createElement('div');
+    label.textContent = 'বিজ্ঞাপন';
+    label.style.cssText = 'color:#fff;font-weight:900;font-size:26px;margin-bottom:14px;text-shadow:0 2px 10px rgba(0,0,0,.5);';
+    const adBox = document.createElement('div');
+    adBox.style.cssText = 'width:min(92vw,520px);min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid rgba(255,255,255,.7);border-radius:20px;background:rgba(0,0,0,.25);color:#fff;font-weight:800;';
+    adBox.textContent = 'বিজ্ঞাপন লোড হচ্ছে...';
+    const skip = document.createElement('button');
+    skip.style.cssText = 'position:absolute;right:0;bottom:90px;background:rgba(0,0,0,.85);color:#9ca3af;font-weight:900;font-size:20px;border:none;border-radius:10px 0 0 10px;padding:14px 26px;cursor:not-allowed;';
+    overlay.appendChild(timer);
+    overlay.appendChild(label);
+    overlay.appendChild(adBox);
+    overlay.appendChild(skip);
+    document.body.appendChild(overlay);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    // Monetag In-Page Push ad inside the overlay box
+    try {
+      const s = document.createElement('script');
+      s.dataset.zone = '12518714';
+      s.src = 'https://nap5k.com/tag.min.js';
+      adBox.appendChild(s);
+    } catch (e) { /* ad load fail hole niche check e dhora porbe */ }
+    let left = totalSecs;
+    const paint = () => {
+      timer.textContent = '0:' + String(left).padStart(2, '0');
+      if (left > 0) {
+        skip.textContent = 'Skip in ' + left;
+        skip.disabled = true;
+      } else {
+        skip.textContent = 'Skip Ad >>';
+        skip.disabled = false;
+        skip.style.color = '#fff';
+        skip.style.cursor = 'pointer';
+      }
+      if (onTick) onTick(left);
+    };
+    paint();
+    const iv = setInterval(() => {
+      if (document.hidden) return; // page lukano thakle countdown thambe
+      left -= 1;
+      if (left <= 0) { left = 0; clearInterval(iv); }
+      paint();
+    }, 1000);
+    skip.onclick = () => {
+      if (left > 0) return;
+      clearInterval(iv);
+      const hasAdInBox = Array.from(adBox.children).some((el) => el.tagName !== 'SCRIPT');
+      const hasNewIframe = document.querySelectorAll('iframe').length > beforeIframes;
+      overlay.remove();
+      document.body.style.overflow = prevOverflow;
+      resolve(hasAdInBox || hasNewIframe);
+    };
+  });
 }
 
 function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trendRank = 0, viewSource = 'foryou' }) {
@@ -3205,46 +3273,25 @@ async function submitWithdraw() {
   }
 }
   async function handleVideoAd() { if (videoAd.status !== 'idle') return;
-  // Ads na khulle / user ads page e na thakle coin dewa hobe na (2026-12-21).
-  const adWin = window.open('https://uplcm.com/4/12437264', '_blank');
-  if (!adWin) {
-    alert('⚠️ অ্যাড খোলেনি, তাই কয়েন দেওয়া হয়নি। ব্রাউজারে popup allow করে আবার চেষ্টা করো।');
+  // Full-screen ad + 10s countdown + Skip Ad (style 1, 2026-12-21).
+  // Ads load na hole coin dewa hobe na.
+  setVideoAd({ status: 'waiting', secs: 10 });
+  const adLoaded = await showAdCountdownOverlay(10, (left) => setVideoAd({ status: 'waiting', secs: left }));
+  if (!adLoaded) {
+    alert('⚠️ অ্যাড আসেনি, তাই কয়েন দেওয়া হয়নি। একটু পরে আবার চেষ্টা করো।');
+    setVideoAd({ status: 'idle', secs: 0 });
     return;
   }
-  setVideoAd({ status: 'waiting', secs: 15 });
-  let s = 15;
-  let awayMs = 0;
-  let hiddenSince = document.hidden ? Date.now() : null;
-  const onVis = () => {
-    if (document.hidden) { if (!hiddenSince) hiddenSince = Date.now(); }
-    else if (hiddenSince) { awayMs += Date.now() - hiddenSince; hiddenSince = null; }
-  };
-  document.addEventListener('visibilitychange', onVis);
-  const timer = setInterval(async () => {
-    s -= 1;
-    if (s <= 0) {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVis);
-      const totalAwayMs = awayMs + (hiddenSince ? Date.now() - hiddenSince : 0);
-      if (totalAwayMs < 8000) {
-        alert('⚠️ অ্যাড পেজে থাকোনি, তাই কয়েন দেওয়া হয়নি। অ্যাড খুললে ওই পেজে অন্তত ১০ সেকেন্ড থেকে তারপর ফিরে আসো।');
-        setVideoAd({ status: 'idle', secs: 0 });
-        return;
-      }
-      setVideoAd({ status: 'claiming', secs: 0 });
-      const { data } = await supabase.rpc('claim_video_ad_reward');
-      if (data && data.success) {
-        await refreshWallet();
-        setVideoAd({ status: 'done', secs: 0 });
-        setTimeout(() => setVideoAd({ status: 'idle', secs: 0 }), 4000);
-      } else {
-        alert(data?.message || 'আবার চেষ্টা করো');
-        setVideoAd({ status: 'idle', secs: 0 });
-      }
-    } else {
-      setVideoAd({ status: 'waiting', secs: s });
-    }
-  }, 1000);
+  setVideoAd({ status: 'claiming', secs: 0 });
+  const { data } = await supabase.rpc('claim_video_ad_reward');
+  if (data && data.success) {
+    await refreshWallet();
+    setVideoAd({ status: 'done', secs: 0 });
+    setTimeout(() => setVideoAd({ status: 'idle', secs: 0 }), 4000);
+  } else {
+    alert(data?.message || 'আবার চেষ্টা করো');
+    setVideoAd({ status: 'idle', secs: 0 });
+  }
 }async function submitTelegramJoin() {
   if (!tgFile) { setTgMsg('স্ক্রিনশট দাও'); return; }
   setTgLoading(true);
@@ -4329,11 +4376,10 @@ function LuckySpin({ onWalletUpdated })  {
   async function handleSpin() {
     if (spinning || !status?.can_spin) return;
 
-    // Spin click e age full-screen Vignette ad, tarpor wheel ghurbe.
-    // Ad na asleo 2.5s por spin hobei — user atke thakbe na.
+    // Spin click e age full-screen ad + 10s countdown + Skip Ad,
+    // tarpor wheel ghurbe (style 1, 2026-12-21).
     setMessage('বিজ্ঞাপন লোড হচ্ছে...');
-    showSpinEndAd();
-    await new Promise((r) => setTimeout(r, 2500));
+    await showAdCountdownOverlay(10);
     setMessage('');
 
     setSpinning(true);
