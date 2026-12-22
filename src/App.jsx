@@ -2883,6 +2883,13 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
   );
 }
 
+const COUNTRY_NAMES = { BD: 'বাংলাদেশ', IN: 'ভারত', PK: 'পাকিস্তান', SA: 'সৌদি আরব', AE: 'দুবাই (UAE)', QA: 'কাতার', KW: 'কুয়েত', OM: 'ওমান', MY: 'মালয়েশিয়া', SG: 'সিঙ্গাপুর', US: 'আমেরিকা', GB: 'যুক্তরাজ্য', CA: 'কানাডা', AU: 'অস্ট্রেলিয়া', IT: 'ইতালি', ES: 'স্পেন', DE: 'জার্মানি', FR: 'ফ্রান্স', NP: 'নেপাল', LK: 'শ্রীলঙ্কা', MM: 'মিয়ানমার', ID: 'ইন্দোনেশিয়া', PH: 'ফিলিপাইন', TH: 'থাইল্যান্ড', JP: 'জাপান', KR: 'কোরিয়া', CN: 'চীন', TR: 'তুরস্ক', EG: 'মিশর', Unknown: 'অজানা' };
+function countryName(code) { return COUNTRY_NAMES[code] || code; }
+function countryFlag(code) {
+  if (!code || !/^[A-Z]{2}$/.test(code)) return '🌐';
+  return String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0)));
+}
+
 function MyPostsGrid({ session, userRole }) {
   const [posts, setPosts] = useState(null);
   const [income, setIncome] = useState(null);
@@ -2890,6 +2897,25 @@ function MyPostsGrid({ session, userRole }) {
   useEffect(() => { supabase.rpc('get_my_post_income').then(({ data }) => { if (data?.success) setIncome(data); }).catch(() => {});
     supabase.rpc('get_monetization_status').then(({ data }) => { if (data?.success) setMStatus(data); }).catch(() => {}); }, []);
   const [open, setOpen] = useState(null);
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [viewSources, setViewSources] = useState({});
+  const [viewLocations, setViewLocations] = useState(null);
+  useEffect(() => {
+    supabase.rpc('get_my_view_sources').then(({ data }) => {
+      if (data?.success && Array.isArray(data.sources)) {
+        const m = {}; data.sources.forEach((x) => { m[x.post_id] = x; }); setViewSources(m);
+      }
+    }).catch(() => {});
+    supabase.rpc('get_my_view_locations').then(({ data }) => {
+      if (data?.success && Array.isArray(data.locations)) {
+        const m = {}; data.locations.forEach((x) => { (m[x.post_id] = m[x.post_id] || []).push(x); }); setViewLocations(m);
+      }
+    }).catch(() => {});
+  }, []);
+  const totalViews = Number(income?.total_views || 0);
+  const milestonePct = Math.round((totalViews % 1000) / 10);
+  const nextIn = 1000 - (totalViews % 1000);
+  const ownPosts = (posts || []).filter((x) => !x.is_repost).slice().sort((a, b) => (b.view_count || 0) - (a.view_count || 0));
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -2903,20 +2929,50 @@ function MyPostsGrid({ session, userRole }) {
 
   return (
     <div style={{ marginTop: 16, textAlign: 'left' }}>
-      <div style={{ background: 'linear-gradient(135deg,#064e3b,#065f46)', border: '1.5px solid rgba(250,204,21,.6)', borderRadius: 16, padding: 14, marginBottom: 14, color: '#fff' }}>
-        <strong style={{ fontSize: 16, color: '#fde68a' }}>💰 পোস্ট মনিটাইজেশন</strong>
-        <p style={{ margin: '6px 0 0', fontSize: 13.5, color: '#d1fae5', fontWeight: 700 }}>{mStatus?.status === 'approved' ? 'তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅' : mStatus?.status === 'pending' ? '⏳ Monetization apply করা আছে, Admin approval এর অপেক্ষা করো।' : '○ Monetization এখনো ON হয়নি। Monetization পেজে গিয়ে Apply করো।'}</p>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
-            <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.total_views || 0)}</strong><small>মোট ভিউ</small>
+      <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 26, padding: '22px 20px 20px', marginBottom: 14, color: '#fff', background: 'linear-gradient(155deg,#011a13 0%,#022c22 34%,#064e3b 68%,#0a3d2e 100%)', border: '2px solid rgba(250,204,21,.65)', boxShadow: '0 20px 44px rgba(2,44,34,.5), 0 0 34px rgba(250,204,21,.22)' }}>
+        <div style={{ position: 'absolute', top: -90, right: -60, width: 230, height: 230, borderRadius: '50%', background: 'radial-gradient(circle, rgba(250,204,21,.4), transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 52, height: 52, flexShrink: 0, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 27, background: 'linear-gradient(135deg,#f59e0b,#fde68a 55%,#facc15)', boxShadow: '0 8px 20px rgba(250,204,21,.45)' }}>💰</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <small style={{ color: '#fde68a', fontWeight: 900, letterSpacing: '.14em', fontSize: 10.5, textTransform: 'uppercase' }}>SottoEarn Creator</small>
+            <strong style={{ display: 'block', fontSize: 21, fontWeight: 900, lineHeight: 1.25, color: '#facc15' }}>পোস্ট মনিটাইজেশন</strong>
           </div>
-          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
-            <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.coins_earned || 0)} কয়েন</strong><small>পোস্ট থেকে আয়</small>
+          {mStatus?.status === 'approved'
+            ? <span style={{ flexShrink: 0, padding: '7px 13px', borderRadius: 999, background: 'linear-gradient(135deg,#22c55e,#4ade80)', color: '#052e16', fontWeight: 900, fontSize: 12.5, boxShadow: '0 5px 16px rgba(34,197,94,.5)' }}>● ON</span>
+            : mStatus?.status === 'pending'
+            ? <span style={{ flexShrink: 0, padding: '7px 13px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontWeight: 900, fontSize: 12.5 }}>⏳ Pending</span>
+            : <span style={{ flexShrink: 0, padding: '7px 13px', borderRadius: 999, background: 'rgba(255,255,255,.16)', color: '#e5e7eb', fontWeight: 900, fontSize: 12.5 }}>○ OFF</span>}
+        </div>
+        <p style={{ position: 'relative', margin: '14px 0 0', color: '#d1fae5', fontSize: 13.5, fontWeight: 700, lineHeight: 1.55 }}>{mStatus?.status === 'approved' ? 'তোমার সব পোস্টে Monetization ON আছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই। ✅' : mStatus?.status === 'pending' ? '⏳ Monetization apply করা আছে, Admin approval এর অপেক্ষা করো।' : '○ Monetization এখনো ON হয়নি। Monetization পেজে গিয়ে Apply করো।'}</p>
+        <button onClick={() => setShowAnalytics(true)} style={{ position: 'relative', display: 'block', width: '100%', marginTop: 16, padding: '16px 18px', borderRadius: 18, textAlign: 'center', background: 'linear-gradient(135deg, rgba(250,204,21,.22), rgba(255,255,255,.06))', border: '1px solid rgba(253,230,138,.55)', color: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
+          <small style={{ color: '#fde68a', fontWeight: 900, fontSize: 12.5, letterSpacing: '.08em' }}>পোস্ট থেকে মোট আয়</small>
+          <span style={{ display: 'block', fontSize: 40, fontWeight: 1000, lineHeight: 1.15, textShadow: '0 3px 14px rgba(250,204,21,.45)' }}>{toBnNum(income?.coins_earned || 0)} <span style={{ fontSize: 18, color: '#fde68a', fontWeight: 900 }}>কয়েন</span></span>
+        </button>
+        <div style={{ position: 'relative', marginTop: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 800, color: '#fef3c7' }}><span>পরের ভিউ মাইলফলক</span><span>{toBnNum(milestonePct)}%</span></div>
+          <div style={{ height: 11, borderRadius: 999, background: 'rgba(255,255,255,.16)', overflow: 'hidden', marginTop: 8 }}>
+            <div style={{ height: '100%', width: milestonePct + '%', borderRadius: 999, background: 'linear-gradient(90deg,#f59e0b,#fde68a,#facc15)', boxShadow: '0 0 14px rgba(250,204,21,.8)' }} />
           </div>
-          <div style={{ flex: 1, background: 'rgba(255,255,255,.12)', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
-            <strong style={{ fontSize: 18, display: 'block' }}>{toBnNum(income?.posts || 0)}</strong><small>মোট পোস্ট</small>
+          <small style={{ display: 'block', marginTop: 7, color: '#a7f3d0', fontSize: 12.5, fontWeight: 700 }}>আর {toBnNum(nextIn)} ভিউ হলেই পরের মাইলফলক পূর্ণ হবে 🎯</small>
+        </div>
+        <div style={{ position: 'relative', display: 'flex', gap: 10, marginTop: 16 }}>
+          <button onClick={() => setShowAnalytics(true)} style={{ flex: 1, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(253,230,138,.35)', borderRadius: 16, padding: '13px 4px', textAlign: 'center', color: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
+            <span style={{ fontSize: 19 }}>👁️</span>
+            <strong style={{ display: 'block', fontSize: 19, fontWeight: 1000, marginTop: 3 }}>{toBnNum(totalViews)}</strong>
+            <small style={{ color: '#a7f3d0', fontSize: 12, fontWeight: 800 }}>মোট ভিউ ›</small>
+          </button>
+          <button onClick={() => setShowAnalytics(true)} style={{ flex: 1, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(253,230,138,.35)', borderRadius: 16, padding: '13px 4px', textAlign: 'center', color: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
+            <span style={{ fontSize: 19 }}>📸</span>
+            <strong style={{ display: 'block', fontSize: 19, fontWeight: 1000, marginTop: 3 }}>{toBnNum(income?.posts || 0)}</strong>
+            <small style={{ color: '#a7f3d0', fontSize: 12, fontWeight: 800 }}>মোট পোস্ট ›</small>
+          </button>
+          <div style={{ flex: 1, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(253,230,138,.35)', borderRadius: 16, padding: '13px 4px', textAlign: 'center' }}>
+            <span style={{ fontSize: 19 }}>✅</span>
+            <strong style={{ display: 'block', fontSize: 19, fontWeight: 1000, marginTop: 3 }}>{mStatus?.status === 'approved' ? 'চালু' : mStatus?.status === 'pending' ? 'Pending' : 'OFF'}</strong>
+            <small style={{ color: '#a7f3d0', fontSize: 12, fontWeight: 800 }}>স্ট্যাটাস</small>
           </div>
         </div>
+        <button onClick={() => setShowAnalytics(true)} style={{ position: 'relative', display: 'block', width: '100%', marginTop: 18, padding: 15, border: 'none', borderRadius: 999, cursor: 'pointer', background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 16.5, fontWeight: 1000, fontFamily: 'inherit', boxShadow: '0 10px 26px rgba(245,158,11,.5)' }}>📊 অ্যানালিটিক্স দেখো</button>
       </div>
       <h3 style={{ color: '#065f46', fontSize: 17, fontWeight: 900, margin: '0 0 10px' }}>
         📸 আমার পোস্ট ও রিপোস্ট{posts && posts.length > 0 ? ` (${toBnNum(posts.length)})` : ''}
@@ -2956,6 +3012,68 @@ function MyPostsGrid({ session, userRole }) {
             <PostCard post={open} userRole={userRole}
               onRepostRemoved={(fid) => { setPosts((prev) => (prev || []).filter((x) => (x.feed_id || x.id) !== fid)); setOpen(null); }}
               onDeleted={(id) => { setPosts((prev) => (prev || []).filter((x) => x.id !== id)); setOpen(null); }} />
+          </div>
+        </div>
+      )}
+      {showAnalytics && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'linear-gradient(180deg,#022c22,#064e3b 40%,#eef4f1 40.2%)', overflowY: 'auto', boxSizing: 'border-box' }}>
+          <div style={{ maxWidth: 560, margin: '0 auto', padding: '18px 14px 30px', boxSizing: 'border-box' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#fff' }}>
+              <button onClick={() => setShowAnalytics(false)} aria-label="বন্ধ করো" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: '50%', border: '1px solid rgba(250,204,21,.6)', background: 'rgba(255,255,255,.1)', color: '#fff', fontSize: 16, cursor: 'pointer' }}>←</button>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{ fontSize: 20, fontWeight: 1000, display: 'block', color: '#facc15' }}>📊 পোস্ট অ্যানালিটিক্স</strong>
+                <small style={{ color: '#a7f3d0', fontWeight: 800 }}>মোট {toBnNum(totalViews)} ভিউ · {toBnNum(income?.posts || 0)} পোস্ট · {toBnNum(income?.coins_earned || 0)} কয়েন আয়</small>
+              </div>
+            </div>
+            <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {posts === null ? (
+                <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 800 }}>লোড হচ্ছে...</p>
+              ) : ownPosts.length === 0 ? (
+                <EmptyState icon="📸" title="এখনো কোনো পোস্ট নাই" sub="পোস্ট করলে প্রতিটা পোস্টের ভিউ আর details এখানে দেখা যাবে।" />
+              ) : ownPosts.map((post) => {
+                const src = viewSources[post.id] || {};
+                const locs = viewLocations ? (viewLocations[post.id] || []) : null;
+                const topLocs = locs ? locs.slice(0, 3) : [];
+                const otherViews = locs ? locs.slice(3).reduce((a, x) => a + Number(x.views || 0), 0) : 0;
+                return (
+                <div key={post.id} style={{ background: '#fff', border: '1.5px solid rgba(250,204,21,.55)', borderRadius: 20, padding: 12, boxShadow: '0 8px 24px rgba(2,44,34,.14)' }}>
+                  <div style={{ display: 'flex', gap: 12 }}>
+                    {post.media_type === 'video'
+                      ? <video src={post.media_url} muted playsInline preload="metadata" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 14, flexShrink: 0, background: '#04231a', pointerEvents: 'none' }} />
+                      : <img src={post.media_url} alt="" loading="lazy" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 14, flexShrink: 0, background: '#ecfdf5' }} />}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <strong style={{ color: '#064e3b', fontSize: 14.5, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.media_type === 'video' ? '🎬 ' : ''}{post.caption || 'ক্যাপশন নাই'}</strong>
+                      <small style={{ color: '#6b7280', fontWeight: 700 }}>{feedTimeLabel(post.created_at)}</small>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 7, fontSize: 13, fontWeight: 800, color: '#374151' }}>
+                        <span>👁️ {toBnNum(post.view_count || 0)} ভিউ</span>
+                        <span>❤️ {toBnNum(post.like_count || 0)}</span>
+                        <span>💬 {toBnNum(post.comment_count || 0)}</span>
+                        <span>🔁 {toBnNum(post.repost_count || 0)}</span>
+                        <span style={{ color: '#b45309' }}>💰 {toBnNum(((post.view_count || 0) / 100).toFixed(2))} কয়েন</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ marginTop: 10, background: '#ecfdf5', borderRadius: 12, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#065f46', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
+                    <span>ভিউ কোথা থেকে:</span>
+                    <span>📸 For You {toBnNum(src.foryou || 0)}</span>
+                    <span>🔥 ট্রেন্ডিং {toBnNum(src.trending || 0)}</span>
+                    <span>👥 Following {toBnNum(src.following || 0)}</span>
+                    <span>🔍 সার্চ {toBnNum(src.search || 0)}</span>
+                    <span>👤 প্রোফাইল {toBnNum(src.profile || 0)}</span>
+                  </div>
+                  {locs && locs.length > 0 && (
+                    <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 800, color: '#065f46' }}>🌍 লোকেশন:</span>
+                      {topLocs.map((l) => (
+                        <span key={l.country} style={{ background: 'linear-gradient(135deg,#064e3b,#065f46)', color: '#fef3c7', fontSize: 12, fontWeight: 800, borderRadius: 999, padding: '4px 10px' }}>{countryFlag(l.country)} {countryName(l.country)} · {toBnNum(l.views)}</span>
+                      ))}
+                      {otherViews > 0 && <span style={{ background: '#f0f2f5', color: '#374151', fontSize: 12, fontWeight: 800, borderRadius: 999, padding: '4px 10px' }}>অন্যান্য · {toBnNum(otherViews)}</span>}
+                    </div>
+                  )}
+                </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
