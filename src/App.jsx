@@ -1225,7 +1225,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
     ? { t: '🥈 Silver Level', bg: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', c: '#1f2937' }
     : (p.level || 'Free') === 'Crown'
     ? { t: '👑 Crown Level', bg: 'linear-gradient(135deg,#7c3aed,#a855f7)', c: '#fff' }
-    : { t: 'Free Level', bg: 'linear-gradient(135deg,#d1fae5,#a7f3d0)', c: '#065f46' };
+    : null;
   let joined = '';
   try { if (p.joined_at) joined = new Date(p.joined_at).toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' }); } catch (e) {}
   const infoRows = [
@@ -1295,7 +1295,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
             {p.is_verified && <span style={{ position: 'absolute', right: 2, bottom: 8, background: '#fff', borderRadius: '50%', padding: 2, boxShadow: '0 3px 10px rgba(0,0,0,.28)', display: 'flex' }}><BlueTick size={26} /></span>}
           </div>
           <h3 style={{ margin: '0 0 6px', fontSize: 27, color: '#050505', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>{p.name || 'ইউজার'}{p.is_verified && <BlueTick size={23} label />}</h3>
-          <span style={{ display: 'inline-block', background: levelBadge.bg, color: levelBadge.c, fontSize: 13, fontWeight: 900, borderRadius: 999, padding: '5px 16px', boxShadow: '0 4px 12px rgba(180,83,9,.28)' }}>{levelBadge.t}</span>
+          {levelBadge && <span style={{ display: 'inline-block', background: levelBadge.bg, color: levelBadge.c, fontSize: 13, fontWeight: 900, borderRadius: 999, padding: '5px 16px', boxShadow: '0 4px 12px rgba(180,83,9,.28)' }}>{levelBadge.t}</span>}
           {p.rank != null && <p style={{ margin: '10px 0 0', color: '#065f46', fontWeight: 800, fontSize: 14 }}>🏆 এই সপ্তাহে {toBnNum(p.rank)} নম্বর — 🪙 {toBnNum(p.coins)} কয়েন</p>}
           {p.bio ? <p style={{ margin: '12px 8px 0', color: '#374151', fontSize: 15.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{p.bio}</p> : null}
           {p.loading ? <p style={{ color: '#065f46', fontWeight: 800, margin: '16px 0 4px' }}>লোড হচ্ছে...</p> : (
