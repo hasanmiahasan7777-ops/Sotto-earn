@@ -773,6 +773,309 @@ const BN_EN = {
   'অভিনন্দন! তোমার সব পোস্টে Monetization ON হয়েছে। কোনো সমস্যা নেই, কোনো ইস্যু নেই।': 'Congratulations! Monetization is now ON for your posts. No problem, no issue.',
   'দুঃখিত, তোমার Monetization আবেদন Approve হয়নি। Profile ঠিক করে আবার Apply করো।': 'Sorry, your monetization application was not approved. Please update your profile and apply again.',
 
+  // i18n audit 2026-12-22: profile/menu/analytics/story/likers/FAQ/admin + English labels
+  "-এ থাকে": "Lives in",
+  "-এ যোগ দিয়েছে": "Joined in",
+  "Cover ঠিক আছে, এখন সেভ করো": "Cover is ready, now save",
+  "Following ফিড খালি": "Following feed is empty",
+  "Group এর নাম": "Group name",
+  "Group এর নাম দাও": "Give the group a name",
+  "Poke হয়নি, আবার চেষ্টা করো": "Poke failed, try again",
+  "Reply লিখো...": "Write a reply...",
+  "SQL Run করা হয়েছে কিনা দেখো": "Check whether the SQL was run",
+  "SottoEarn ফিডে দেখো 📸": "See it on the SottoEarn feed 📸",
+  "SottoEarn যেকোনো সময় নিয়ম, রিওয়ার্ড বা ফি পরিবর্তন করতে পারে। বড় পরিবর্তন অ্যাপে জানানো হবে।": "SottoEarn may change rules, rewards or fees at any time. Big changes will be announced in the app.",
+  "Story মুছে ফেলা হয়েছে": "Story deleted",
+  "Story মোছা হয়নি, আবার চেষ্টা করো": "Story could not be deleted, try again",
+  "Story হয়নি:": "Story failed:",
+  "Verified ব্যাজ অ্যাডমিন দেয়। নিয়মিত সক্রিয় থাকো, সঠিকভাবে টাস্ক করো — অ্যাডমিন যোগ্য মনে করলে ব্যাজ দেবে।": "The admin gives the Verified badge. Stay regularly active and do tasks properly — the admin will give the badge if you qualify.",
+  "অন্য কারণ": "Other reason",
+  "অন্যান্য": "Other",
+  "অবিবাহিত": "Single",
+  "অশ্লীল ছবি বা ভিডিও": "Nude photo or video",
+  "অ্যাডমিন হিসেবে এই পোস্টটা মুছে ফেলবে?": "Delete this post as admin?",
+  "অ্যাপে তৃতীয় পক্ষের বিজ্ঞাপন দেখানো হয়। বিজ্ঞাপনের পণ্য/সেবার দায় বিজ্ঞাপনদাতার।": "The app shows third-party ads. The advertiser is responsible for the advertised product/service.",
+  "আগে ছবি বাছো": "Choose a photo first",
+  "আগেরটা": "Previous",
+  "আরো অপশন": "More options",
+  "আরো কিছু লিখতে চাইলে লেখো...": "Write more if you want...",
+  "এই ইউজারকে আনব্লক করবে?": "Unblock this user?",
+  "এই ইউজারকে ব্লক করবে? ব্লক করলে তোমাদের follow সম্পর্কও মুছে যাবে।": "Block this user? Blocking will also remove your follow relationship.",
+  "একই পোস্ট বারবার": "Same post again and again",
+  "একজন ব্যক্তি একটি অ্যাকাউন্ট ব্যবহার করবে। ভুয়া তথ্য, একাধিক অ্যাকাউন্ট বা অন্যের অ্যাকাউন্ট ব্যবহার করলে অ্যাকাউন্ট সীমিত (Limited) বা বন্ধ হতে পারে।": "One person must use one account. Fake info, multiple accounts or using someone else's account can get the account Limited or closed.",
+  "এখনো কেউ লাইক করেনি।": "Nobody has liked this yet.",
+  "এখনো কোনো group নাই": "No groups yet",
+  "এখনো কোনো message নাই, প্রথম message তুমিই দাও!": "No messages yet, send the first one!",
+  "এডিট হয়নি, আবার চেষ্টা করো": "Edit failed, try again",
+  "কমপক্ষে ২০ টাকা (Binance-এ $1 সমান) উত্তোলন করা যায়, ফি ২%। ভুল নম্বর দিলে টাকা হারালে SottoEarn দায়ী নয়। অ্যাডমিন যাচাই করে পেমেন্ট পাঠায়, সময় লাগতে পারে।": "Minimum withdrawal is 20 taka ($1 on Binance), fee 2%. SottoEarn is not responsible if money is lost due to a wrong number. Admin verifies and sends payment; it may take time.",
+  "কী করতে চাও?": "What do you want to do?",
+  "কে reply": "Reply to",
+  "কে reply লিখো...": "Write a reply...",
+  "কে কে লাইক করেছে (": "Who liked this (",
+  "কেন রিপোর্ট করতেছো?": "Why are you reporting?",
+  "গালি / হুমকি / বিরক্ত করা": "Abuse / threats / harassment",
+  "গেম খেললে ১ মিনিটে ১ কয়েন, টাস্ক শেষ করলে কয়েন, ভিডিও অ্যাড দেখলে প্রতি অ্যাডে ১ কয়েন, প্রতিদিন চেক-ইন ও লাকি স্পিনে ফ্রি কয়েন, আর বন্ধুকে রেফার করলে বোনাস পাবে।": "Play games to get 1 coin per minute, finish tasks for coins, watch video ads for 1 coin per ad, get free coins from daily check-in and Lucky Spin, and earn a bonus by referring friends.",
+  "ছবি সর্বোচ্চ 20MB": "Photo max 20MB",
+  "ছেলে": "Male",
+  "টাকা হাতানোর ফাঁদ": "Money scam",
+  "টাস্ক বা গেম করে প্রথম হও!": "Do tasks or play games to become first!",
+  "টাস্কে সঠিক প্রমাণ দিতে হবে। সার্ভিস অর্ডারে কয়েন কাটা হয়; কাজ সম্পন্ন না হলে অ্যাডমিন সিদ্ধান্ত অনুযায়ী কয়েন ফেরত হতে পারে।": "Tasks need correct proof. Service orders deduct coins; if the work is not completed, coins may be refunded by admin decision.",
+  "টাস্কের প্রমাণ (স্ক্রিনশট) জমা দিলে অ্যাডমিন যাচাই করে অনুমোদন দিলে কয়েন ব্যালেন্সে যোগ হবে। ভুল বা নকল প্রমাণ দিলে টাস্ক বাতিল হতে পারে।": "Submit task proof (screenshot); after admin checks and approves, coins are added to your balance. Wrong or fake proof can cancel the task.",
+  "তুমি কি ভাবছো?": "What's on your mind?",
+  "তোমার Story": "Your Story",
+  "তোমার নাম, ইমেইল, ফোন ও পেমেন্ট নম্বর শুধু অ্যাকাউন্ট ও পেমেন্টের কাজে ব্যবহার হয়, তৃতীয় পক্ষের কাছে বিক্রি হয় না। পেমেন্ট টিকারে নম্বর আংশিক ঢাকা (01*********) দেখানো হয়। মেসেজ শুধু দুই ব্যবহারকারীর মধ্যে থাকে।": "Your name, email, phone and payment number are used only for account and payment purposes, never sold to third parties. Payment tickers show partly masked numbers (01*********). Messages stay between the two users.",
+  "তোমার লিংকে বন্ধু যোগ দিয়ে Verified হলে (৩ দিন লগইন + ৩টি অনুমোদিত টাস্ক) তুমি ৫০ কয়েন পাবে। বন্ধুও স্বাগত বোনাস পাবে।": "When a friend joins with your link and becomes Verified (3 days login + 3 approved tasks), you get 50 coins. Your friend also gets a welcome bonus.",
+  "ধর্ম/জাতি নিয়ে ঘৃণা": "Religious/racial hate",
+  "নিজের সম্পর্কে কিছু লিখো...": "Write something about yourself...",
+  "নিশ্চিত তো?": "Are you sure?",
+  "পরিচিতি": "About",
+  "পরেরটা": "Next",
+  "পোস্ট": "Post",
+  "প্রতি ২৪ ঘণ্টায় ৩ বার ফ্রি স্পিন। সর্বোচ্চ ১০ কয়েন পর্যন্ত জিততে পারবে।": "3 free spins every 24 hours. You can win up to 10 coins.",
+  "প্রতিদিন অ্যাপে এসে চেক-ইন নিলে প্রতিদিন ২ কয়েন বোনাস পাবে।": "Come to the app every day and check in to get a 2 coin bonus daily.",
+  "প্রথম group টা তুমিই তৈরি করো!": "Create the first group!",
+  "প্রথম অনুমোদিত উত্তোলনে Silver, ২০ টাকা বা বেশি জমা করলে Gold লেভেল হয়। Verified ব্যাজ অ্যাডমিনের সিদ্ধান্তে দেওয়া হয়।": "First approved withdrawal gives Silver; depositing 20 taka or more gives Gold level. The Verified badge is given by admin decision.",
+  "ফিরে যাও": "Go back",
+  "বছর": "years",
+  "বন্ধ করো": "Close",
+  "বয়স": "Age",
+  "বলতে চাই না": "Prefer not to say",
+  "বিবাহিত": "Married",
+  "ভিডিও সর্বোচ্চ 50MB": "Video max 50MB",
+  "ভুয়া খবর": "Fake news",
+  "মারামারি / রক্ত / ভয়ংকর": "Violence / blood / scary",
+  "মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠাও। সাপোর্ট টিম রিপ্লাই করবে।": "Send a message to Live Support from the menu. The support team will reply.",
+  "মেয়ে": "Female",
+  "যেমন: HSC সম্পন্ন": "e.g. HSC completed",
+  "যেমন: বাসাইল, টাঙ্গাইল": "e.g. Basail, Tangail",
+  "রিপ্লাই পাঠানো হয়েছে 💬": "Reply sent 💬",
+  "রিপ্লাই হয়নি, আবার চেষ্টা করো": "Reply failed, try again",
+  "শব্দ বন্ধ করো": "Mute sound",
+  "শুধু ছবি দেওয়া যাবে": "Only a photo can be given",
+  "সম্পর্কে আছি": "In a relationship",
+  "সেভ হয়নি — SQL Run করা হয়েছে কিনা দেখো, তারপর আবার চেষ্টা করো": "Could not save — check whether the SQL was run, then try again",
+  "হয়নি, আবার চেষ্টা করো": "Failed, try again",
+  "১০ কয়েন = ১ টাকা। কমপক্ষে ২০ টাকা হলেই বিকাশ/নগদ/মোবাইল রিচার্জে উত্তোলন করতে পারবে, ফি ২%। Binance-এ কমপক্ষে $1 সমান টাকা লাগবে। উত্তোলন অ্যাডমিন অনুমোদন করলে টাকা পাঠানো হয়।": "10 coins = 1 taka. You can withdraw from 20 taka via bKash/Nagad/mobile recharge, fee 2%. Binance needs at least $1 worth. Money is sent after admin approves the withdrawal.",
+  "১০ কয়েন = ১ টাকা। গেম, টাস্ক, অ্যাড, স্পিন, চেক-ইন ও রেফারেল থেকে কয়েন আয় হয়। বট, অটো-ক্লিক বা প্রতারণামূলক উপায়ে কয়েন নিলে তা বাতিল হবে।": "10 coins = 1 taka. Coins are earned from games, tasks, ads, spin, check-in and referrals. Coins taken by bot, auto-click or cheating will be cancelled.",
+  "২. কয়েন ও আয়": "2. Coins and Earnings",
+  "৪. টাস্ক ও অর্ডার": "4. Tasks and Orders",
+  "✅ আনব্লক": "✅ Unblock",
+  "✅ আনব্লক করা হয়েছে": "✅ Unblocked",
+  "✏️ প্রোফাইল সাজাও": "✏️ Edit your profile",
+  "✖ বন্ধ করো": "✖ Close",
+  "❤️ সম্পর্ক": "❤️ Relationship",
+  "🎁 গিফট পাঠাও — coin পোস্ট যার, তার wallet এ যাবে": "🎁 Send a gift — coins go to the post owner's wallet",
+  "🎂 জন্ম তারিখ (বয়স দেখাবে, তারিখ দেখাবে না)": "🎂 Date of birth (age will show, date will not)",
+  "🎉 Story হয়েছে! ২৪ ঘণ্টা থাকবে।": "🎉 Story posted! It will stay for 24 hours.",
+  "🎓 শিক্ষা (Education)": "🎓 Education",
+  "🎡 লাকি স্পিন কয়বার ঘুরানো যায়?": "🎡 How many times can I spin the Lucky Spin?",
+  "🏆 এই সপ্তাহে": "🏆 This week",
+  "👋 Poke পাঠানো হয়েছে!": "👋 Poke sent!",
+  "👤 ছেলে / মেয়ে": "👤 Gender",
+  "💸 কত কয়েনে কত টাকা? উত্তোলন কিভাবে?": "💸 How many coins make how much money? How do I withdraw?",
+  "💼 কাজ (Work)": "💼 Work",
+  "📅 প্রতিদিন চেক-ইন কি?": "📅 What is daily check-in?",
+  "📋 টাস্কের কয়েন কখন পাবো?": "📋 When do I get task coins?",
+  "📍 থাকো কোথায় (Location)": "📍 Location",
+  "🖼️ Cover photo বাছো": "🖼️ Choose cover photo",
+  "🗑️ মুছো": "🗑️ Delete",
+  "🚫 ব্লক": "🚫 Block",
+  "🚫 ব্লক করা হয়েছে": "🚫 Blocked",
+  "🪙 কয়েন কিভাবে আয় করবো?": "🪙 How do I earn coins?",
+  "(ফি": "(fee",
+  "Crown হতে বাকি: ১০,০০০ টাকা deposit অথবা withdraw": "To reach Crown: deposit or withdraw 10,000 taka",
+  "For You পেজে গিয়ে ছবি পোস্ট করো, ভিউ এলেই এখানে দেখা যাবে।": "Post a photo on the For You page; when views come they will show here.",
+  "Invite পাঠানো হয়েছে ✅": "Invite sent ✅",
+  "Live access সরানো হয়েছে": "Live access removed",
+  "Ranking লোড হয়নি, আবার চেষ্টা করো": "Ranking could not load, try again",
+  "Silver হতে বাকি: ২০ টাকার উত্তোলন অনুমোদন": "To reach Silver: an approved 20 taka withdrawal",
+  "Sorboccho ৳১০,০০০ তুলতে পারবে": "Maximum withdrawal ৳10,000",
+  "SottoEarn অ্যাপ ইনস্টল করো": "Install the SottoEarn app",
+  "SottoEarn এ চেক-ইন করে ফ্রি কয়েন নাও।": "Check in on SottoEarn and get free coins.",
+  "SottoEarn-এ স্বাগতম।": "Welcome to SottoEarn.",
+  "Story রিপ্লাই": "Story reply",
+  "User পাওয়া যায়নি": "User not found",
+  "live-এ আছে": "is live",
+  "· শেষ update:": "· Last update:",
+  "অজানা": "Unknown",
+  "অন্যান্য ·": "Other ·",
+  "অর্ডার বাতিল হয়েছে, কয়েন ফেরত দেওয়া হয়েছে।": "Order cancelled, coins refunded.",
+  "অস্ট্রেলিয়া": "Australia",
+  "অ্যাকাউন্ট আছে?": "Have an account?",
+  "অ্যাকাউন্ট নাই?": "No account?",
+  "আগে লগইন করো": "Please log in first",
+  "আমার রেফারেল (": "My referrals (",
+  "আমেরিকা": "America",
+  "আর": "more",
+  "আর্নার": "Earner",
+  "ইউজার রিপোর্ট": "User report",
+  "ইতালি": "Italy",
+  "ইন্দোনেশিয়া": "Indonesia",
+  "এই সপ্তাহে সবচেয়ে বেশি বন্ধু আনলেই prize!": "Bring the most friends this week to win the prize!",
+  "এখন Active": "Active now",
+  "এখন কেউ active নাই। নিচে সবার শেষ active সময় দেওয়া আছে।": "Nobody is active now. Everyone's last active time is below.",
+  "এখনো data নাই — নতুন user আসলে এখানে দেখাবে।": "No data yet — it will show here when new users come.",
+  "এখনো কেউ নাই।": "Nobody yet.",
+  "এখনো কোনো approved deposit নাই।": "No approved deposits yet.",
+  "ওমান": "Oman",
+  "কয়েন (ফি ২% —": "coins (fee 2% —",
+  "কয়েন আয়": "coins earned",
+  "কয়েন যোগ হয়েছে।": "Coins added.",
+  "কয়েন রিপোর্ট": "Coin report",
+  "কয়েন) • পাবে ৳": "coins) • You will get ৳",
+  "কাজ করো, কয়েন আয় করো, টাকা তোলো": "Work, earn coins, withdraw money",
+  "কাতার": "Qatar",
+  "কানাডা": "Canada",
+  "কুয়েত": "Kuwait",
+  "কোনো Monetization apply নাই": "No monetization applications",
+  "কোনো issue নাই 🎉": "No issues 🎉",
+  "কোনো pending deposit নাই। 🎉": "No pending deposits. 🎉",
+  "কোনো service order নাই। 🎉": "No service orders. 🎉",
+  "কোনো withdrawal request নাই। 🎉": "No withdrawal requests. 🎉",
+  "কোনো কাজ জমা নাই। 🎉": "No work submitted. 🎉",
+  "কোনো লেনদেন নাই।": "No transactions.",
+  "কোরিয়া": "Korea",
+  "গত ১ দিনে কোনো কয়েন আয় নাই।": "No coin earnings in the last 1 day.",
+  "গান পাওয়া যায়নি। অন্য নাম লিখো।": "Song not found. Write another name.",
+  "গানের নাম লিখো...": "Write the song name...",
+  "চালু": "On",
+  "চীন": "China",
+  "জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।": "Submitted! ✅ You will get 1 coin after admin approval.",
+  "জাপান": "Japan",
+  "জার্মানি": "Germany",
+  "টি": "items",
+  "টি গিফট দিয়েছে": "gifts given",
+  "টি —": "items —",
+  "টি)": "items)",
+  "ঠিক হবে:": "Will be fixed:",
+  "তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।": "You already submitted this task ✅ It can be done only once.",
+  "তুরস্ক": "Turkey",
+  "থাইল্যান্ড": "Thailand",
+  "দুবাই (UAE)": "Dubai (UAE)",
+  "নেপাল": "Nepal",
+  "পরের ভিউ মাইলফলক": "Next view milestone",
+  "পরের লেভেল পেতে: ১০,০০০ টাকা deposit অথবা withdraw করলেই Crown পাবে": "For the next level: deposit or withdraw 10,000 taka to get Crown",
+  "পাকিস্তান": "Pakistan",
+  "পেজে": "page",
+  "পোস্ট ·": "Post ·",
+  "পোস্ট করলে প্রতিটা পোস্টের ভিউ আর details এখানে দেখা যাবে।": "Post something and each post's views and details will show here.",
+  "পোস্ট থেকে মোট আয়": "Total earnings from posts",
+  "প্রমাণ লিখো": "Write proof",
+  "প্রমাণ লিখো (যেমন: Done)": "Write proof (e.g. Done)",
+  "প্রোফাইলে Crown ব্যাজ": "Crown badge on profile",
+  "ফিডে গিয়ে ছবি বা ভিডিও পোস্ট করো।": "Go to the feed and post a photo or video.",
+  "ফিলিপাইন": "Philippines",
+  "ফ্রান্স": "France",
+  "বাংলাদেশ": "Bangladesh",
+  "বাকি:": "Remaining:",
+  "বিকাশ / নগদ Transaction ID দিয়ে টাকা জমা করো।": "Deposit money with your bKash / Nagad Transaction ID.",
+  "বিকাশ / নগদে টাকা পাঠিয়ে Transaction ID দাও — মিলে গেলেই অটো-অ্যাপ্রুভ হবে।": "Send money via bKash / Nagad and give the Transaction ID — it will auto-approve when it matches.",
+  "ভারত": "India",
+  "ভিউ হলেই পরের মাইলফলক পূর্ণ হবে 🎯": "more views to complete the next milestone 🎯",
+  "মালয়েশিয়া": "Malaysia",
+  "মিনিট পরে আবার মেসেজ করতে পারবে": "minutes later you can message again",
+  "মিয়ানমার": "Myanmar",
+  "মিশর": "Egypt",
+  "মোট কয়েন দেওয়া": "Total coins given",
+  "মোট জমা": "Total deposits",
+  "যুক্তরাজ্য": "United Kingdom",
+  "যেমন: আজকে TikTok Follow task এসেছে, সবাই করে ২ কয়েন নাও!": "e.g. A TikTok Follow task came today, everyone do it and get 2 coins!",
+  "শ্রীলঙ্কা": "Sri Lanka",
+  "সমস্যা হয়েছে": "Something went wrong",
+  "সার্ভিস অর্ডার": "Service order",
+  "সিঙ্গাপুর": "Singapore",
+  "সৌদি আরব": "Saudi Arabia",
+  "স্ট্যাটাস": "Status",
+  "স্থায়ী লিমিট — অ্যাডমিন না খুললে ঠিক হবে না": "Permanent limit — will not fix unless admin removes it",
+  "স্পেন": "Spain",
+  "হয়নি:": "failed:",
+  "হোম স্ক্রিন থেকে সরাসরি খুলো": "Open directly from your home screen",
+  "১০ কয়েন = ৳১ • ফি ২%": "10 coins = ৳1 • Fee 2%",
+  "১০,০০০ টাকা deposit অথবা withdraw করলেই Crown": "Deposit or withdraw 10,000 taka to get Crown",
+  "— মেয়াদ শেষ হলে নিজে থেকে ঠিক হয়ে যাবে": "— will fix itself when the period ends",
+  "↩️ অর্ডার রিফান্ড": "↩️ Order refund",
+  "⏳ জমা দেওয়া হয়েছে — Transaction ID মিলে নাই, অ্যাডমিন চেক করছে।": "⏳ Submitted — Transaction ID did not match, admin is checking.",
+  "✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল": "✅ SottoEarn is a trusted site — small earnings, but real earnings, every payment is genuine",
+  "✅ ১ কয়েন পেলে!": "✅ You got 1 coin!",
+  "❌ Rejected — কয়েন ফেরত দেওয়া হয়েছে": "❌ Rejected — coins refunded",
+  "🌍 লোকেশন:": "🌍 Location:",
+  "🎁 গিফট পেয়ে": "🎁 got a gift",
+  "🏆 সবচেয়ে বেশি আয় করা ইউজার": "🏆 Top earning users",
+  "👤 আমার প্রোফাইল": "👤 My Profile",
+  "👥 ইউজার লিস্ট (": "👥 User list (",
+  "👷 অর্ডার টাস্কের কাজ": "👷 Order task work",
+  "💡 ১০ কয়েন = ৳১ — ৳১০০ জমা করলে ১০০০ কয়েন পাবে।": "💡 10 coins = ৳1 — deposit ৳100 to get 1000 coins.",
+  "💰 কয়েন আয় রিপোর্ট": "💰 Coin earnings report",
+  "💰 পেমেন্ট পেয়েছো!": "💰 You received a payment!",
+  "💳 বর্তমান ব্যালেন্স:": "💳 Current balance:",
+  "📊 অ্যানালিটিক্স দেখো": "📊 View Analytics",
+  "📊 সব সময় — কোন খাত থেকে কত কয়েন": "📊 All time — how many coins from which source",
+  "📢 সবাইকে পাঠাও": "📢 Send to everyone",
+  "📱 app-এ আছে": "📱 is in the app",
+  "📲 এই নম্বরে টাকা পাঠাও (Send Money):": "📲 Send money to this number (Send Money):",
+  "🔄 প্রতি ১ মিনিটে update হয়": "🔄 Updates every 1 minute",
+  "🔍 নাম বা ইমেইল খুঁজো...": "🔍 Search name or email...",
+  "🕒 গত ১ দিন": "🕒 Last 1 day",
+  "🕒 গত ১ দিন (২৪ ঘণ্টা)": "🕒 Last 1 day (24 hours)",
+  "🚫 অ্যাডমিন ব্যালেন্স 0": "🚫 Admin balance 0",
+  "🛍️ অর্ডার টাস্ক — কাজ করে কয়েন আয় করুন": "🛍️ Order tasks — work and earn coins",
+  "🛡️ অ্যাডমিন প্যানেল": "🛡️ Admin Panel",
+  "🛡️ বেশি টাকার লোভ দেখানো সাইট ভুয়া — SottoEarn বিশ্বাসের সাইট ✅ আয় কম, কিন্তু সত্যি আয়": "🛡️ Sites promising big money are fake — SottoEarn is a trusted site ✅ Small earnings, but real earnings",
+  "🪙 কাটা কয়েন:": "🪙 Coins deducted:",
+  "(২০ টাকা)": "(20 taka)",
+  "For You ফিড": "For You feed",
+  "Gold হতে বাকি:": "To reach Gold:",
+  "approve হয়েছে।": "approved.",
+  "deposit approve হয়েছে।": "deposit approved.",
+  "deposit reject হয়েছে।": "deposit rejected.",
+  "reject হয়েছে। আবার চেষ্টা করো।": "rejected. Try again.",
+  "withdrawal approve হয়েছে। টাকা পাঠানো হয়েছে।": "withdrawal approved. Money sent.",
+  "withdrawal reject হয়েছে।": "withdrawal rejected.",
+  "অর্ডার complete হয়েছে।": "order completed.",
+  "অর্ডার বাতিল হয়েছে।": "order cancelled.",
+  "অ্যাড স্কিপ >>": "Skip Ad >>",
+  "অ্যানালিটিক্স": "Analytics",
+  "আনব্লক": "Unblock",
+  "আয়": "Earnings",
+  "আয় কম, কিন্তু সত্যি আয়": "small earnings, but real earnings",
+  "এনগেজমেন্ট বিবরণ": "Engagement Details",
+  "কয়েন কাটা হয়েছে।": "coins deducted.",
+  "কয়েন জমা": "coins deposit",
+  "কয়েন দেওয়া হয়েছে।": "coins given.",
+  "কয়েন পেয়েছো।": "coins received.",
+  "কয়েন ফেরত দেওয়া হয়েছে।": "coins refunded.",
+  "কাজ approve হয়েছে।": "work approved.",
+  "টাকা": "taka",
+  "তোমার টাস্ক": "Your task",
+  "নন-ফলোয়ার": "Non-followers",
+  "পারফরম্যান্স": "Performance",
+  "পেয়েছো": "got",
+  "পোস্ট অ্যানালিটিক্স": "Post Analytics",
+  "প্রতিটা পেমেন্ট আসল": "every payment is genuine",
+  "প্রোফাইল এডিট": "Edit Profile",
+  "প্রোফাইল রিপোর্ট": "Report profile",
+  "ফলোয়িং ফিড": "Following feed",
+  "বন্ধু": "friend",
+  "বন্ধুকে": "friend",
+  "বন্ধুরা": "friends",
+  "বাতিল করো": "Cancel",
+  "বায়ো": "Bio",
+  "ব্লক": "Block",
+  "মনিটাইজেশনের শর্ত": "Monetization Criteria",
+  "রিপ্লাই": "Reply",
+  "লোকেশন": "Location",
+  "সবচেয়ে": "most",
+  "সবাই": "everyone",
+  "সবার": "everyone's",
+  "সময়ের সাথে ভিউ": "Views over time",
+  "স্কিপ হবে": "Skip in",
+  "তোমার": "Your",
+  "কাজ": "work",
+  "Cover আপলোড হয়নি, আবার চেষ্টা করো": "Cover upload failed, try again",
+  "টাকার পরিমাণ": "Amount",
+  "কমপক্ষে": "minimum",
+  "তুলতে পারবে": "can withdraw",
+  "Binance এ": "On Binance",
 };
 const BN_EN_KEYS = Object.keys(BN_EN).sort((a, b) => b.length - a.length);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
@@ -1376,7 +1679,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
           )}
           <div style={{ display: 'flex', gap: 10 }}>
             {isMe
-              ? <button onClick={openEdit} style={{ flex: 1, background: 'linear-gradient(135deg,#059669,#065f46)', color: '#fff', border: 'none', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer', boxShadow: '0 8px 20px rgba(5,150,105,.38)' }}>✏️ Edit Profile</button>
+              ? <button onClick={openEdit} style={{ flex: 1, background: 'linear-gradient(135deg,#059669,#065f46)', color: '#fff', border: 'none', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer', boxShadow: '0 8px 20px rgba(5,150,105,.38)' }}>✏️ প্রোফাইল এডিট</button>
               : <>{p.user_id && <FollowButton userId={p.user_id} following={p.is_following} full />}</>}
             {!isMe && onMessage && p.user_id && p.messages_enabled !== false && (
               <button onClick={() => onMessage(p)} style={{ flex: 1, background: 'linear-gradient(135deg,#e4e6eb,#f3f4f6)', color: '#050505', border: '1px solid #d1d5db', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer' }}>💬 মেসেজ</button>
@@ -1388,7 +1691,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
         {editing && form && (
           <div style={{ background: '#fff', margin: 14, borderRadius: 22, padding: '18px 18px 20px', border: '1.5px solid #a7f3d0', boxShadow: '0 10px 28px rgba(6,95,70,.13)', textAlign: 'left' }}>
             <strong style={{ fontSize: 18, color: '#064e3b' }}>✏️ প্রোফাইল সাজাও</strong>
-            <label style={labelStyle}>Bio</label>
+            <label style={labelStyle}>বায়ো</label>
             <textarea value={form.bio} maxLength={200} rows={2} placeholder="নিজের সম্পর্কে কিছু লিখো..." onChange={(e) => setForm({ ...form, bio: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} />
             <label style={labelStyle}>💼 কাজ (Work)</label>
             <input value={form.work} maxLength={80} placeholder="যেমন: SottoEarn" onChange={(e) => setForm({ ...form, work: e.target.value })} style={inputStyle} />
@@ -1472,8 +1775,8 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
             <div style={{ padding: 14 }}>
               {menuView === 'menu' && (<>
                 <button onClick={doPoke} disabled={!!menuBusy} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #a7f3d0', background: '#f0fdf4', fontSize: 16, fontWeight: 900, color: '#064e3b' }}><span style={{ fontSize: 24 }}>👋</span>Poke{menuBusy === 'poke' ? ' ⏳' : ''}</button>
-                <button onClick={() => setMenuView('report')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #fecaca', background: '#fef2f2', fontSize: 16, fontWeight: 900, color: '#991b1b' }}><span style={{ fontSize: 24 }}>🚩</span>Report profile</button>
-                <button onClick={() => setMenuView('block')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #e5e7eb', background: '#f9fafb', fontSize: 16, fontWeight: 900, color: '#374151' }}><span style={{ fontSize: 24 }}>{p.is_blocked ? '✅' : '🚫'}</span>{p.is_blocked ? 'Unblock' : 'Block'}</button>
+                <button onClick={() => setMenuView('report')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #fecaca', background: '#fef2f2', fontSize: 16, fontWeight: 900, color: '#991b1b' }}><span style={{ fontSize: 24 }}>🚩</span>প্রোফাইল রিপোর্ট</button>
+                <button onClick={() => setMenuView('block')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #e5e7eb', background: '#f9fafb', fontSize: 16, fontWeight: 900, color: '#374151' }}><span style={{ fontSize: 24 }}>{p.is_blocked ? '✅' : '🚫'}</span>{p.is_blocked ? 'আনব্লক' : 'ব্লক'}</button>
                 <button onClick={() => setMenuOpen(false)} style={{ width: '100%', padding: 14, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, fontSize: 15.5, cursor: 'pointer' }}>✖ বন্ধ করো</button>
               </>)}
               {menuView === 'report' && (<>
@@ -1486,15 +1789,15 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
                 ))}
                 <input type="text" placeholder="আরো কিছু লিখতে চাইলে লেখো..." value={repNote} maxLength={200} onChange={(e) => setRepNote(e.target.value)} style={{ width: '100%', padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14, boxSizing: 'border-box', marginBottom: 12 }} />
                 <div style={{ display: 'flex', gap: 10 }}>
-                  <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
+                  <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>বাতিল করো</button>
                   <button onClick={doReport} disabled={menuBusy === 'report'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'report' ? '⏳' : '🚩 Report'}</button>
                 </div>
               </>)}
               {menuView === 'block' && (<>
                 <p style={{ margin: '2px 2px 16px', color: '#374151', fontSize: 15.5, fontWeight: 700, lineHeight: 1.55 }}>{p.is_blocked ? 'এই ইউজারকে আনব্লক করবে?' : 'এই ইউজারকে ব্লক করবে? ব্লক করলে তোমাদের follow সম্পর্কও মুছে যাবে।'}</p>
                 <div style={{ display: 'flex', gap: 10 }}>
-                  <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
-                  <button onClick={doBlock} disabled={menuBusy === 'block'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: p.is_blocked ? '#059669' : '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'block' ? '⏳' : (p.is_blocked ? '✅ Unblock' : '🚫 Block')}</button>
+                  <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>বাতিল করো</button>
+                  <button onClick={doBlock} disabled={menuBusy === 'block'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: p.is_blocked ? '#059669' : '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'block' ? '⏳' : (p.is_blocked ? '✅ আনব্লক' : '🚫 ব্লক')}</button>
                 </div>
               </>)}
             </div>
@@ -1765,10 +2068,10 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     const paint = () => {
       timer.textContent = '0:' + String(left).padStart(2, '0');
       if (left > 0) {
-        skip.textContent = 'Skip in ' + left;
+        skip.textContent = 'স্কিপ হবে ' + left;
         skip.disabled = true;
       } else {
-        skip.textContent = 'Skip Ad >>';
+        skip.textContent = 'অ্যাড স্কিপ >>';
         skip.disabled = false;
         skip.style.color = '#fff';
         skip.style.cursor = 'pointer';
@@ -2078,7 +2381,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
           </div>
           <p style={{ margin: '3px 0 0', color: '#1f2937', fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{commentBody(c.body)}</p>
           <button onClick={() => setReplyTo({ id: isReply ? c.parent_id : c.id, name: c.name || 'ইউজার' })}
-            style={{ background: 'none', border: 'none', padding: '4px 0 0', color: '#059669', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>Reply</button>
+            style={{ background: 'none', border: 'none', padding: '4px 0 0', color: '#059669', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>রিপ্লাই</button>
         </div>
       </div>
     );
@@ -2207,7 +2510,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
               ))}
               <input type="text" placeholder="আরো কিছু লিখতে চাইলে লেখো..." value={reportNote} maxLength={200} onChange={(e) => setReportNote(e.target.value)} style={{ width: '100%', padding: '12px 14px', borderRadius: 14, border: '1px solid #a7f3d0', fontSize: 14, boxSizing: 'border-box', marginBottom: 12 }} />
               <div style={{ display: 'flex', gap: 10 }}>
-                <button onClick={() => setShowReport(false)} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
+                <button onClick={() => setShowReport(false)} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>বাতিল করো</button>
                 <button onClick={reportPost} disabled={busy === 'report'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{busy === 'report' ? '⏳' : '🚩 Report'}</button>
               </div>
             </div>
@@ -3092,16 +3395,16 @@ function MyPostsGrid({ session, userRole }) {
                     </div>
                   </div>
                   <div style={{ marginTop: 10, background: 'linear-gradient(135deg,#064e3b,#065f46)', borderRadius: 12, padding: '9px 12px', fontSize: 13.5, fontWeight: 900, color: '#fff', display: 'flex', flexWrap: 'wrap', gap: '3px 14px' }}>
-                    <span>👥 Followers {toBnNum(split.followersPct)}%</span>
-                    <span style={{ color: '#fde68a' }}>🌍 Non-followers {toBnNum(split.nonFollowersPct)}%</span>
+                    <span>👥 ফলোয়ার {toBnNum(split.followersPct)}%</span>
+                    <span style={{ color: '#fde68a' }}>🌍 নন-ফলোয়ার {toBnNum(split.nonFollowersPct)}%</span>
                   </div>
                   <div style={{ marginTop: 8, background: '#ecfdf5', borderRadius: 12, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#065f46', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
                     <span>ভিউ কোথা থেকে:</span>
-                    <span>📸 For You feed {toBnNum(src.foryou || 0)}</span>
-                    <span>🔥 Trending {toBnNum(src.trending || 0)}</span>
-                    <span>👥 Following feed {toBnNum(src.following || 0)}</span>
-                    <span>🔍 Search {toBnNum(src.search || 0)}</span>
-                    <span>👤 Profile {toBnNum(src.profile || 0)}</span>
+                    <span>📸 For You ফিড {toBnNum(src.foryou || 0)}</span>
+                    <span>🔥 ট্রেন্ডিং {toBnNum(src.trending || 0)}</span>
+                    <span>👥 ফলোয়িং ফিড {toBnNum(src.following || 0)}</span>
+                    <span>🔍 সার্চ {toBnNum(src.search || 0)}</span>
+                    <span>👤 প্রোফাইল {toBnNum(src.profile || 0)}</span>
                   </div>
                   {locs && locs.length > 0 && (
                     <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -3205,7 +3508,7 @@ function MonetizationPage() {
 
       {mStatus && mStatus.status !== 'approved' && (
         <div style={{ background: '#fff', border: '1px solid #d1fae5', borderRadius: 16, padding: 16, marginTop: 14, boxShadow: '0 6px 18px rgba(4,35,26,.08)' }}>
-          <strong style={{ color: '#064e3b', fontSize: 16 }}>✅ Monetization Criteria</strong>
+          <strong style={{ color: '#064e3b', fontSize: 16 }}>✅ মনিটাইজেশনের শর্ত</strong>
           <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, fontWeight: 700, color: '#374151' }}>
             <span>{mStatus.has_name ? '✅' : '❌'} Username / নাম দেওয়া আছে</span>
             <span>{mStatus.has_email ? '✅' : '❌'} Email add করা আছে</span>
@@ -3247,16 +3550,16 @@ function MonetizationPage() {
               <span style={{ color: '#1877f2' }}>💰 {toBnNum(((post.view_count || 0) / 100).toFixed(2))} কয়েন</span>
             </div>
             <div style={{ marginTop: 8, background: 'linear-gradient(135deg,#064e3b,#065f46)', borderRadius: 10, padding: '8px 10px', fontSize: 13, fontWeight: 900, color: '#fff', display: 'flex', flexWrap: 'wrap', gap: '3px 14px' }}>
-              <span>👥 Followers {toBnNum(followerSplit(post.view_count, sources[post.id]?.following).followersPct)}%</span>
-              <span style={{ color: '#fde68a' }}>🌍 Non-followers {toBnNum(followerSplit(post.view_count, sources[post.id]?.following).nonFollowersPct)}%</span>
+              <span>👥 ফলোয়ার {toBnNum(followerSplit(post.view_count, sources[post.id]?.following).followersPct)}%</span>
+              <span style={{ color: '#fde68a' }}>🌍 নন-ফলোয়ার {toBnNum(followerSplit(post.view_count, sources[post.id]?.following).nonFollowersPct)}%</span>
             </div>
             <div style={{ marginTop: 8, background: '#f0f2f5', borderRadius: 10, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#65676b', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
               <span>ভিউ কোথা থেকে:</span>
-              <span>📸 For You feed {toBnNum(sources[post.id]?.foryou || 0)}</span>
-              <span>🔥 Trending {toBnNum(sources[post.id]?.trending || 0)}</span>
-              <span>👥 Following feed {toBnNum(sources[post.id]?.following || 0)}</span>
-              <span>🔍 Search {toBnNum(sources[post.id]?.search || 0)}</span>
-              <span>👤 Profile {toBnNum(sources[post.id]?.profile || 0)}</span>
+              <span>📸 For You ফিড {toBnNum(sources[post.id]?.foryou || 0)}</span>
+              <span>🔥 ট্রেন্ডিং {toBnNum(sources[post.id]?.trending || 0)}</span>
+              <span>👥 ফলোয়িং ফিড {toBnNum(sources[post.id]?.following || 0)}</span>
+              <span>🔍 সার্চ {toBnNum(sources[post.id]?.search || 0)}</span>
+              <span>👤 প্রোফাইল {toBnNum(sources[post.id]?.profile || 0)}</span>
             </div>
             <div style={{ height: 6, background: '#ecfdf5', borderRadius: 999, marginTop: 8, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: Math.min(100, ((post.view_count || 0) % 1000) / 10) + '%', background: 'linear-gradient(90deg,#059669,#f59e0b)', borderRadius: 999 }} />
@@ -3269,7 +3572,7 @@ function MonetizationPage() {
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#f9f9f9', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, maxHeight: '94vh', overflowY: 'auto', boxSizing: 'border-box' }}>
             <div style={{ background: '#0f0f0f', color: '#fff', padding: '16px 18px', borderRadius: '20px 20px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <strong style={{ fontSize: 19, display: 'block' }}>Post Analytics</strong>
+                <strong style={{ fontSize: 19, display: 'block' }}>পোস্ট অ্যানালিটিক্স</strong>
                 <small style={{ color: '#aaa', fontWeight: 700 }}>▶️ SottoEarn Studio</small>
               </div>
               <button onClick={() => setDetail(null)} style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #333', background: '#1f1f1f', color: '#fff', fontSize: 15, cursor: 'pointer' }}>✕</button>
@@ -3298,7 +3601,7 @@ function MonetizationPage() {
               </div>
 
               <div style={{ background: '#fff', borderRadius: 16, padding: 16, marginTop: 12, boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
-                <strong style={{ color: '#0f0f0f', fontSize: 16 }}>Engagement Details</strong>
+                <strong style={{ color: '#0f0f0f', fontSize: 16 }}>এনগেজমেন্ট বিবরণ</strong>
                 <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 14 }}>
                   {[
                     ['👍', 'Likes', detail.like_count || 0, '#fee2e2'],
@@ -3315,8 +3618,8 @@ function MonetizationPage() {
               </div>
 
               <div style={{ background: '#fff', borderRadius: 16, padding: 16, marginTop: 12, marginBottom: 8, boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
-                <strong style={{ color: '#0f0f0f', fontSize: 16 }}>Performance</strong>
-                <small style={{ display: 'block', color: '#606060', fontWeight: 700, marginTop: 2 }}>Views over time</small>
+                <strong style={{ color: '#0f0f0f', fontSize: 16 }}>পারফরম্যান্স</strong>
+                <small style={{ display: 'block', color: '#606060', fontWeight: 700, marginTop: 2 }}>সময়ের সাথে ভিউ</small>
                 <strong style={{ display: 'block', fontSize: 24, color: '#0f0f0f', marginTop: 10 }}>{toBnNum(detail.view_count || 0)} <small style={{ fontSize: 13, color: '#606060' }}>views</small></strong>
                 <svg viewBox="0 0 320 120" style={{ width: '100%', height: 130, marginTop: 8, display: 'block' }}>
                   <defs>
@@ -3330,15 +3633,15 @@ function MonetizationPage() {
                   <path d={viewGraphLine(detail, sources)} fill="none" stroke="#ff0000" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
                 <div style={{ marginTop: 10, background: 'linear-gradient(135deg,#064e3b,#065f46)', borderRadius: 12, padding: '9px 12px', fontSize: 13.5, fontWeight: 900, color: '#fff', display: 'flex', flexWrap: 'wrap', gap: '3px 14px' }}>
-                  <span>👥 Followers {toBnNum(followerSplit(detail.view_count, sources[detail.id]?.following).followersPct)}%</span>
-                  <span style={{ color: '#fde68a' }}>🌍 Non-followers {toBnNum(followerSplit(detail.view_count, sources[detail.id]?.following).nonFollowersPct)}%</span>
+                  <span>👥 ফলোয়ার {toBnNum(followerSplit(detail.view_count, sources[detail.id]?.following).followersPct)}%</span>
+                  <span style={{ color: '#fde68a' }}>🌍 নন-ফলোয়ার {toBnNum(followerSplit(detail.view_count, sources[detail.id]?.following).nonFollowersPct)}%</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '3px 10px', color: '#909090', fontSize: 11.5, fontWeight: 700, marginTop: 8 }}>
-                  <span>For You feed {toBnNum(sources[detail.id]?.foryou || 0)}</span>
-                  <span>Trending {toBnNum(sources[detail.id]?.trending || 0)}</span>
-                  <span>Following feed {toBnNum(sources[detail.id]?.following || 0)}</span>
-                  <span>Search {toBnNum(sources[detail.id]?.search || 0)}</span>
-                  <span>Profile {toBnNum(sources[detail.id]?.profile || 0)}</span>
+                  <span>For You ফিড {toBnNum(sources[detail.id]?.foryou || 0)}</span>
+                  <span>ট্রেন্ডিং {toBnNum(sources[detail.id]?.trending || 0)}</span>
+                  <span>ফলোয়িং ফিড {toBnNum(sources[detail.id]?.following || 0)}</span>
+                  <span>সার্চ {toBnNum(sources[detail.id]?.search || 0)}</span>
+                  <span>প্রোফাইল {toBnNum(sources[detail.id]?.profile || 0)}</span>
                 </div>
               </div>
             </div>
@@ -3351,12 +3654,12 @@ function MonetizationPage() {
         <div onClick={() => setEarnDetail(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.65)', zIndex: 9999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#f9f9f9', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 560, maxHeight: '92vh', overflowY: 'auto', boxSizing: 'border-box' }}>
             <div style={{ background: '#0f0f0f', color: '#fff', padding: '16px 18px', borderRadius: '20px 20px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div><strong style={{ fontSize: 19, display: 'block' }}>Earnings</strong><small style={{ color: '#aaa', fontWeight: 700 }}>▶️ SottoEarn Studio</small></div>
+              <div><strong style={{ fontSize: 19, display: 'block' }}>আয়</strong><small style={{ color: '#aaa', fontWeight: 700 }}>▶️ SottoEarn Studio</small></div>
               <button onClick={() => setEarnDetail(null)} style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid #333', background: '#1f1f1f', color: '#fff', fontSize: 15, cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ padding: 14 }}>
               <div style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)', borderRadius: 16, padding: 18, textAlign: 'center', boxShadow: '0 1px 6px rgba(0,0,0,.08)' }}>
-                <small style={{ fontWeight: 800, color: '#92400e' }}>💰 Total Earnings</small>
+                <small style={{ fontWeight: 800, color: '#92400e' }}>💰 মোট আয়</small>
                 <strong style={{ display: 'block', fontSize: 34, color: '#78350f', marginTop: 4 }}>{toBnNum(((earnDetail.view_count || 0) / 100).toFixed(2))} <small style={{ fontSize: 15 }}>coins</small></strong>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
