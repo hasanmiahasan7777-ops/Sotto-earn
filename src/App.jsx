@@ -1125,8 +1125,8 @@ function FollowButton({ userId, following = false, count = null, compact = false
         padding: compact ? '7px 13px' : '11px 18px', borderRadius: 999, cursor: busy ? 'wait' : 'pointer',
         fontSize: compact ? 12.5 : 14.5, fontWeight: 900, whiteSpace: 'nowrap', transition: 'all .2s',
         border: isF ? '1.5px solid rgba(250,204,21,.75)' : '1.5px solid transparent',
-        background: isF ? 'rgba(250,204,21,.14)' : 'linear-gradient(135deg,#f59e0b,#facc15 55%,#fde68a)',
-        color: isF ? '#fde68a' : '#451a03',
+        background: isF ? (full ? 'linear-gradient(135deg,#ecfdf5,#d1fae5)' : 'rgba(250,204,21,.14)') : 'linear-gradient(135deg,#f59e0b,#facc15 55%,#fde68a)',
+        color: isF ? (full ? '#065f46' : '#fde68a') : '#451a03',
         boxShadow: isF ? 'none' : '0 5px 16px rgba(245,158,11,.45)',
         opacity: busy ? 0.7 : 1,
       }}>{isF ? '✓ ফলো করছো' : '➕ ফলো করো'}</button>
@@ -1199,41 +1199,206 @@ function FollowStats() {
 }
 
 function ProfileCardModal({ profile, onClose, onMessage }) {
-  if (!profile) return null;
+  const [prof, setProf] = useState(profile);
+  const [tab, setTab] = useState('posts');
+  const [posts, setPosts] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+  const coverRef = useRef(null);
+  useEffect(() => { setProf(profile); setTab('posts'); setEditing(false); setMsg(''); }, [profile?.user_id, profile?.loading]);
+  useEffect(() => {
+    if (!profile?.user_id) { setPosts(null); return; }
+    let alive = true; setPosts(null);
+    supabase.rpc('get_user_posts', { p_user_id: profile.user_id, p_limit: 60 })
+      .then(({ data, error }) => { if (alive) setPosts(!error && data?.success && Array.isArray(data.posts) ? data.posts : []); })
+      .catch(() => { if (alive) setPosts([]); });
+    return () => { alive = false; };
+  }, [profile?.user_id]);
+  if (!profile || !prof) return null;
+  const p = prof;
+  const isMe = !!p.is_me;
+  const levelBadge = (p.level || 'Free') === 'Gold'
+    ? { t: '👑 Gold Level', bg: 'linear-gradient(135deg,#f59e0b,#facc15)', c: '#451a03' }
+    : (p.level || 'Free') === 'Silver'
+    ? { t: '🥈 Silver Level', bg: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', c: '#1f2937' }
+    : (p.level || 'Free') === 'Crown'
+    ? { t: '👑 Crown Level', bg: 'linear-gradient(135deg,#7c3aed,#a855f7)', c: '#fff' }
+    : { t: 'Free Level', bg: 'linear-gradient(135deg,#d1fae5,#a7f3d0)', c: '#065f46' };
+  let joined = '';
+  try { if (p.joined_at) joined = new Date(p.joined_at).toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' }); } catch (e) {}
+  const infoRows = [
+    p.work ? ['💼', <span><b>{p.work}</b>-এ কাজ করে</span>] : null,
+    p.location ? ['📍', <span><b>{p.location}</b>-এ থাকে</span>] : null,
+    p.education ? ['🎓', <span><b>{p.education}</b></span>] : null,
+    p.gender === 'male' ? ['👤', <span>ছেলে</span>] : p.gender === 'female' ? ['👤', <span>মেয়ে</span>] : p.gender === 'other' ? ['👤', <span>অন্যান্য</span>] : null,
+    p.age != null ? ['🎂', <span>বয়স <b>{toBnNum(p.age)}</b> বছর</span>] : null,
+    p.relationship ? ['❤️', <span>{p.relationship}</span>] : null,
+    joined ? ['📅', <span>{joined}-এ যোগ দিয়েছে</span>] : null,
+  ].filter(Boolean);
+  function openEdit() {
+    setForm({ bio: p.bio || '', work: p.work || '', location: p.location || '', education: p.education || '', gender: p.gender || '', birth_date: '', relationship: p.relationship || '', cover_url: p.cover_url || '' });
+    setEditing(true); setMsg('');
+  }
+  async function pickCover(f) {
+    if (!f) return;
+    if (!f.type || !f.type.startsWith('image/')) { setMsg('শুধু ছবি দেওয়া যাবে'); return; }
+    if (f.size > 20 * 1024 * 1024) { setMsg('ছবি সর্বোচ্চ 20MB'); return; }
+    setSaving(true); setMsg('Cover আপলোড হচ্ছে...');
+    try {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u?.user?.id || p.user_id;
+      const safeName = (f.name || 'cover').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${uid}/cover_${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage.from('post-media').upload(path, f, { contentType: f.type });
+      if (upErr) throw new Error(upErr.message);
+      const publicUrl = supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+      setForm((prev) => ({ ...prev, cover_url: publicUrl }));
+      setMsg('Cover ঠিক আছে, এখন সেভ করো');
+    } catch (e) { setMsg('Cover আপলোড হয়নি, আবার চেষ্টা করো'); }
+    setSaving(false);
+  }
+  async function saveProfile() {
+    if (saving || !form) return;
+    setSaving(true); setMsg('');
+    try {
+      const { data, error } = await supabase.rpc('update_my_profile', {
+        p_bio: form.bio, p_work: form.work, p_location: form.location,
+        p_education: form.education, p_gender: form.gender,
+        p_birth_date: form.birth_date || null, p_relationship: form.relationship,
+        p_cover_url: form.cover_url || null,
+      });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      if (data.profile) setProf((prev) => ({ ...prev, ...data.profile }));
+      setEditing(false); setMsg('🎉 প্রোফাইল সেভ হয়েছে!');
+    } catch (e) { setMsg('সেভ হয়নি — SQL Run করা হয়েছে কিনা দেখো, তারপর আবার চেষ্টা করো'); }
+    setSaving(false);
+  }
+  const inputStyle = { width: '100%', padding: '12px 14px', borderRadius: 14, border: '1.5px solid #d1fae5', fontSize: 15, background: '#f0fdf4', color: '#1f2937', boxSizing: 'border-box', fontFamily: 'inherit' };
+  const labelStyle = { display: 'block', fontWeight: 900, color: '#065f46', fontSize: 13.5, margin: '14px 0 6px' };
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '28px 22px', textAlign: 'center', maxWidth: 340, width: '100%', color: '#fff' }}>
-        <div style={{ display: 'flex', justifyContent: 'center' }}><AvatarFrame src={profile.avatar_url} name={profile.name} size={84} level={profile.level || 'Free'} verified={!!profile.is_verified} /></div>
-        <h3 style={{ margin: '12px 0 4px', fontSize: 21, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>{profile.name || 'ইউজার'}{profile.is_verified && <BlueTick size={20} label />}</h3>
-        <div style={{ display: 'flex', justifyContent: 'center', margin: '2px 0 4px' }}>
-          {(profile.level || 'Free') === 'Gold'
-            ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>👑 Gold Level</span>
-            : (profile.level || 'Free') === 'Silver'
-            ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>🥈 Silver Level</span>
-            : (profile.level || 'Free') === 'Crown'
-            ? <span style={{ background: 'linear-gradient(135deg,#7c3aed,#a855f7)', color: '#fff', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>👑 Crown Level</span>
-            : <span style={{ background: 'rgba(167,243,208,0.2)', color: '#a7f3d0', fontSize: 12.5, fontWeight: 900, borderRadius: 999, padding: '4px 14px' }}>Free Level</span>}
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(2,44,34,.72)', backdropFilter: 'blur(3px)', zIndex: 9999, overflowY: 'auto' }}>
+      <div style={{ maxWidth: 560, margin: '0 auto', minHeight: '100%', background: '#f0f2f5', boxShadow: '0 0 60px rgba(0,0,0,.5)' }}>
+        <div style={{ height: 190, position: 'relative', overflow: 'hidden', background: p.cover_url ? `url(${p.cover_url}) center/cover` : 'linear-gradient(120deg,#022c22,#065f46 40%,#10b981 72%,#facc15 135%)' }}>
+          {!p.cover_url && <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 82% 18%, rgba(250,204,21,.55), transparent 42%), radial-gradient(circle at 12% 88%, rgba(52,211,153,.5), transparent 45%)' }} />}
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.28), transparent 45%, rgba(0,0,0,.22))' }} />
+          <button onClick={onClose} aria-label="ফিরে যাও" style={{ position: 'absolute', top: 16, left: 16, width: 42, height: 42, borderRadius: '50%', border: '1.5px solid rgba(255,255,255,.65)', background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: 20, cursor: 'pointer', boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>←</button>
         </div>
-        {profile.rank != null && <p style={{ margin: '0 0 14px', color: '#a7f3d0', fontWeight: 800, fontSize: 13.5 }}>🏆 এই সপ্তাহে {toBnNum(profile.rank)} নম্বর — 🪙 {toBnNum(profile.coins)} কয়েন</p>}
-        {!profile.loading && <div style={{ display: 'flex', gap: 8, margin: '14px 0 16px' }}>
-          {[['ফলোয়ার', profile.follower_count || 0], ['ফলোয়িং', profile.following_count || 0], ['পোস্ট', profile.post_count || 0]].map(([label, n]) => (
-            <div key={label} style={{ flex: 1, background: 'rgba(255,255,255,.1)', borderRadius: 14, padding: '10px 4px' }}>
-              <strong style={{ display: 'block', fontSize: 17, color: '#fde68a' }}>{toBnNum(n)}</strong>
-              <small style={{ color: '#a7f3d0', fontWeight: 800 }}>{label}</small>
+        <div style={{ background: '#fff', padding: '0 20px 20px', textAlign: 'center', borderBottom: '1px solid #e5e7eb', boxShadow: '0 6px 22px rgba(6,95,70,.08)' }}>
+          <div style={{ width: 132, height: 132, margin: '-66px auto 10px', borderRadius: '50%', padding: 5, background: 'linear-gradient(45deg,#b45309,#facc15,#f59e0b,#fde68a,#059669)', boxShadow: '0 14px 34px rgba(180,83,9,.42)', position: 'relative' }}>
+            <div style={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', border: '4px solid #fff', boxSizing: 'border-box', background: 'linear-gradient(135deg,#059669,#065f46)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {p.avatar_url
+                ? <img src={p.avatar_url} alt={p.name || 'প্রোফাইল'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                : <span style={{ color: '#fff', fontSize: 56, fontWeight: 900 }}>{String(p.name || 'ই').trim().charAt(0).toUpperCase()}</span>}
             </div>
+            {p.is_verified && <span style={{ position: 'absolute', right: 2, bottom: 8, background: '#fff', borderRadius: '50%', padding: 2, boxShadow: '0 3px 10px rgba(0,0,0,.28)', display: 'flex' }}><BlueTick size={26} /></span>}
+          </div>
+          <h3 style={{ margin: '0 0 6px', fontSize: 27, color: '#050505', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>{p.name || 'ইউজার'}{p.is_verified && <BlueTick size={23} label />}</h3>
+          <span style={{ display: 'inline-block', background: levelBadge.bg, color: levelBadge.c, fontSize: 13, fontWeight: 900, borderRadius: 999, padding: '5px 16px', boxShadow: '0 4px 12px rgba(180,83,9,.28)' }}>{levelBadge.t}</span>
+          {p.rank != null && <p style={{ margin: '10px 0 0', color: '#065f46', fontWeight: 800, fontSize: 14 }}>🏆 এই সপ্তাহে {toBnNum(p.rank)} নম্বর — 🪙 {toBnNum(p.coins)} কয়েন</p>}
+          {p.bio ? <p style={{ margin: '12px 8px 0', color: '#374151', fontSize: 15.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{p.bio}</p> : null}
+          {p.loading ? <p style={{ color: '#065f46', fontWeight: 800, margin: '16px 0 4px' }}>লোড হচ্ছে...</p> : (
+            <div style={{ display: 'flex', gap: 9, margin: '18px 0 16px' }}>
+              {[['পোস্ট', p.post_count || 0], ['ফলোয়ার', p.follower_count || 0], ['ফলোয়িং', p.following_count || 0]].map(([label, n]) => (
+                <div key={label} style={{ flex: 1, background: 'linear-gradient(160deg,#ecfdf5,#fffbeb)', border: '1.5px solid #a7f3d0', borderRadius: 18, padding: '13px 4px', boxShadow: '0 5px 16px rgba(6,95,70,.10)' }}>
+                  <strong style={{ display: 'block', fontSize: 21, color: '#065f46' }}>{toBnNum(n)}</strong>
+                  <small style={{ color: '#6b7280', fontWeight: 900 }}>{label}</small>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 10 }}>
+            {isMe
+              ? <button onClick={openEdit} style={{ flex: 1, background: 'linear-gradient(135deg,#059669,#065f46)', color: '#fff', border: 'none', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer', boxShadow: '0 8px 20px rgba(5,150,105,.38)' }}>✏️ Edit Profile</button>
+              : <>{p.user_id && <FollowButton userId={p.user_id} following={p.is_following} full />}</>}
+            {!isMe && onMessage && p.user_id && p.messages_enabled !== false && (
+              <button onClick={() => onMessage(p)} style={{ flex: 1, background: 'linear-gradient(135deg,#e4e6eb,#f3f4f6)', color: '#050505', border: '1px solid #d1d5db', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer' }}>💬 মেসেজ</button>
+            )}
+          </div>
+          {msg && <p style={{ margin: '12px 0 0', color: '#065f46', fontSize: 14, fontWeight: 800 }}>{msg}</p>}
+        </div>
+
+        {editing && form && (
+          <div style={{ background: '#fff', margin: 14, borderRadius: 22, padding: '18px 18px 20px', border: '1.5px solid #a7f3d0', boxShadow: '0 10px 28px rgba(6,95,70,.13)', textAlign: 'left' }}>
+            <strong style={{ fontSize: 18, color: '#064e3b' }}>✏️ প্রোফাইল সাজাও</strong>
+            <label style={labelStyle}>Bio</label>
+            <textarea value={form.bio} maxLength={200} rows={2} placeholder="নিজের সম্পর্কে কিছু লিখো..." onChange={(e) => setForm({ ...form, bio: e.target.value })} style={{ ...inputStyle, resize: 'vertical' }} />
+            <label style={labelStyle}>💼 কাজ (Work)</label>
+            <input value={form.work} maxLength={80} placeholder="যেমন: SottoEarn" onChange={(e) => setForm({ ...form, work: e.target.value })} style={inputStyle} />
+            <label style={labelStyle}>📍 থাকো কোথায় (Location)</label>
+            <input value={form.location} maxLength={80} placeholder="যেমন: বাসাইল, টাঙ্গাইল" onChange={(e) => setForm({ ...form, location: e.target.value })} style={inputStyle} />
+            <label style={labelStyle}>🎓 শিক্ষা (Education)</label>
+            <input value={form.education} maxLength={80} placeholder="যেমন: HSC সম্পন্ন" onChange={(e) => setForm({ ...form, education: e.target.value })} style={inputStyle} />
+            <label style={labelStyle}>👤 ছেলে / মেয়ে</label>
+            <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })} style={inputStyle}>
+              <option value="">বলতে চাই না</option><option value="male">ছেলে</option><option value="female">মেয়ে</option><option value="other">অন্যান্য</option>
+            </select>
+            <label style={labelStyle}>🎂 জন্ম তারিখ (বয়স দেখাবে, তারিখ দেখাবে না)</label>
+            <input type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} style={inputStyle} />
+            <label style={labelStyle}>❤️ সম্পর্ক</label>
+            <select value={form.relationship} onChange={(e) => setForm({ ...form, relationship: e.target.value })} style={inputStyle}>
+              <option value="">বলতে চাই না</option><option value="অবিবাহিত">অবিবাহিত</option><option value="বিবাহিত">বিবাহিত</option><option value="সম্পর্কে আছি">সম্পর্কে আছি</option>
+            </select>
+            <label style={labelStyle}>🖼️ Cover photo</label>
+            <input ref={coverRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; pickCover(f); }} />
+            <button onClick={() => coverRef.current && coverRef.current.click()} disabled={saving} style={{ width: '100%', padding: '13px 10px', borderRadius: 14, border: '1.5px dashed #059669', background: '#ecfdf5', color: '#065f46', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>🖼️ Cover photo বাছো</button>
+            {form.cover_url && <img src={form.cover_url} alt="Cover" style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 14, marginTop: 10 }} />}
+            <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+              <button onClick={saveProfile} disabled={saving} style={{ flex: 1, background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', border: 'none', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>{saving ? 'সেভ হচ্ছে...' : '💾 সেভ করো'}</button>
+              <button onClick={() => setEditing(false)} disabled={saving} style={{ flex: 1, background: '#e4e6eb', color: '#050505', border: 'none', borderRadius: 14, padding: '14px 10px', fontSize: 15.5, fontWeight: 900, cursor: 'pointer' }}>বাদ দাও</button>
+            </div>
+          </div>
+        )}
+
+        {infoRows.length > 0 && (
+          <div style={{ background: '#fff', margin: 14, borderRadius: 22, padding: '18px 18px 12px', border: '1px solid #e5e7eb', boxShadow: '0 8px 24px rgba(0,0,0,.06)', textAlign: 'left' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: 18.5, color: '#050505' }}>পরিচিতি</h3>
+            {infoRows.map(([icon, text], i) => (
+              <div key={i} style={{ display: 'flex', gap: 13, alignItems: 'center', padding: '8px 0', fontSize: 15.5, color: '#1f2937', borderTop: i ? '1px solid #f3f4f6' : 'none' }}>
+                <span style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(160deg,#ecfdf5,#fffbeb)', border: '1px solid #d1fae5', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>{icon}</span>
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', background: '#fff', margin: '0 14px', borderRadius: 16, overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 6px 18px rgba(0,0,0,.05)' }}>
+          {[['posts', 'পোস্ট'], ['photos', 'ছবি']].map(([key, label]) => (
+            <button key={key} onClick={() => setTab(key)} style={{ flex: 1, padding: '14px 6px', border: 'none', background: tab === key ? 'linear-gradient(180deg,#ecfdf5,#fff)' : '#fff', color: tab === key ? '#1877f2' : '#65676b', fontWeight: 900, fontSize: 15.5, cursor: 'pointer', borderBottom: tab === key ? '3.5px solid #1877f2' : '3.5px solid transparent' }}>{label}</button>
           ))}
-        </div>}
-        {profile.loading && <p style={{ color: '#a7f3d0', fontWeight: 800 }}>লোড হচ্ছে...</p>}
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-          {onMessage && profile.user_id && <button onClick={() => onMessage(profile)} style={{ background: 'linear-gradient(135deg,#059669,#0aa15f)', color: '#fff', border: 'none', borderRadius: 999, padding: '11px 26px', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}>💬 মেসেজ</button>}
-          {profile.user_id && <FollowButton userId={profile.user_id} following={profile.is_following} />}
-          <button onClick={onClose} style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', border: 'none', borderRadius: 999, padding: '11px 26px', fontSize: 15, fontWeight: 900, cursor: 'pointer' }}>বন্ধ করো</button>
+        </div>
+
+        <div style={{ padding: '14px 14px 90px' }}>
+          {posts === null ? <p style={{ textAlign: 'center', color: '#065f46', fontWeight: 900 }}>পোস্ট লোড হচ্ছে...</p>
+            : posts.length === 0 ? (
+              <div style={{ background: '#fff', borderRadius: 20, padding: '34px 18px', textAlign: 'center', border: '1px solid #e5e7eb' }}>
+                <div style={{ fontSize: 44 }}>📸</div>
+                <strong style={{ display: 'block', marginTop: 8, color: '#374151' }}>এখনো কোনো পোস্ট নাই</strong>
+              </div>
+            ) : tab === 'photos' ? (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 5 }}>
+                {posts.filter((x) => x.media_url).map((x) => (
+                  <img key={x.id} src={x.media_url} alt={x.caption || 'ছবি'} loading="lazy" onClick={() => window.open(x.media_url, '_blank')}
+                    style={{ width: '100%', height: 122, objectFit: 'cover', borderRadius: 10, cursor: 'pointer', boxShadow: '0 3px 10px rgba(0,0,0,.14)' }} />
+                ))}
+              </div>
+            ) : posts.map((x) => (
+              <div key={x.id} style={{ background: '#fff', borderRadius: 20, marginBottom: 14, overflow: 'hidden', border: '1px solid #e5e7eb', boxShadow: '0 8px 22px rgba(0,0,0,.06)', textAlign: 'left' }}>
+                {x.caption ? <p style={{ margin: 0, padding: '14px 16px 10px', color: '#1f2937', fontSize: 15, lineHeight: 1.55, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{renderCaptionText(x.caption)}</p> : null}
+                {x.media_url && <img src={x.media_url} alt={x.caption || 'ছবি'} loading="lazy" onClick={() => window.open(x.media_url, '_blank')} style={{ width: '100%', maxHeight: 420, objectFit: 'cover', display: 'block', cursor: 'pointer' }} />}
+                <div style={{ display: 'flex', gap: 16, padding: '11px 16px', color: '#65676b', fontWeight: 800, fontSize: 13.5 }}>
+                  <span>👍 {toBnNum(x.like_count || 0)}</span>
+                  <span>💬 {toBnNum(x.comment_count || 0)}</span>
+                  <span style={{ marginLeft: 'auto' }}>{feedTimeLabel(x.created_at)}</span>
+                </div>
+              </div>
+            ))}
         </div>
       </div>
     </div>
   );
 }
-
 function WeeklyLeaderboard() {
   const [data, setData] = useState(null);
   const [profile, setProfile] = useState(null);
