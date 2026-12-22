@@ -1539,6 +1539,7 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
   const [likers, setLikers] = useState(null);
   const [comments, setComments] = useState(null);
   const [commentText, setCommentText] = useState('');
+  const [replyTo, setReplyTo] = useState(null);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [viewCount, setViewCount] = useState(Number(post.view_count || 0));
@@ -1631,12 +1632,15 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
     if (!body || busy) return;
     setBusy('comment'); setMsg('');
     try {
-      const { data, error } = await supabase.rpc('add_post_comment', { p_post_id: post.id, p_body: body });
+      const mention = replyTo ? '@' + String(replyTo.name || 'ইউজার').split(' ')[0] + ' ' : '';
+      const { data, error } = replyTo
+        ? await supabase.rpc('add_post_reply', { p_post_id: post.id, p_parent_id: replyTo.id, p_body: body.startsWith('@') ? body : mention + body })
+        : await supabase.rpc('add_post_comment', { p_post_id: post.id, p_body: body });
       if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
-      setCommentText('');
+      setCommentText(''); setReplyTo(null);
       if (typeof data.comment_count === 'number') setCommentCount(data.comment_count);
       await loadComments();
-    } catch (e) { setMsg('কমেন্ট হয়নি, আবার চেষ্টা করো'); }
+    } catch (e) { setMsg(replyTo ? 'রিপ্লাই হয়নি, আবার চেষ্টা করো' : 'কমেন্ট হয়নি, আবার চেষ্টা করো'); }
     setBusy('');
   }
 
@@ -1771,6 +1775,36 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
     setGiftBusy('');
   }
 
+  function commentBody(body) {
+    const text = String(body || '');
+    const m = text.match(/^(@\S+)\s?([\s\S]*)$/);
+    if (!m) return text;
+    return (<><b style={{ color: '#1877f2' }}>{m[1]}</b>{m[2] ? ' ' + m[2] : ''}</>);
+  }
+  function renderComment(c, isReply) {
+    return (
+      <div key={c.id} style={{ display: 'flex', gap: 9, alignItems: 'flex-start', marginLeft: isReply ? 43 : 0 }}>
+        <AvatarFrame src={c.avatar} name={c.name} size={isReply ? 30 : 34} level={c.level || 'Free'} verified={!!c.is_verified} />
+        <div style={{ flex: 1, minWidth: 0, background: c.is_pinned ? '#fffbeb' : '#fff', border: c.is_pinned ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: '4px 16px 16px 16px', padding: '8px 12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+            <strong style={{ color: '#064e3b', fontSize: 13.5 }}>{c.name || 'ইউজার'}</strong>
+            {c.is_verified && <BlueTick size={13} />}
+            {c.is_pinned && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>📌 পিন করা</span>}
+            <small style={{ color: '#9ca3af', fontSize: 11, fontWeight: 700 }}>{feedTimeLabel(c.created_at)}</small>
+            {(post.is_mine || isAdmin) && !isReply && (
+              <button onClick={() => pinComment(c)} disabled={busy === 'pin-' + c.id}
+                style={{ marginLeft: 'auto', border: '1px solid #fcd34d', background: c.is_pinned ? '#fef3c7' : '#fff', color: '#b45309', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 9px', cursor: 'pointer' }}>
+                {busy === 'pin-' + c.id ? '⏳' : c.is_pinned ? '📌 আনপিন' : '📌 পিন'}
+              </button>
+            )}
+          </div>
+          <p style={{ margin: '3px 0 0', color: '#1f2937', fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{commentBody(c.body)}</p>
+          <button onClick={() => setReplyTo({ id: isReply ? c.parent_id : c.id, name: c.name || 'ইউজার' })}
+            style={{ background: 'none', border: 'none', padding: '4px 0 0', color: '#059669', fontSize: 12, fontWeight: 900, cursor: 'pointer' }}>Reply</button>
+        </div>
+      </div>
+    );
+  }
   const actionBtn = (active) => ({
     flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     padding: '9px 2px', borderRadius: 12, border: 'none', cursor: 'pointer',
@@ -1931,32 +1965,25 @@ function PostCard({ post, userRole, onChanged, onDeleted, onRepostRemoved, trend
             <p style={{ textAlign: 'center', color: '#6b7280', fontWeight: 700, fontSize: 13.5, margin: '12px 0' }}>এখনো কোনো কমেন্ট নাই। প্রথম কমেন্টটা করো!</p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: '12px 0', maxHeight: 320, overflowY: 'auto' }}>
-              {comments.map((c) => (
-                <div key={c.id} style={{ display: 'flex', gap: 9, alignItems: 'flex-start' }}>
-                  <AvatarFrame src={c.avatar} name={c.name} size={34} level={c.level || 'Free'} verified={!!c.is_verified} />
-                  <div style={{ flex: 1, minWidth: 0, background: c.is_pinned ? '#fffbeb' : '#fff', border: c.is_pinned ? '1.5px solid #f59e0b' : '1px solid #d1fae5', borderRadius: '4px 16px 16px 16px', padding: '8px 12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-                      <strong style={{ color: '#064e3b', fontSize: 13.5 }}>{c.name || 'ইউজার'}</strong>
-                      {c.is_verified && <BlueTick size={13} />}
-                      {c.is_pinned && <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 10.5, fontWeight: 900, borderRadius: 999, padding: '2px 8px' }}>📌 পিন করা</span>}
-                      <small style={{ color: '#9ca3af', fontSize: 11, fontWeight: 700 }}>{feedTimeLabel(c.created_at)}</small>
-                      {(post.is_mine || isAdmin) && (
-                        <button onClick={() => pinComment(c)} disabled={busy === 'pin-' + c.id}
-                          style={{ marginLeft: 'auto', border: '1px solid #fcd34d', background: c.is_pinned ? '#fef3c7' : '#fff', color: '#b45309', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '3px 9px', cursor: 'pointer' }}>
-                          {busy === 'pin-' + c.id ? '⏳' : c.is_pinned ? '📌 আনপিন' : '📌 পিন'}
-                        </button>
-                      )}
-                    </div>
-                    <p style={{ margin: '3px 0 0', color: '#1f2937', fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{c.body}</p>
-                  </div>
+              {comments.filter((c) => !c.parent_id).map((c) => (
+                <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {renderComment(c, false)}
+                  {comments.filter((r) => r.parent_id === c.id).map((r) => renderComment(r, true))}
                 </div>
               ))}
+              {comments.filter((c) => c.parent_id && !comments.some((x) => x.id === c.parent_id)).map((c) => renderComment(c, true))}
+            </div>
+          )}
+          {replyTo && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <span style={{ background: '#d1fae5', color: '#065f46', borderRadius: 999, padding: '5px 12px', fontSize: 12.5, fontWeight: 900 }}>@{String(replyTo.name || 'ইউজার').split(' ')[0]} কে reply</span>
+              <button onClick={() => setReplyTo(null)} style={{ background: 'none', border: 'none', color: '#b45309', fontWeight: 900, fontSize: 12.5, cursor: 'pointer' }}>✕ বাদ দাও</button>
             </div>
           )}
           <div style={{ display: 'flex', gap: 8 }}>
             <input
               type="text"
-              placeholder="কমেন্ট লিখো..."
+              placeholder={replyTo ? '@' + String(replyTo.name || 'ইউজার').split(' ')[0] + ' কে reply লিখো...' : 'কমেন্ট লিখো...'}
               value={commentText}
               maxLength={500}
               onChange={(e) => setCommentText(e.target.value)}
@@ -2203,6 +2230,171 @@ function GroupsPanel({ session }) {
   );
 }
 
+
+function StoryBar({ session, profileAvatar, profileName, profileVerified, myLevel }) {
+  const uid = session?.user?.id;
+  const [users, setUsers] = useState([]);
+  const [viewer, setViewer] = useState(null); // {user, index}
+  const [replyText, setReplyText] = useState('');
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  const storyFileRef = useRef(null);
+
+  async function loadStories() {
+    try {
+      const { data, error } = await supabase.rpc('get_stories');
+      if (!error && data?.success && Array.isArray(data.users)) setUsers(data.users);
+      else setUsers([]);
+    } catch (e) { setUsers([]); }
+  }
+  useEffect(() => { loadStories(); }, []);
+
+  async function addStory(f) {
+    if (!f || !uid || busy) return;
+    const isImage = f.type && f.type.startsWith('image/');
+    const isVideo = f.type && f.type.startsWith('video/');
+    if (!isImage && !isVideo) { setMsg('শুধু ছবি বা ভিডিও দেওয়া যাবে'); return; }
+    if (isImage && f.size > 20 * 1024 * 1024) { setMsg('ছবি সর্বোচ্চ 20MB'); return; }
+    if (isVideo && f.size > 50 * 1024 * 1024) { setMsg('ভিডিও সর্বোচ্চ 50MB'); return; }
+    setBusy('add'); setMsg('');
+    try {
+      const safeName = (f.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${uid}/story_${Date.now()}_${safeName}`;
+      const { error: upErr } = await supabase.storage.from('post-media').upload(path, f, { contentType: f.type });
+      if (upErr) throw new Error(upErr.message);
+      const publicUrl = supabase.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+      const { data, error } = await supabase.rpc('create_story', {
+        p_media_url: publicUrl, p_media_type: isVideo ? 'video' : 'image', p_caption: '',
+      });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setMsg('🎉 Story হয়েছে! ২৪ ঘণ্টা থাকবে।');
+      await loadStories();
+    } catch (e) { setMsg('Story হয়নি: ' + (e.message || 'আবার চেষ্টা করো')); }
+    setBusy('');
+  }
+
+  async function sendStoryReply(body) {
+    const text = String(body || '').trim();
+    if (!text || !viewer || busy) return;
+    const story = viewer.user.stories[viewer.index];
+    if (!story) return;
+    setBusy('reply');
+    try {
+      const { data, error } = await supabase.rpc('reply_story', { p_story_id: story.id, p_body: text });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setReplyText(''); setMsg('রিপ্লাই পাঠানো হয়েছে 💬');
+    } catch (e) { setMsg('রিপ্লাই হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
+  async function removeStory() {
+    if (!viewer || busy) return;
+    const story = viewer.user.stories[viewer.index];
+    if (!story) return;
+    setBusy('delete');
+    try {
+      const { data, error } = await supabase.rpc('delete_story', { p_story_id: story.id });
+      if (error || !data?.success) throw new Error(data?.message || error?.message || 'fail');
+      setViewer(null); setMsg('Story মুছে ফেলা হয়েছে');
+      await loadStories();
+    } catch (e) { setMsg('Story মোছা হয়নি, আবার চেষ্টা করো'); }
+    setBusy('');
+  }
+
+  function moveStory(dir) {
+    if (!viewer) return;
+    const next = viewer.index + dir;
+    if (next < 0) return;
+    if (next >= viewer.user.stories.length) { setViewer(null); return; }
+    setViewer({ user: viewer.user, index: next });
+  }
+
+  const ringStyle = { width: 64, height: 64, borderRadius: '50%', padding: 3, background: 'linear-gradient(45deg,#f59e0b,#facc15,#059669)', margin: '0 auto', boxSizing: 'border-box' };
+  const cur = viewer ? viewer.user.stories[viewer.index] : null;
+
+  return (
+    <div style={{ background: '#fff', padding: '12px 12px 8px', marginBottom: 10 }}>
+      <div style={{ display: 'flex', gap: 14, overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: 4 }}>
+        <div style={{ textAlign: 'center', width: 72, flexShrink: 0 }}>
+          <button onClick={() => storyFileRef.current && storyFileRef.current.click()} disabled={busy === 'add'}
+            style={{ ...ringStyle, border: 'none', cursor: 'pointer', display: 'block', position: 'relative', background: '#d1fae5' }}>
+            <span style={{ display: 'flex', width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', background: '#ecfdf5' }}>
+              <AvatarFrame src={profileAvatar} name={profileName} size={56} level={myLevel || 'Free'} verified={!!profileVerified} />
+            </span>
+            <span style={{ position: 'absolute', right: 0, bottom: 0, width: 22, height: 22, borderRadius: '50%', background: '#059669', color: '#fff', fontSize: 16, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid #fff' }}>{busy === 'add' ? '⏳' : '+'}</span>
+          </button>
+          <small style={{ display: 'block', marginTop: 5, fontSize: 11.5, fontWeight: 800, color: '#065f46' }}>তোমার Story</small>
+        </div>
+        {users.map((u) => (
+          <div key={u.user_id} style={{ textAlign: 'center', width: 72, flexShrink: 0 }}>
+            <button onClick={() => setViewer({ user: u, index: 0 })}
+              style={{ ...ringStyle, border: 'none', cursor: 'pointer', display: 'block' }}>
+              <span style={{ display: 'flex', width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', alignItems: 'center', justifyContent: 'center', background: '#ecfdf5', border: '2px solid #fff', boxSizing: 'border-box' }}>
+                <AvatarFrame src={u.avatar} name={u.name} size={54} level={u.level || 'Free'} verified={!!u.is_verified} />
+              </span>
+            </button>
+            <small style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, marginTop: 5, fontSize: 11.5, fontWeight: 800, color: '#065f46', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+              {u.is_mine ? 'তুমি' : String(u.name || 'ইউজার').split(' ')[0]}{u.is_verified && <BlueTick size={11} />}
+            </small>
+          </div>
+        ))}
+      </div>
+      <input ref={storyFileRef} type="file" accept="image/*,video/*" style={{ display: 'none' }}
+        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; addStory(f); }} />
+      {msg && <p style={{ margin: '6px 2px 2px', color: '#059669', fontSize: 13, fontWeight: 800 }}>{msg}</p>}
+
+      {viewer && cur && (
+        <div style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 10000, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', gap: 5, padding: '14px 14px 8px' }}>
+            {viewer.user.stories.map((st, i) => (
+              <span key={st.id} style={{ flex: 1, height: 4, borderRadius: 99, background: i <= viewer.index ? '#fff' : 'rgba(255,255,255,.35)' }} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 14px 10px', color: '#fff' }}>
+            <AvatarFrame src={viewer.user.avatar} name={viewer.user.name} size={40} level={viewer.user.level || 'Free'} verified={!!viewer.user.is_verified} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 15 }}>{viewer.user.name || 'ইউজার'}{viewer.user.is_verified && <BlueTick size={14} />}</strong>
+              <small style={{ color: '#d1d5db', fontWeight: 700 }}>{feedTimeLabel(cur.created_at)}</small>
+            </div>
+            {viewer.user.is_mine && (
+              <button onClick={removeStory} disabled={busy === 'delete'}
+                style={{ background: 'rgba(255,255,255,.15)', border: 'none', color: '#fff', borderRadius: 999, padding: '8px 13px', fontWeight: 900, fontSize: 13, cursor: 'pointer' }}>
+                {busy === 'delete' ? '⏳' : '🗑️ মুছো'}
+              </button>
+            )}
+            <button onClick={() => setViewer(null)}
+              style={{ background: 'rgba(255,255,255,.15)', border: 'none', color: '#fff', borderRadius: '50%', width: 38, height: 38, fontSize: 16, fontWeight: 900, cursor: 'pointer' }}>✕</button>
+          </div>
+          <div style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: 'linear-gradient(160deg,#064e3b,#059669)' }}>
+            {cur.media_type === 'video'
+              ? <video key={cur.id} src={cur.media_url} autoPlay muted playsInline controls style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              : <img key={cur.id} src={cur.media_url} alt="Story" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
+            <button onClick={() => moveStory(-1)} aria-label="আগেরটা"
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '28%', background: 'transparent', border: 'none', cursor: 'pointer' }} />
+            <button onClick={() => moveStory(1)} aria-label="পরেরটা"
+              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '28%', background: 'transparent', border: 'none', cursor: 'pointer' }} />
+            {cur.caption && <p style={{ position: 'absolute', left: 16, right: 16, bottom: 14, margin: 0, color: '#fff', fontWeight: 800, fontSize: 15, textAlign: 'center', textShadow: '0 1px 6px rgba(0,0,0,.7)' }}>{cur.caption}</p>}
+          </div>
+          {!viewer.user.is_mine && (
+            <div style={{ display: 'flex', gap: 8, padding: '12px 14px 18px', alignItems: 'center' }}>
+              <input type="text" placeholder="Reply লিখো..." value={replyText} maxLength={300}
+                onChange={(e) => setReplyText(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') sendStoryReply(replyText); }}
+                style={{ flex: 1, minWidth: 0, padding: '12px 16px', borderRadius: 999, border: '2px solid rgba(255,255,255,.6)', background: 'transparent', color: '#fff', fontSize: 14.5, boxSizing: 'border-box' }} />
+              <button onClick={() => sendStoryReply(replyText)} disabled={busy === 'reply' || !replyText.trim()}
+                style={{ background: '#059669', border: 'none', color: '#fff', borderRadius: 999, padding: '12px 18px', fontWeight: 900, cursor: 'pointer', opacity: busy === 'reply' || !replyText.trim() ? 0.5 : 1 }}>
+                {busy === 'reply' ? '⏳' : 'পাঠাও'}
+              </button>
+              <button onClick={() => sendStoryReply('❤️')} disabled={busy === 'reply'}
+                style={{ background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', padding: 2 }}>❤️</button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FeedPage({ session, userRole, profileAvatar, profileName, profileVerified, myLevel }) {
   const uid = session?.user?.id;
   const [filter, setFilter] = useState('all');
@@ -2375,6 +2567,9 @@ function FeedPage({ session, userRole, profileAvatar, profileName, profileVerifi
         </div>
       )}
 
+      {(filter === 'all' || filter === 'trending' || filter === 'following') && (
+        <StoryBar session={session} profileAvatar={profileAvatar} profileName={profileName} profileVerified={profileVerified} myLevel={myLevel} />
+      )}
       {isAdmin && reports && reports.length > 0 && (
         <div style={{ marginBottom: 16 }}>
           <button
@@ -4174,7 +4369,7 @@ async function submitWithdraw() {
 {page === 'Profile' && <CoinGraph />}
 {page === 'NotifDetail' && openNotif && (
               <div className="notif-item" style={{marginTop: '12px'}}>
-                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট', post_repost: 'রিপোস্ট'})[openNotif.type] || 'নোটিফিকেশন'}</span>
+                <span className="notif-type">{({withdrawal_approved: 'উত্তোলন', withdrawal_rejected: 'উত্তোলন', deposit_approved: 'ডিপোজিট', deposit_rejected: 'ডিপোজিট', order_approved: 'অর্ডার', order_rejected: 'অর্ডার', task_approved: 'টাস্ক', task_rejected: 'টাস্ক', payout: 'পেমেন্ট', work_rejected: 'পেমেন্ট', welcome: 'স্বাগতম', new_follower: 'নতুন ফলোয়ার', post_like: 'লাইক', post_comment: 'কমেন্ট', post_repost: 'রিপোস্ট', story_reply: 'Story রিপ্লাই'})[openNotif.type] || 'নোটিফিকেশন'}</span>
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
                 <p>{openNotif.message}</p>
                 <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
