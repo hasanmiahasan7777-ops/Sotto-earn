@@ -2890,6 +2890,13 @@ function countryFlag(code) {
   return String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0)));
 }
 
+function followerSplit(totalViews, followingViews) {
+  const total = Math.max(0, Number(totalViews || 0));
+  const followers = Math.min(total, Math.max(0, Number(followingViews || 0)));
+  if (!total) return { followers: 0, nonFollowers: 0, followersPct: 0, nonFollowersPct: 0 };
+  const followersPct = Math.round((followers / total) * 100);
+  return { followers, nonFollowers: total - followers, followersPct, nonFollowersPct: 100 - followersPct };
+}
 function MyPostsGrid({ session, userRole }) {
   const [posts, setPosts] = useState(null);
   const [income, setIncome] = useState(null);
@@ -3032,6 +3039,7 @@ function MyPostsGrid({ session, userRole }) {
                 <EmptyState icon="📸" title="এখনো কোনো পোস্ট নাই" sub="পোস্ট করলে প্রতিটা পোস্টের ভিউ আর details এখানে দেখা যাবে।" />
               ) : ownPosts.map((post) => {
                 const src = viewSources[post.id] || {};
+                const split = followerSplit(post.view_count, src.following);
                 const locs = viewLocations ? (viewLocations[post.id] || []) : null;
                 const topLocs = locs ? locs.slice(0, 3) : [];
                 const otherViews = locs ? locs.slice(3).reduce((a, x) => a + Number(x.views || 0), 0) : 0;
@@ -3053,13 +3061,17 @@ function MyPostsGrid({ session, userRole }) {
                       </div>
                     </div>
                   </div>
-                  <div style={{ marginTop: 10, background: '#ecfdf5', borderRadius: 12, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#065f46', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
+                  <div style={{ marginTop: 10, background: 'linear-gradient(135deg,#064e3b,#065f46)', borderRadius: 12, padding: '9px 12px', fontSize: 13.5, fontWeight: 900, color: '#fff', display: 'flex', flexWrap: 'wrap', gap: '3px 14px' }}>
+                    <span>👥 Followers {toBnNum(split.followersPct)}%</span>
+                    <span style={{ color: '#fde68a' }}>🌍 Non-followers {toBnNum(split.nonFollowersPct)}%</span>
+                  </div>
+                  <div style={{ marginTop: 8, background: '#ecfdf5', borderRadius: 12, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#065f46', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
                     <span>ভিউ কোথা থেকে:</span>
-                    <span>📸 For You {toBnNum(src.foryou || 0)}</span>
-                    <span>🔥 ট্রেন্ডিং {toBnNum(src.trending || 0)}</span>
-                    <span>👥 Following {toBnNum(src.following || 0)}</span>
-                    <span>🔍 সার্চ {toBnNum(src.search || 0)}</span>
-                    <span>👤 প্রোফাইল {toBnNum(src.profile || 0)}</span>
+                    <span>📸 For You feed {toBnNum(src.foryou || 0)}</span>
+                    <span>🔥 Trending {toBnNum(src.trending || 0)}</span>
+                    <span>👥 Following feed {toBnNum(src.following || 0)}</span>
+                    <span>🔍 Search {toBnNum(src.search || 0)}</span>
+                    <span>👤 Profile {toBnNum(src.profile || 0)}</span>
                   </div>
                   {locs && locs.length > 0 && (
                     <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -3204,12 +3216,17 @@ function MonetizationPage() {
               <span>🔁 {toBnNum(post.repost_count || 0)}</span>
               <span style={{ color: '#1877f2' }}>💰 {toBnNum(((post.view_count || 0) / 100).toFixed(2))} কয়েন</span>
             </div>
+            <div style={{ marginTop: 8, background: 'linear-gradient(135deg,#064e3b,#065f46)', borderRadius: 10, padding: '8px 10px', fontSize: 13, fontWeight: 900, color: '#fff', display: 'flex', flexWrap: 'wrap', gap: '3px 14px' }}>
+              <span>👥 Followers {toBnNum(followerSplit(post.view_count, sources[post.id]?.following).followersPct)}%</span>
+              <span style={{ color: '#fde68a' }}>🌍 Non-followers {toBnNum(followerSplit(post.view_count, sources[post.id]?.following).nonFollowersPct)}%</span>
+            </div>
             <div style={{ marginTop: 8, background: '#f0f2f5', borderRadius: 10, padding: '8px 10px', fontSize: 12.5, fontWeight: 700, color: '#65676b', display: 'flex', flexWrap: 'wrap', gap: '3px 12px' }}>
               <span>ভিউ কোথা থেকে:</span>
-              <span>📸 For You {toBnNum(sources[post.id]?.foryou || 0)}</span>
-              <span>🔥 ট্রেন্ডিং {toBnNum(sources[post.id]?.trending || 0)}</span>
-              <span>👥 Following {toBnNum(sources[post.id]?.following || 0)}</span>
-              <span>🔍 সার্চ {toBnNum(sources[post.id]?.search || 0)}</span>
+              <span>📸 For You feed {toBnNum(sources[post.id]?.foryou || 0)}</span>
+              <span>🔥 Trending {toBnNum(sources[post.id]?.trending || 0)}</span>
+              <span>👥 Following feed {toBnNum(sources[post.id]?.following || 0)}</span>
+              <span>🔍 Search {toBnNum(sources[post.id]?.search || 0)}</span>
+              <span>👤 Profile {toBnNum(sources[post.id]?.profile || 0)}</span>
             </div>
             <div style={{ height: 6, background: '#ecfdf5', borderRadius: 999, marginTop: 8, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: Math.min(100, ((post.view_count || 0) % 1000) / 10) + '%', background: 'linear-gradient(90deg,#059669,#f59e0b)', borderRadius: 999 }} />
@@ -3282,11 +3299,16 @@ function MonetizationPage() {
                   <path d={viewGraphPath(detail, sources)} fill="url(#ytFill)" />
                   <path d={viewGraphLine(detail, sources)} fill="none" stroke="#ff0000" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#909090', fontSize: 11.5, fontWeight: 700 }}>
-                  <span>For You {toBnNum(sources[detail.id]?.foryou || 0)}</span>
+                <div style={{ marginTop: 10, background: 'linear-gradient(135deg,#064e3b,#065f46)', borderRadius: 12, padding: '9px 12px', fontSize: 13.5, fontWeight: 900, color: '#fff', display: 'flex', flexWrap: 'wrap', gap: '3px 14px' }}>
+                  <span>👥 Followers {toBnNum(followerSplit(detail.view_count, sources[detail.id]?.following).followersPct)}%</span>
+                  <span style={{ color: '#fde68a' }}>🌍 Non-followers {toBnNum(followerSplit(detail.view_count, sources[detail.id]?.following).nonFollowersPct)}%</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '3px 10px', color: '#909090', fontSize: 11.5, fontWeight: 700, marginTop: 8 }}>
+                  <span>For You feed {toBnNum(sources[detail.id]?.foryou || 0)}</span>
                   <span>Trending {toBnNum(sources[detail.id]?.trending || 0)}</span>
-                  <span>Following {toBnNum(sources[detail.id]?.following || 0)}</span>
+                  <span>Following feed {toBnNum(sources[detail.id]?.following || 0)}</span>
                   <span>Search {toBnNum(sources[detail.id]?.search || 0)}</span>
+                  <span>Profile {toBnNum(sources[detail.id]?.profile || 0)}</span>
                 </div>
               </div>
             </div>
