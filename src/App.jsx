@@ -2827,6 +2827,29 @@ function StoryBar({ session, profileAvatar, profileName, profileVerified, myLeve
       if (!error && data?.success && Array.isArray(data.users)) setUsers(data.users);
       else setUsers([]);
     } catch (e) { setUsers([]); }
+    // Silent cleanup: nijer 30 ghontar beshi purono story file + row auto-delete.
+    // Post/profile image kokhonoi na: shudhu story_ path gula.
+    // File muchte fail hole row thake, porer bar abar try hobe.
+    try {
+      const { data: expired, error: expErr } = await supabase.rpc('get_my_expired_stories');
+      const rows = (!expErr && expired?.success && Array.isArray(expired.stories)) ? expired.stories : [];
+      const deletable = [];
+      const paths = [];
+      for (const r of rows) {
+        const url = String(r?.media_url || '');
+        const idx = url.indexOf('/post-media/');
+        if (!r?.id || idx < 0) continue;
+        let path = url.slice(idx + '/post-media/'.length).split('?')[0];
+        try { path = decodeURIComponent(path); } catch (e) { /* raw path-i thak */ }
+        if (!path.includes('/story_')) continue;
+        deletable.push(r.id);
+        paths.push(path);
+      }
+      if (paths.length) {
+        const { error: rmErr } = await supabase.storage.from('post-media').remove(paths);
+        if (!rmErr) await supabase.rpc('delete_my_expired_stories', { p_ids: deletable });
+      }
+    } catch (e) { /* silent: cleanup fail hole story load atkabe na */ }
   }
   useEffect(() => { loadStories(); }, []);
 
