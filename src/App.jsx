@@ -1443,9 +1443,9 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
             </div>
             <div style={{ padding: 14 }}>
               {menuView === 'menu' && (<>
-                <button onClick={doPoke} disabled={!!menuBusy} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #a7f3d0', background: '#f0fdf4', fontSize: 16, fontWeight: 900, color: '#064e3b' }}><span style={{ fontSize: 24 }}>👋</span>Poke করো{menuBusy === 'poke' ? ' ⏳' : ''}</button>
-                <button onClick={() => setMenuView('report')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #fecaca', background: '#fef2f2', fontSize: 16, fontWeight: 900, color: '#991b1b' }}><span style={{ fontSize: 24 }}>🚩</span>রিপোর্ট করো</button>
-                <button onClick={() => setMenuView('block')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #e5e7eb', background: '#f9fafb', fontSize: 16, fontWeight: 900, color: '#374151' }}><span style={{ fontSize: 24 }}>{p.is_blocked ? '✅' : '🚫'}</span>{p.is_blocked ? 'আনব্লক করো' : 'ব্লক করো'}</button>
+                <button onClick={doPoke} disabled={!!menuBusy} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #a7f3d0', background: '#f0fdf4', fontSize: 16, fontWeight: 900, color: '#064e3b' }}><span style={{ fontSize: 24 }}>👋</span>Poke{menuBusy === 'poke' ? ' ⏳' : ''}</button>
+                <button onClick={() => setMenuView('report')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #fecaca', background: '#fef2f2', fontSize: 16, fontWeight: 900, color: '#991b1b' }}><span style={{ fontSize: 24 }}>🚩</span>Report profile</button>
+                <button onClick={() => setMenuView('block')} style={{ display: 'flex', alignItems: 'center', gap: 13, width: '100%', textAlign: 'left', padding: '15px 16px', marginBottom: 9, borderRadius: 16, cursor: 'pointer', border: '1.5px solid #e5e7eb', background: '#f9fafb', fontSize: 16, fontWeight: 900, color: '#374151' }}><span style={{ fontSize: 24 }}>{p.is_blocked ? '✅' : '🚫'}</span>{p.is_blocked ? 'Unblock' : 'Block'}</button>
                 <button onClick={() => setMenuOpen(false)} style={{ width: '100%', padding: 14, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, fontSize: 15.5, cursor: 'pointer' }}>✖ বন্ধ করো</button>
               </>)}
               {menuView === 'report' && (<>
@@ -1466,7 +1466,7 @@ function ProfileCardModal({ profile, onClose, onMessage }) {
                 <p style={{ margin: '2px 2px 16px', color: '#374151', fontSize: 15.5, fontWeight: 700, lineHeight: 1.55 }}>{p.is_blocked ? 'এই ইউজারকে আনব্লক করবে?' : 'এই ইউজারকে ব্লক করবে? ব্লক করলে তোমাদের follow সম্পর্কও মুছে যাবে।'}</p>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <button onClick={() => setMenuView('menu')} style={{ flex: 1, padding: 13, borderRadius: 16, border: 'none', background: '#f3f4f6', color: '#374151', fontWeight: 900, cursor: 'pointer' }}>Cancel</button>
-                  <button onClick={doBlock} disabled={menuBusy === 'block'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: p.is_blocked ? '#059669' : '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'block' ? '⏳' : (p.is_blocked ? '✅ আনব্লক করো' : '🚫 ব্লক করো')}</button>
+                  <button onClick={doBlock} disabled={menuBusy === 'block'} style={{ flex: 1.4, padding: 13, borderRadius: 16, border: 'none', background: p.is_blocked ? '#059669' : '#dc2626', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>{menuBusy === 'block' ? '⏳' : (p.is_blocked ? '✅ Unblock' : '🚫 Block')}</button>
                 </div>
               </>)}
             </div>
