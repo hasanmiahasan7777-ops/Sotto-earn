@@ -5064,7 +5064,7 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom', 'Live'].includes(page) && (<div className="coming-soon">
+)}{!['Home', 'Tasks', 'NotifDetail', 'Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom', 'Live'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
