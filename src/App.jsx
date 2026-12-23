@@ -419,6 +419,9 @@ const BN_EN = {
   'বন্ধুকে Refer করো, ৫০ কয়েন পাও!': 'Refer friends, get 50 coins!',
   'তোমার referral link দিয়ে বন্ধু join করে active হলেই তুমি ৫০ কয়েন bonus পাবে। এখনই Refer page থেকে তোমার link share করো!': 'When a friend joins with your referral link and becomes active, you get a 50 coin bonus. Share your link from the Refer page now!',
   'টিকটক ফলো': 'TikTok Follow',
+  'টিকটক ভিডিও লাইক': 'TikTok Video Like',
+  'টিকটক ভিডিও লাইক করো': 'Like TikTok Video',
+  'এই টিকটক ভিডিওটা লাইক করো, লাইক করার স্ক্রিনশট দাও': 'Like this TikTok video and send a screenshot',
   'আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও': 'Follow our TikTok @sottoearn and send a screenshot',
   'অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে': 'Get 2 coins after admin approval',
   'জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।': 'Submitted! ✅ You will get 2 coins after admin approval.',
@@ -3847,6 +3850,11 @@ const [ttFile, setTtFile] = useState(null);
 const [ttMsg, setTtMsg] = useState('');
 const [ttLoading, setTtLoading] = useState(false);
 const [ttDone, setTtDone] = useState(false);
+const [tlFile, setTlFile] = useState(null);
+const [tlMsg, setTlMsg] = useState('');
+const [tlLoading, setTlLoading] = useState(false);
+const [tlDone, setTlDone] = useState(false);
+useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '9025b400-d394-4396-92e0-1574c94b1bdc').limit(1); if (data && data.length > 0) { setTlDone(true); setTlMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1); if (data && data.length > 0) { setTtDone(true); setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 useEffect(() => { (async () => { try {
   try {
@@ -4327,6 +4335,26 @@ async function submitWithdraw() {
   setTtMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।');
   setTtFile(null);
   setTtDone(true);
+  }
+  async function submitTikTokLike() {
+  if (!tlFile) { setTlMsg('স্ক্রিনশট দাও'); return; }
+  setTlLoading(true);
+  setTlMsg('স্ক্রিনশট আপলোড হচ্ছে...');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) { setTlMsg('লগইন করো'); setTlLoading(false); return; }
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '9025b400-d394-4396-92e0-1574c94b1bdc').limit(1);
+  if (existing && existing.length > 0) { setTlMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTlDone(true); setTlLoading(false); return; }
+  const tf3 = await compressImage(tlFile);
+  const path = `${user.id}/${Date.now()}_${tf3.name}`;
+  const { error: upErr } = await supabase.storage.from('proofs').upload(path, tf3, { contentType: tf3.type });
+  if (upErr) { setTlMsg(upErr.message); setTlLoading(false); return; }
+  const proofUrl = supabase.storage.from('proofs').getPublicUrl(path).data.publicUrl;
+  const { error } = await supabase.from('task_submissions').insert({ user_id: user.id, task_id: '9025b400-d394-4396-92e0-1574c94b1bdc', proof: proofUrl, status: 'pending' });
+  setTlLoading(false);
+  if (error) { setTlMsg(error.message.includes('duplicate') || error.message.includes('unique') ? 'তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।' : error.message); if (error.message.includes('duplicate') || error.message.includes('unique')) setTlDone(true); return; }
+  setTlMsg('জমা হয়েছে! ✅ অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।');
+  setTlFile(null);
+  setTlDone(true);
   }
   async function logout() {
     await supabase.auth.signOut();
@@ -4817,6 +4845,27 @@ async function submitWithdraw() {
       {ttDone ? '✅ জমা হয়েছে' : ttLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
     </button>
     {ttMsg && <p>{ttMsg}</p>}
+  </div>
+</div>
+
+<div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+  <div>
+    <h3><span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 7, background: '#000', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>টিকটক ভিডিও লাইক</h3>
+    <p>এই টিকটক ভিডিওটা লাইক করো, লাইক করার স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
+    <strong>+১ কয়েন</strong>
+  </div>
+<div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+    <button onClick={() => window.open('https://vm.tiktok.com/ZSGT7Hw8j/', '_blank')}>
+      <span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 7, background: '#000', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>টিকটক ভিডিও লাইক করো
+    </button>
+    <label style={{ display: 'block', textAlign: 'center', padding: '10px', borderRadius: '12px', background: '#fff', color: '#111', fontWeight: '700', cursor: 'pointer' }}>
+      {tlFile ? '✅ স্ক্রিনশট বাছাই হয়েছে' : '📷 স্ক্রিনশট বাছাই করো'}
+      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => setTlFile(e.target.files?.[0] || null)} />
+    </label>
+    <button onClick={submitTikTokLike} disabled={tlLoading || tlDone}>
+      {tlDone ? '✅ জমা হয়েছে' : tlLoading ? '⏳...' : '📤 প্রমাণ জমা দাও'}
+    </button>
+    {tlMsg && <p>{tlMsg}</p>}
   </div>
 </div>
 
