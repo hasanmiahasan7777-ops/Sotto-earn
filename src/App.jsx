@@ -1119,11 +1119,11 @@ function bnToEn(str) {
     let out = str;
     // Online subtitle: 'এখন 1 জন অনলাইন আছেন...' -> '1 people are online now...'
     out = out.replace(/এখন\s+([0-9০-৯]+)\s+জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।/g, (m, d) => bnDigitsToEn(d) + ' people are online now. Tap a card to see their profile.');
-    out = out.replace(/আপনার পোস্টে লাইক দি[^\s]*েছে[ন]?/g, 'liked your post');
-    out = out.replace(/আপনার পোস্টে কমেন্ট করেছে[ন]?/g, 'commented on your post');
-    out = out.replace(/আপনাকে ফলো করেছে[ন]?/g, 'followed you');
-    out = out.replace(/আপনার story তে reply দি[^\s]*েছে[ন]?/g, 'replied to your story');
-    out = out.replace(/আপনার কমেন্টে reply দি[^\s]*েছে[ন]?/g, 'replied to your comment');
+    out = out.replace(/(আপনার|তোমার) পোস্টে লাইক দি[^\s]*েছে[ন]?/g, 'liked your post');
+    out = out.replace(/(আপনার|তোমার) পোস্টে কমেন্ট করেছে[ন]?/g, 'commented on your post');
+    out = out.replace(/(আপনাকে|তোমাকে) ফলো করেছে[ন]?/g, 'followed you');
+    out = out.replace(/(আপনার|তোমার) story তে reply দি[^\s]*েছে[ন]?/g, 'replied to your story');
+    out = out.replace(/(আপনার|তোমার) কমেন্টে reply দি[^\s]*েছে[ন]?/g, 'replied to your comment');
     out = out.replace(/তোমার referral verified হ[^\s]*েছে।/g, 'Your referral is verified.');
     out = out.replace(/([0-9]+) coins পে[^\s]*েছো।/g, '$1 coins received.');
     for (const k of BN_EN_KEYS) {
@@ -4222,6 +4222,7 @@ async function toggleNotifs() {
   }
   setShowNotifs(!showNotifs);
 }
+useEffect(() => { setShowNotifs(false); }, [page]);
 function notifTargetPage(n) {
   const type = String(n?.type || '').toLowerCase();
   const text = `${n?.title || ''} ${n?.message || ''}`.toLowerCase();
@@ -4514,7 +4515,7 @@ async function submitWithdraw() {
       )}
       {showNotifs && (
   <div className="notif-drop">
-    <h3>🔔 নোটিফিকেশন</h3>
+    <h3 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>🔔 নোটিফিকেশন <button onClick={() => setShowNotifs(false)} aria-label="বন্ধ করো" style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '50%', width: 30, height: 30, fontWeight: 900, cursor: 'pointer' }}>✕</button></h3>
     {notifs.length === 0 ? <EmptyState icon="🔔" title="কোনো নোটিফিকেশন নাই।" sub="নতুন কিছু হলেই এখানে জানানো হবে।" /> : notifs.map((n) => (
       <div key={n.id} className="notif-item" onClick={() => openNotification(n)}>
         <strong>{n.title}</strong>
