@@ -5868,7 +5868,7 @@ supabase.rpc('get_my_referral_stats').then(({ data }) => {
         <span>{r.referred_name}</span>
         <span>{new Date(r.created_at).toLocaleDateString('bn-BD')}</span>
         <span style={{ padding: '2px 10px', borderRadius: '999px', color: '#fff', fontSize: '13px', background: r.display_status === 'verified' ? '#16a34a' : r.display_status === 'checking' ? '#3b82f6' : '#f59e0b' }}>
-          {r.display_status === 'verified' ? 'Verified ✅' : r.display_status === 'checking' ? 'Checking' : 'Pending'}
+          {r.display_status === 'verified' ? 'Verified' : r.display_status === 'checking' ? 'Checking' : 'Pending'}
         </span>
       </div>
     ))}
