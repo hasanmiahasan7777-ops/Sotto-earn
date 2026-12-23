@@ -1119,6 +1119,13 @@ function bnToEn(str) {
     let out = str;
     // Online subtitle: 'এখন 1 জন অনলাইন আছেন...' -> '1 people are online now...'
     out = out.replace(/এখন\s+([0-9০-৯]+)\s+জন অনলাইন আছেন। কারো কার্ডে ক্লিক করলে তার প্রোফাইল দেখা যাবে।/g, (m, d) => bnDigitsToEn(d) + ' people are online now. Tap a card to see their profile.');
+    out = out.replace(/আপনার পোস্টে লাইক দি[^\s]*েছে[ন]?/g, 'liked your post');
+    out = out.replace(/আপনার পোস্টে কমেন্ট করেছে[ন]?/g, 'commented on your post');
+    out = out.replace(/আপনাকে ফলো করেছে[ন]?/g, 'followed you');
+    out = out.replace(/আপনার story তে reply দি[^\s]*েছে[ন]?/g, 'replied to your story');
+    out = out.replace(/আপনার কমেন্টে reply দি[^\s]*েছে[ন]?/g, 'replied to your comment');
+    out = out.replace(/তোমার referral verified হ[^\s]*েছে।/g, 'Your referral is verified.');
+    out = out.replace(/([0-9]+) coins পে[^\s]*েছো।/g, '$1 coins received.');
     for (const k of BN_EN_KEYS) {
       if (out.includes(k)) out = out.split(k).join(BN_EN[k]);
     }
