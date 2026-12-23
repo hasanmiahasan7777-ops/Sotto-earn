@@ -420,6 +420,7 @@ const BN_EN = {
   'তোমার referral link দিয়ে বন্ধু join করে active হলেই তুমি ৫০ কয়েন bonus পাবে। এখনই Refer page থেকে তোমার link share করো!': 'When a friend joins with your referral link and becomes active, you get a 50 coin bonus. Share your link from the Refer page now!',
   'টিকটক ফলো': 'TikTok Follow',
   'টিকটক ভিডিও লাইক': 'TikTok Video Like',
+  'সেখানে যাও': 'Go there',
   'টিকটক ভিডিও লাইক করো': 'Like TikTok Video',
   'এই টিকটক ভিডিওটা লাইক করো, লাইক করার স্ক্রিনশট দাও': 'Like this TikTok video and send a screenshot',
   'আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও': 'Follow our TikTok @sottoearn and send a screenshot',
@@ -4189,6 +4190,34 @@ async function toggleNotifs() {
   }
   setShowNotifs(!showNotifs);
 }
+function notifTargetPage(n) {
+  const type = String(n?.type || '').toLowerCase();
+  const text = `${n?.title || ''} ${n?.message || ''}`.toLowerCase();
+  const byType = { post_like: 'Feed', post_comment: 'Feed', post_repost: 'Feed', story_reply: 'Feed', poke: 'Feed', new_follower: 'Profile', task_approved: 'Tasks', task_rejected: 'Tasks', withdrawal_approved: 'Wallet', withdrawal_rejected: 'Wallet', deposit_approved: 'Wallet', deposit_rejected: 'Wallet', payout: 'Wallet', order_approved: 'Services', order_rejected: 'Services', work_rejected: 'Services', welcome: 'Home', message: 'Messages', new_message: 'Messages', chat: 'Messages', user_report: 'Admin' };
+  if (byType[type]) return byType[type];
+  if (/lucky spin|spin|স্পিন/.test(text)) return 'Spin';
+  if (/check.?in|daily bonus|বোনাস/.test(text)) return 'Bonus';
+  if (/refer|রেফার/.test(text)) return 'Referral';
+  if (/live|লাইভ/.test(text)) return 'Live';
+  if (/voice room|ভয়েস রুম/.test(text)) return 'VoiceRoom';
+  if (/music|song|গান|মিউজিক/.test(text)) return 'Music';
+  if (/game|গেম/.test(text)) return 'Games';
+  if (/telegram|tiktok|task|টাস্ক/.test(text)) return 'Tasks';
+  if (/withdraw|deposit|wallet|payment|উত্তোলন|ডিপোজিট|ওয়ালেট|পেমেন্ট/.test(text)) return 'Wallet';
+  if (/message|মেসেজ/.test(text)) return 'Messages';
+  if (/follower|follow|ফলো/.test(text)) return 'Profile';
+  if (/story|post|like|comment|পোস্ট|লাইক|কমেন্ট/.test(text)) return 'Feed';
+  if (/monetiz|মোনেটাইজ/.test(text)) return 'Monetization';
+  if (/shop|shopping|শপিং/.test(text)) return 'Shopping';
+  return null;
+}
+function openNotification(n) {
+  const target = notifTargetPage(n);
+  setShowNotifs(false);
+  setMenuOpen(false);
+  if (target) { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else { setOpenNotif(n); setPage('NotifDetail'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
 async function loadMyWds() {
   const { data } = await supabase.rpc('get_my_withdrawals');
   if (data?.success) setMyWds(data.withdrawals || []);
@@ -4455,7 +4484,7 @@ async function submitWithdraw() {
   <div className="notif-drop">
     <h3>🔔 নোটিফিকেশন</h3>
     {notifs.length === 0 ? <EmptyState icon="🔔" title="কোনো নোটিফিকেশন নাই।" sub="নতুন কিছু হলেই এখানে জানানো হবে।" /> : notifs.map((n) => (
-      <div key={n.id} className="notif-item" onClick={() => { setOpenNotif(n); setShowNotifs(false); setPage('NotifDetail'); }}>
+      <div key={n.id} className="notif-item" onClick={() => openNotification(n)}>
         <strong>{n.title}</strong>
         <p>{n.message}</p>
         <small>{new Date(n.created_at).toLocaleString('bn-BD')}</small>
@@ -5189,6 +5218,7 @@ async function submitWithdraw() {
                 <strong style={{display: 'block', marginTop: '8px'}}>{openNotif.title}</strong>
                 <p>{openNotif.message}</p>
                 <small>{new Date(openNotif.created_at).toLocaleString('bn-BD')}</small>
+                {notifTargetPage(openNotif) && <button onClick={() => openNotification(openNotif)} style={{ display: 'block', marginTop: '12px', width: '100%' }}>সেখানে যাও →</button>}
               </div>
             )}
             {page === 'Profile' && (
