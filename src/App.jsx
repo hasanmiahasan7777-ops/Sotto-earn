@@ -4713,11 +4713,13 @@ async function submitWithdraw() {
                               <span style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: '50%', background: '#22c55e', border: '3px solid #065f46' }}></span>
                             </span>
                             <span style={{ flex: 1, minWidth: 0 }}>
-                              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.is_verified && <BlueTick />}{u.level === 'Gold'
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{u.name}</span>{u.is_verified && <BlueTick />}{u.level === 'Crown'
+                                ? <span style={{ background: 'linear-gradient(135deg,#7c3aed,#facc15)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Crown</span>
+                                : u.level === 'Gold'
                                 ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>👑 Gold</span>
                                 : u.level === 'Silver'
                                 ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🥈 Silver</span>
-                                : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px' }}>Free</span>}{u.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
+                                : null}{u.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px' }}>🏆 Top</span>}</span>
                               <span style={{ display: 'block', color: '#a7f3d0', fontSize: 13, fontWeight: 700, marginTop: 2 }}>{actLabel} · 👥 {toBnNum(u.follower_count || 0)} ফলোয়ার</span>
                               <span style={{ display: 'block', color: '#6ee7b7', fontSize: 12, marginTop: 2 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</span>
                             </span>
@@ -4734,11 +4736,13 @@ async function submitWithdraw() {
                                   <span style={{ position: 'absolute', right: 4, bottom: 4, width: 18, height: 18, borderRadius: '50%', background: '#22c55e', border: '3px solid #1e1f22' }}></span>
                                 </span>
                                 <h4 style={{ color: '#fff', margin: '10px 0 2px', fontSize: 22, display: 'flex', alignItems: 'center', gap: 6 }}>{u.name}{u.is_verified && <BlueTick size={19} label />}</h4>
-                                <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: '#22c55e', display: 'inline-block', marginRight: 6 }}></span>Online {u.level === 'Gold'
+                                <p style={{ color: '#23a55a', margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: '#22c55e', display: 'inline-block', marginRight: 6 }}></span>Online {u.level === 'Crown'
+                                  ? <span style={{ background: 'linear-gradient(135deg,#7c3aed,#facc15)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Crown</span>
+                                  : u.level === 'Gold'
                                   ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>👑 Gold</span>
                                   : u.level === 'Silver'
                                   ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🥈 Silver</span>
-                                  : <span style={{ background: 'rgba(255,255,255,0.16)', color: '#d1d5db', fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>Free</span>}{u.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🏆 Top</span>}</p>
+                                  : null}{u.top_badge && <span style={{ background: 'linear-gradient(135deg,#7c3aed,#db2777)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', marginLeft: 6 }}>🏆 Top</span>}</p>
                                 <div style={{ background: '#2b2d31', borderRadius: 12, padding: '12px 14px' }}>
                                   <p style={{ color: '#dbdee1', margin: 0, fontSize: 14 }}>{`এখন: ${actLabel}`}</p>
                                   <p style={{ color: '#949ba4', margin: '4px 0 0', fontSize: 12 }}>{u.minutes_ago > 0 ? `${u.minutes_ago} মিনিট আগে active` : 'এইমাত্র active'}</p>
