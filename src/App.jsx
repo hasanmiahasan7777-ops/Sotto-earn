@@ -143,6 +143,8 @@ const BN_EN = {
   "প্রিমিয়াম": "Premium",
   "কোথা থেকে এসেছে:": "Came from:",
   "Balance 0 করো": "Make Balance 0",
+  "কয়েন ফেরত দাও": "Give Coins Back",
+  "কয়েন যোগ করো": "Add Coins",
   "সেকেন্ড...": "seconds...",
   "Admin বানাও": "Make Admin",
   "Admin সরাও": "Remove Admin",
@@ -1057,6 +1059,8 @@ const BN_EN = {
   "🕒 গত ১ দিন": "🕒 Last 1 day",
   "🕒 গত ১ দিন (২৪ ঘণ্টা)": "🕒 Last 1 day (24 hours)",
   "🚫 অ্যাডমিন ব্যালেন্স 0": "🚫 Admin balance 0",
+  "↩️ অ্যাডমিন কয়েন ফেরত": "↩️ Admin coins returned",
+  "🪙 অ্যাডমিন কয়েন দিয়েছে": "🪙 Admin gave coins",
   "🛍️ অর্ডার টাস্ক — কাজ করে কয়েন আয় করুন": "🛍️ Order tasks — work and earn coins",
   "🛡️ অ্যাডমিন প্যানেল": "🛡️ Admin Panel",
   "🛡️ বেশি টাকার লোভ দেখানো সাইট ভুয়া — SottoEarn বিশ্বাসের সাইট ✅ আয় কম, কিন্তু সত্যি আয়": "🛡️ Sites promising big money are fake — SottoEarn is a trusted site ✅ Small earnings, but real earnings",
@@ -7517,7 +7521,7 @@ async function openUserAnalysis(uid) {
   }
   else { alert(data?.message || 'লোড হয় নাই'); setUserAnalysis(null); }
 }
-const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ', service_order_refund: '↩️ অর্ডার রিফান্ড', admin_zero_balance: '🚫 অ্যাডমিন ব্যালেন্স 0', withdrawal: '💸 উইথড্রয়াল' };
+const srcName = { game_reward: '🎮 গেম', daily_bonus: '🎁 ডেইলি বোনাস', task_reward: '📋 টাস্ক', task_approve: '📋 টাস্ক', referral: '👥 রেফারেল', referral_bonus: '👥 রেফারেল', video_ad: '📺 ভিডিও অ্যাড', spin: '🎡 লাকি স্পিন', lucky_spin: '🎡 লাকি স্পিন', deposit: '💰 ডিপোজিট', service_work: '🛠️ সার্ভিস কাজ', order_work: '🛠️ অর্ডার কাজ', service_order_refund: '↩️ অর্ডার রিফান্ড', admin_zero_balance: '🚫 অ্যাডমিন ব্যালেন্স 0', admin_restore_coins: '↩️ অ্যাডমিন কয়েন ফেরত', admin_add_coins: '🪙 অ্যাডমিন কয়েন দিয়েছে', withdrawal: '💸 উইথড্রয়াল' };
 
 async function loadCoinReport() {
   const { data, error } = await supabase.rpc('get_coin_income_report');
@@ -7563,6 +7567,24 @@ async function adminZeroBalance(uid) {
   if (!confirm('Sotti balance 0 kore dibo? Ei kaj ferano jabe na!')) return;
   const { data, error } = await supabase.rpc('zero_user_balance', { p_user_id: uid });
   if (!error && data?.success) { alert('✅ Balance 0 kora hoise (age chilo ' + (data.old_balance || 0) + ' coin)'); loadCoinReport(); loadAdminUsers(); }
+  else alert(data?.message || error?.message || 'Hoy nai');
+}
+
+async function adminRestoreCoins(uid) {
+  if (!confirm('Balance 0 korar somoy joto coin kata hoisilo, toto coin ferot dibo?')) return;
+  const { data, error } = await supabase.rpc('admin_restore_zeroed_coins', { p_user_id: uid });
+  if (!error && data?.success) { alert('✅ ' + data.restored + ' coin ferot deya hoise. Ekhon balance: ' + data.new_balance + ' coin'); loadCoinReport(); loadAdminUsers(); }
+  else alert(data?.message || error?.message || 'Hoy nai');
+}
+
+async function adminAddCoins(uid) {
+  const input = prompt('Koto coin jog korba? Amount likho (jemon: 25)');
+  if (input === null) return;
+  const amount = parseInt(String(input).trim(), 10);
+  if (!amount || amount <= 0) { alert('Sothik amount likho'); return; }
+  if (!confirm(amount + ' coin jog kore dibo?')) return;
+  const { data, error } = await supabase.rpc('admin_add_coins', { p_user_id: uid, p_coins: amount });
+  if (!error && data?.success) { alert('✅ ' + data.added + ' coin jog hoise. Ekhon balance: ' + data.new_balance + ' coin'); loadCoinReport(); loadAdminUsers(); }
   else alert(data?.message || error?.message || 'Hoy nai');
 }
 
@@ -7821,7 +7843,7 @@ const filteredUsers = adminUsers.filter((u) =>
               <button onClick={() => adminLimitUser(u.id, null)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>স্থায়ী</button>
               <button onClick={() => setLimitPick(null)} style={{ padding: 9, borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>✕</button>
             </div>
-          ) : (
+          ) : (<>
             <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
               {u.is_limited ? (
                 <button onClick={() => adminUnlimitUser(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>✅ Unlimit করো</button>
@@ -7830,7 +7852,11 @@ const filteredUsers = adminUsers.filter((u) =>
               )}
               <button onClick={() => adminZeroBalance(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>0️⃣ Balance 0 করো</button>
             </div>
-          )}
+            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+              <button onClick={() => adminRestoreCoins(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#059669', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>↩️ কয়েন ফেরত দাও</button>
+              <button onClick={() => adminAddCoins(u.id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#d97706', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🪙 কয়েন যোগ করো</button>
+            </div>
+          </>)}
         </div>
       );
     })}
@@ -7976,7 +8002,7 @@ const filteredUsers = adminUsers.filter((u) =>
                 <button onClick={() => adminLimitUser(u.user_id, null)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>স্থায়ী</button>
                 <button onClick={() => setLimitPick(null)} style={{ padding: 9, borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', fontWeight: 800, cursor: 'pointer' }}>✕</button>
               </div>
-            ) : (
+            ) : (<>
               <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
                 {u.is_limited ? (
                   <button onClick={() => adminUnlimitUser(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>✅ Unlimit করো</button>
@@ -7985,7 +8011,11 @@ const filteredUsers = adminUsers.filter((u) =>
                 )}
                 <button onClick={() => adminZeroBalance(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#7c2d12', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>0️⃣ Balance 0 করো</button>
               </div>
-            )}
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <button onClick={() => adminRestoreCoins(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#059669', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>↩️ কয়েন ফেরত দাও</button>
+                <button onClick={() => adminAddCoins(u.user_id)} style={{ flex: 1, padding: 9, borderRadius: 8, border: 'none', background: '#d97706', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>🪙 কয়েন যোগ করো</button>
+              </div>
+            </>)}
           </div>
         ))}
       </div>
