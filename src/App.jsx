@@ -35,14 +35,24 @@ async function compressImage(file, maxDim = 1600, quality = 0.82) {
 }
 
 async function getDeviceFingerprintHash() {
-  let deviceId = localStorage.getItem('sotto_device_id');
-
-  if (!deviceId) {
-    deviceId = crypto.randomUUID();
-    localStorage.setItem('sotto_device_id', deviceId);
-  }
-
-  const bytes = new TextEncoder().encode(deviceId);
+  // Stable device signals (2026-12-25 anti-fraud): same phone in another
+  // browser gives the same hash. No random localStorage id anymore.
+  let glRenderer = '';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    if (gl && ext) glRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '';
+  } catch (e) {}
+  const signals = [
+    screen.width, screen.height, screen.colorDepth,
+    window.devicePixelRatio || 1,
+    navigator.hardwareConcurrency || 0,
+    navigator.maxTouchPoints || 0,
+    navigator.platform || '',
+    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    glRenderer
+  ].join('|');
+  const bytes = new TextEncoder().encode(signals);
   const hash = await crypto.subtle.digest('SHA-256', bytes);
 
   return Array.from(new Uint8Array(hash))
