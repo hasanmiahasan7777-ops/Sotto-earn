@@ -6725,11 +6725,13 @@ function UserMessages({ session, chatTarget, setChatTarget, onUnreadChange }) {
     } catch (e) { setProfileCard((p) => (p ? { ...p, loading: false } : p)); }
   }
 
-  const levelBadgeEl = (level) => level === 'Gold'
+  const levelBadgeEl = (level) => level === 'Crown'
+    ? <span style={{ background: 'linear-gradient(135deg,#7c3aed,#facc15)', color: '#fff', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>👑 Crown</span>
+    : level === 'Gold'
     ? <span style={{ background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>👑 Gold</span>
     : level === 'Silver'
     ? <span style={{ background: 'linear-gradient(135deg,#9ca3af,#e5e7eb)', color: '#1f2937', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>🥈 Silver</span>
-    : <span style={{ background: 'rgba(167,243,208,0.2)', color: '#a7f3d0', fontSize: 11, fontWeight: 900, borderRadius: 999, padding: '2px 9px', flexShrink: 0 }}>Free</span>;
+    : null;
 
   const lastSeenLabel = (u) => {
     if (u.is_online) return 'Online';
