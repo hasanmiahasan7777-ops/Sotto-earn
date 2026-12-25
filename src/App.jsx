@@ -5861,7 +5861,6 @@ supabase.rpc('get_my_referral_stats').then(({ data }) => {
             <AvatarFrame src={u.avatar_url} name={u.name} size={36} level="Free" verified={!!u.is_verified} />
             <span style={{ flex: 1, minWidth: 0, fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.name}{u.is_me ? ' (তুমি)' : ''}</span>
             <strong>{toBnNum(u.referrals)} referral</strong>
-            {i < 3 && <span style={{ background: '#facc15', color: '#78350f', fontWeight: 900, fontSize: 12, padding: '3px 9px', borderRadius: 999 }}>{toBnNum([300,200,100][i])} কয়েন</span>}
           </div>
         ))}
       </div>
