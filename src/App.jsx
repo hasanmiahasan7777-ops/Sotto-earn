@@ -3584,14 +3584,16 @@ function MonetizationPage() {
             <span>{mStatus.has_phone ? '✅' : '❌'} Phone number add করা আছে</span>
             <span>{mStatus.has_picture ? '✅' : '❌'} Profile picture add করা আছে</span>
             <span>{mStatus.has_dob ? '✅' : '❌'} Date of Birth add করা আছে</span>
-            <span>{mStatus.age_ok ? '✅' : '❌'} Account এর বয়স কমপক্ষে ১০ দিন (এখন {toBnNum(mStatus.account_days || 0)} দিন)</span>
+            <span>{mStatus.age_ok ? '✅' : '❌'} Account এর বয়স কমপক্ষে ৭ দিন (এখন {toBnNum(mStatus.account_days || 0)} দিন)</span>
+            <span>{mStatus.followers_ok ? '✅' : '❌'} কমপক্ষে ১০ জন Follower (এখন {toBnNum(mStatus.followers || 0)} জন)</span>
+            <span>{mStatus.posts_ok ? '✅' : '❌'} কমপক্ষে ৫টা Post (এখন {toBnNum(mStatus.posts_count || 0)}টা)</span>
           </div>
           <p style={{ margin: '10px 0 0', color: '#6b7280', fontSize: 12.5, fontWeight: 700 }}>কিছু বাকি থাকলে Profile এ গিয়ে Edit করে পূরণ করো।</p>
           {mStatus.status === 'pending' ? (
             <p style={{ margin: '12px 0 0', background: '#fef3c7', color: '#92400e', fontWeight: 900, borderRadius: 12, padding: '12px', textAlign: 'center' }}>⏳ Apply করা আছে, Admin approval এর অপেক্ষা করো</p>
           ) : (
-            <button onClick={applyMonetization} disabled={applying || !(mStatus.has_name && mStatus.has_email && mStatus.has_phone && mStatus.has_picture && mStatus.has_dob && mStatus.age_ok)}
-              style={{ width: '100%', marginTop: 12, padding: '14px', borderRadius: 14, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer', opacity: (mStatus.has_name && mStatus.has_email && mStatus.has_phone && mStatus.has_picture && mStatus.has_dob && mStatus.age_ok) ? 1 : 0.45 }}>
+            <button onClick={applyMonetization} disabled={applying || !(mStatus.has_name && mStatus.has_email && mStatus.has_phone && mStatus.has_picture && mStatus.has_dob && mStatus.age_ok && mStatus.followers_ok && mStatus.posts_ok)}
+              style={{ width: '100%', marginTop: 12, padding: '14px', borderRadius: 14, border: 'none', background: '#1877f2', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer', opacity: (mStatus.has_name && mStatus.has_email && mStatus.has_phone && mStatus.has_picture && mStatus.has_dob && mStatus.age_ok && mStatus.followers_ok && mStatus.posts_ok) ? 1 : 0.45 }}>
               {applying ? '⏳ Apply হচ্ছে...' : '💰 Apply Monetization'}
             </button>
           )}
