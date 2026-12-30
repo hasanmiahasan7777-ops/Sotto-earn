@@ -680,6 +680,8 @@ const BN_EN = {
   'স্পন্সরশিপ ও বিজ্ঞাপন': 'Sponsorship & Advertising',
   'SottoEarn-এ স্পন্সরশিপ, বিজ্ঞাপন বা যেকোনো ব্যবসায়িক কাজের জন্য নিচের ইমেইলে যোগাযোগ করুন। আমরা যত দ্রুত সম্ভব উত্তর দেব।': 'For sponsorship, advertising or any business inquiry with SottoEarn, contact us at the email below. We will reply as soon as possible.',
   'আমাদের ইমেইল': 'Our email',
+  'ট্যাপ করে কপি করুন': 'Tap to copy',
+  'কপি হয়েছে ✓': 'Copied ✓',
   'ইমেইল পাঠান': 'Send Email',
   'সাধারণ সাহায্যের জন্য মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠান।': 'For general help, send a message to Live Support from the menu.',
   'উত্তোলনের ইতিহাস': 'Withdrawal History',
@@ -1481,6 +1483,22 @@ function TermsPage() {
   );
 }
 function ContactPage() {
+  const [copied, setCopied] = useState(false);
+  const copyEmail = async () => {
+    const email = 'mdhasanmdhasan665@gmail.com';
+    let ok = false;
+    try { await navigator.clipboard.writeText(email); ok = true; } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = email; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+    }
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2000); }
+  };
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 22, padding: '22px 18px', background: 'linear-gradient(155deg,#022c22,#064e3b 60%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', boxShadow: '0 16px 36px rgba(2,44,34,.35), inset 0 1px 0 rgba(255,255,255,.15)', color: '#fff', textAlign: 'center' }}>
@@ -1488,7 +1506,8 @@ function ContactPage() {
         <h3 style={{ margin: '10px 0 8px', fontSize: 21, fontWeight: 900, color: '#fde68a' }}>স্পন্সরশিপ ও বিজ্ঞাপন</h3>
         <p style={{ margin: '0 auto', maxWidth: 420, color: '#d1fae5', fontSize: 14.5, lineHeight: 1.65 }}>SottoEarn-এ স্পন্সরশিপ, বিজ্ঞাপন বা যেকোনো ব্যবসায়িক কাজের জন্য নিচের ইমেইলে যোগাযোগ করুন। আমরা যত দ্রুত সম্ভব উত্তর দেব।</p>
         <p style={{ margin: '18px 0 6px', color: '#a7f3d0', fontSize: 12.5, fontWeight: 900, letterSpacing: '.12em', textTransform: 'uppercase' }}>আমাদের ইমেইল</p>
-        <p style={{ margin: '0 auto', display: 'inline-block', maxWidth: '100%', padding: '10px 14px', borderRadius: 999, background: 'rgba(0,0,0,.55)', border: '1.5px solid #FFD700', color: '#FFD700', fontSize: 16.5, fontWeight: 1000, letterSpacing: '0', wordBreak: 'break-all', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>mdhasanmdhasan665@gmail.com</p>
+        <p onClick={copyEmail} style={{ margin: '0 auto', display: 'inline-block', maxWidth: '100%', padding: '10px 14px', borderRadius: 999, background: 'rgba(0,0,0,.55)', border: '1.5px solid #FFD700', color: '#FFD700', fontSize: 16.5, fontWeight: 1000, letterSpacing: '0', wordBreak: 'break-all', textShadow: '0 1px 2px rgba(0,0,0,.8)', cursor: 'pointer', WebkitTapHighlightColor: 'transparent' }}>mdhasanmdhasan665@gmail.com</p>
+        <p style={{ margin: '8px 0 0', color: copied ? '#4ade80' : '#a7f3d0', fontSize: 13, fontWeight: 800 }}>{copied ? 'কপি হয়েছে ✓' : 'ট্যাপ করে কপি করুন'}</p>
         <a href="mailto:mdhasanmdhasan665@gmail.com" style={{ display: 'block', marginTop: 18, padding: '15px 16px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 16.5, fontWeight: 1000, textDecoration: 'none', boxShadow: '0 10px 26px rgba(245,158,11,.45)' }}>📧 ইমেইল পাঠান</a>
       </div>
       <p style={{ margin: '14px 4px 0', color: '#6b7280', fontSize: 13.5, lineHeight: 1.6, textAlign: 'center' }}>সাধারণ সাহায্যের জন্য মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠান।</p>
