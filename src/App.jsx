@@ -1488,7 +1488,7 @@ function ContactPage() {
         <h3 style={{ margin: '10px 0 8px', fontSize: 21, fontWeight: 900, color: '#fde68a' }}>স্পন্সরশিপ ও বিজ্ঞাপন</h3>
         <p style={{ margin: '0 auto', maxWidth: 420, color: '#d1fae5', fontSize: 14.5, lineHeight: 1.65 }}>SottoEarn-এ স্পন্সরশিপ, বিজ্ঞাপন বা যেকোনো ব্যবসায়িক কাজের জন্য নিচের ইমেইলে যোগাযোগ করুন। আমরা যত দ্রুত সম্ভব উত্তর দেব।</p>
         <p style={{ margin: '18px 0 6px', color: '#a7f3d0', fontSize: 12.5, fontWeight: 900, letterSpacing: '.12em', textTransform: 'uppercase' }}>আমাদের ইমেইল</p>
-        <p style={{ margin: 0, fontSize: 16.5, fontWeight: 900, wordBreak: 'break-all' }}>mdhasanmdhasan665@gmail.com</p>
+        <p style={{ margin: '0 auto', display: 'inline-block', maxWidth: '100%', padding: '10px 14px', borderRadius: 999, background: 'rgba(0,0,0,.55)', border: '1.5px solid #FFD700', color: '#FFD700', fontSize: 16.5, fontWeight: 1000, letterSpacing: '0', wordBreak: 'break-all', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>mdhasanmdhasan665@gmail.com</p>
         <a href="mailto:mdhasanmdhasan665@gmail.com" style={{ display: 'block', marginTop: 18, padding: '15px 16px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 16.5, fontWeight: 1000, textDecoration: 'none', boxShadow: '0 10px 26px rgba(245,158,11,.45)' }}>📧 ইমেইল পাঠান</a>
       </div>
       <p style={{ margin: '14px 4px 0', color: '#6b7280', fontSize: 13.5, lineHeight: 1.6, textAlign: 'center' }}>সাধারণ সাহায্যের জন্য মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠান।</p>
