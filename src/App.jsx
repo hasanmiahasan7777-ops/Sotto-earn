@@ -521,6 +521,8 @@ const BN_EN = {
   'স্পিন করো': 'Spin Now',
   '২৪ ঘণ্টার স্পিন শেষ': 'Spins finished for 24 hours',
   'আবার স্পিন করতে পারবে:': 'You can spin again in:',
+  'বিজ্ঞাপন লোড হয়নি, তাই স্পিন হয়নি। আবার চেষ্টা করুন।': 'Ad did not load, so the spin did not run. Please try again.',
+  'বিজ্ঞাপন লোড হচ্ছে...': 'Loading ad...',
   'তুমি পেয়েছো ১০ কয়েন!': 'You got 10 coins!',
   'প্রতি ২৪ ঘণ্টায় ১০ কয়েন ক্লেইম করো!': 'Claim 10 coins every 24 hours!',
   'ক্লেইম হচ্ছে...': 'Claiming...',
@@ -673,6 +675,13 @@ const BN_EN = {
   'দিন': 'Day',
   'সাহায্য ও সাধারণ প্রশ্ন': 'Help & FAQ',
   'শর্তাবলি ও গোপনীয়তা': 'Terms & Privacy',
+  'যোগাযোগ / বিজ্ঞাপন': 'Contact / Advertise',
+  'স্পন্সরশিপ, বিজ্ঞাপন বা ব্যবসায়িক কাজের জন্য আমাদের ইমেইল করুন।': 'For sponsorship, advertising or business inquiries, email us.',
+  'স্পন্সরশিপ ও বিজ্ঞাপন': 'Sponsorship & Advertising',
+  'SottoEarn-এ স্পন্সরশিপ, বিজ্ঞাপন বা যেকোনো ব্যবসায়িক কাজের জন্য নিচের ইমেইলে যোগাযোগ করুন। আমরা যত দ্রুত সম্ভব উত্তর দেব।': 'For sponsorship, advertising or any business inquiry with SottoEarn, contact us at the email below. We will reply as soon as possible.',
+  'আমাদের ইমেইল': 'Our email',
+  'ইমেইল পাঠান': 'Send Email',
+  'সাধারণ সাহায্যের জন্য মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠান।': 'For general help, send a message to Live Support from the menu.',
   'উত্তোলনের ইতিহাস': 'Withdrawal History',
   'এখনো কোনো উত্তোলন নাই।': 'No withdrawals yet.',
   'কয়েন জমলেই প্রথম উত্তোলন এখানে দেখা যাবে।': 'Your first withdrawal will appear here once you earn coins.',
@@ -1471,6 +1480,21 @@ function TermsPage() {
     </div>
   );
 }
+function ContactPage() {
+  return (
+    <div style={{ marginTop: 14 }}>
+      <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 22, padding: '22px 18px', background: 'linear-gradient(155deg,#022c22,#064e3b 60%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', boxShadow: '0 16px 36px rgba(2,44,34,.35), inset 0 1px 0 rgba(255,255,255,.15)', color: '#fff', textAlign: 'center' }}>
+        <div style={{ fontSize: 44, lineHeight: 1 }}>📧</div>
+        <h3 style={{ margin: '10px 0 8px', fontSize: 21, fontWeight: 900, color: '#fde68a' }}>স্পন্সরশিপ ও বিজ্ঞাপন</h3>
+        <p style={{ margin: '0 auto', maxWidth: 420, color: '#d1fae5', fontSize: 14.5, lineHeight: 1.65 }}>SottoEarn-এ স্পন্সরশিপ, বিজ্ঞাপন বা যেকোনো ব্যবসায়িক কাজের জন্য নিচের ইমেইলে যোগাযোগ করুন। আমরা যত দ্রুত সম্ভব উত্তর দেব।</p>
+        <p style={{ margin: '18px 0 6px', color: '#a7f3d0', fontSize: 12.5, fontWeight: 900, letterSpacing: '.12em', textTransform: 'uppercase' }}>আমাদের ইমেইল</p>
+        <p style={{ margin: 0, fontSize: 16.5, fontWeight: 900, wordBreak: 'break-all' }}>mdhasanmdhasan665@gmail.com</p>
+        <a href="mailto:mdhasanmdhasan665@gmail.com" style={{ display: 'block', marginTop: 18, padding: '15px 16px', borderRadius: 999, background: 'linear-gradient(135deg,#f59e0b,#facc15)', color: '#451a03', fontSize: 16.5, fontWeight: 1000, textDecoration: 'none', boxShadow: '0 10px 26px rgba(245,158,11,.45)' }}>📧 ইমেইল পাঠান</a>
+      </div>
+      <p style={{ margin: '14px 4px 0', color: '#6b7280', fontSize: 13.5, lineHeight: 1.6, textAlign: 'center' }}>সাধারণ সাহায্যের জন্য মেনু থেকে লাইভ সাপোর্টে মেসেজ পাঠান।</p>
+    </div>
+  );
+}
 
 // ===== Weekly leaderboard / achievements / coin graph (2026-12-17) =====
 const darkCard = { position: 'relative', overflow: 'hidden', marginTop: 16, padding: 18, borderRadius: 22, background: 'linear-gradient(155deg,#022c22,#064e3b 60%,#065f46)', border: '1.5px solid rgba(250,204,21,.55)', boxShadow: '0 16px 36px rgba(2,44,34,.35), inset 0 1px 0 rgba(255,255,255,.15)', color: '#fff' };
@@ -2087,7 +2111,7 @@ function FeedAdCard() {
 // if no ad loaded, resolves false so no coin is paid for a blank ad.
 function showAdCountdownOverlay(totalSecs = 10, onTick) {
   return new Promise((resolve) => {
-    const beforeIframes = document.querySelectorAll('iframe').length;
+    const beforeIframes = new Set(document.querySelectorAll('iframe'));
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:linear-gradient(180deg,#1e3a8a,#6d28d9 55%,#be123c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;';
     const timer = document.createElement('div');
@@ -2135,14 +2159,29 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       if (left <= 0) { left = 0; clearInterval(iv); }
       paint();
     }, 1000);
+    // Ad actually rendered = a visible, sized element appeared: inside the
+    // overlay box, or a new visible iframe anywhere (in-page push may attach
+    // to body). Empty/hidden containers Monetag injects do not count.
+    const isVisibleAdEl = (el) => {
+      if (!el || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 50 || r.height < 30) return false;
+      const cs = window.getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+    };
+    const adRendered = () => {
+      const inBox = Array.from(adBox.querySelectorAll('*')).some(isVisibleAdEl);
+      if (inBox) return true;
+      return Array.from(document.querySelectorAll('iframe'))
+        .some((f) => !beforeIframes.has(f) && !overlay.contains(f) && isVisibleAdEl(f));
+    };
     skip.onclick = () => {
       if (left > 0) return;
       clearInterval(iv);
-      const hasAdInBox = Array.from(adBox.children).some((el) => el.tagName !== 'SCRIPT');
-      const hasNewIframe = document.querySelectorAll('iframe').length > beforeIframes;
+      const rendered = adRendered();
       overlay.remove();
       document.body.style.overflow = prevOverflow;
-      resolve(hasAdInBox || hasNewIframe);
+      resolve(rendered);
     };
   });
 }
@@ -3802,7 +3841,8 @@ const menuItems = [
   { icon: '💬', title: 'লাইভ সাপোর্ট', page: 'Support' },
   { icon: '⚙️', title: 'সেটিংস', page: 'Settings' },
   { icon: '❓', title: 'সাহায্য ও সাধারণ প্রশ্ন', page: 'Faq' },
-  { icon: '📜', title: 'শর্তাবলি ও গোপনীয়তা', page: 'Terms' }
+  { icon: '📜', title: 'শর্তাবলি ও গোপনীয়তা', page: 'Terms' },
+  { icon: '📧', title: 'যোগাযোগ / বিজ্ঞাপন', page: 'Contact' }
 ];
 
 export default function App() {
@@ -4496,29 +4536,6 @@ async function submitWithdraw() {
           <span>🛡️ বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!&nbsp;&nbsp;•&nbsp;&nbsp;✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল&nbsp;&nbsp;•&nbsp;&nbsp;🎮 ১০০০ গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;🛡️ বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!&nbsp;&nbsp;•&nbsp;&nbsp;✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল&nbsp;&nbsp;•&nbsp;&nbsp;🎮 ১০০০ গেম খেলুন — ১ মিনিটে ১ কয়েন&nbsp;&nbsp;•&nbsp;&nbsp;</span>
         </div>
       </div>
-      <div style={{ background: 'linear-gradient(90deg,#1a1405,#3a2c07,#1a1405)', color: '#fbbf24', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #b8860b' }}>
-        <div style={{ display: 'inline-block', animation: 'sottoTicker 30s linear infinite' }}>
-          <span>{(() => { const items = livePays.length > 0 ? livePays.map(p => `💸 ${p.user_name ? p.user_name + ' ' : ''}${p.masked_number} — পেমেন্ট সফল ৳${p.amount_taka} (${p.method === 'bkash' || p.method === 'bKash' ? 'বিকাশ' : p.method === 'nagad' || p.method === 'Nagad' ? 'নগদ' : p.method})`) : ['💸 পেমেন্ট সফল হলে এখানে লাইভ দেখাবে', '✅ টাকা তুললেই সবার আগে এখানে নাম উঠবে', '🪙 গেম খেলে, টাস্ক করে কয়েন আয় করুন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>
-        </div>
-      </div>
-      <div style={{ background: 'linear-gradient(90deg,#04231a,#065f46,#04231a)', color: '#a7f3d0', overflow: 'hidden', whiteSpace: 'nowrap', padding: '7px 0', fontWeight: 700, fontSize: 13, borderBottom: '1px solid #0aa15f' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', animation: 'sottoTicker 34s linear infinite' }}>
-          <span style={{ marginRight: 34 }}>🛡️ বেশি টাকার লোভ দেখানো সাইট ভুয়া — SottoEarn বিশ্বাসের সাইট ✅ আয় কম, কিন্তু সত্যি আয়</span>
-          {recentEarners.length > 0 ? [...recentEarners, ...recentEarners].map((a, i) => {
-            const srcBn = { game_reward: '🎮 গেম খেলে', daily_bonus: '🎁 ডেইলি বোনাসে', checkin: '🎁 ডেইলি বোনাসে', task_reward: '📋 টাস্ক করে', task_approve: '📋 টাস্ক করে', referral: '👥 রেফার করে', referral_bonus: '👥 রেফার বোনাসে', video_ad: '🎬 ভিডিও অ্যাড দেখে', spin: '🎡 লাকি স্পিনে', lucky_spin: '🎡 লাকি স্পিনে', post_income: '📝 পোস্ট থেকে', post_gift: '🎁 গিফট পেয়ে' };
-            return (
-              <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginRight: 34 }}>
-                {a.avatar_url
-                  ? <img src={a.avatar_url} alt="" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #facc15', verticalAlign: 'middle' }} />
-                  : <span style={{ width: 24, height: 24, borderRadius: '50%', background: 'linear-gradient(145deg,#f59e0b,#facc15)', color: '#451a03', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: 12, border: '1.5px solid #facc15' }}>{(a.name || 'U').trim().charAt(0).toUpperCase()}</span>}
-                <span style={{ color: '#fff' }}>{a.name}</span>
-                <span>{srcBn[a.source_type] || '🪙 ইনকাম করে'}</span>
-                <span style={{ color: '#facc15', fontWeight: 900 }}>+{a.coins} কয়েন পেলেন</span>
-              </span>
-            );
-          }) : <span>{(() => { const items = ['🛡️ বেশি টাকার লোভ দেখানো সাইটগুলো ভুয়া — ওরা পে করে না!', '✅ SottoEarn বিশ্বাসের সাইট — আয় কম, কিন্তু সত্যি আয়, প্রতিটা পেমেন্ট আসল', '🎮 ১০০০ গেম খেলুন — ১ মিনিটে ১ কয়েন']; const line = items.join('  •  ') + '  •  '; return line + line; })()}</span>}
-        </div>
-      </div>
 {showLevelPopup && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div style={{ background: 'linear-gradient(160deg,#064e3b,#065f46)', border: '2px solid #facc15', borderRadius: 24, padding: '32px 24px', textAlign: 'center', maxWidth: 340, width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
@@ -4694,6 +4711,7 @@ async function submitWithdraw() {
               {page === 'Settings' && 'তোমার সেটিংস বদলাও।'}
               {page === 'Faq' && 'সাধারণ প্রশ্নের উত্তর এখানে পাবে।'}
               {page === 'Terms' && 'SottoEarn ব্যবহারের নিয়ম ও গোপনীয়তা নীতি।'}
+              {page === 'Contact' && 'স্পন্সরশিপ, বিজ্ঞাপন বা ব্যবসায়িক কাজের জন্য আমাদের ইমেইল করুন।'}
               {page === 'Leaderboard' && 'সেশ ৭ দিনে সবচেয়ে বেশি আয় করা ইউজাররা।'}
               {page === 'Monetization' && 'পোস্ট মনিটাইজেশন স্ট্যাটাস ও অ্যানালিটিক্স।'}
               
@@ -5146,7 +5164,9 @@ async function submitWithdraw() {
   <FaqPage />
 )}{page === 'Terms' && (
   <TermsPage />
-)}{!['Home', 'Tasks', 'NotifDetail', 'Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom', 'Live'].includes(page) && (<div className="coming-soon">
+)}{page === 'Contact' && (
+  <ContactPage />
+)}{!['Home', 'Tasks', 'NotifDetail', 'Spin', 'Bonus', 'Referral', 'Admin', 'Wallet', 'Deposit', 'Withdraw', 'Services', 'Shopping', 'Profile', 'Games', 'Support', 'Online', 'Top', 'Messages', 'Settings', 'Faq', 'Terms', 'Contact', 'Leaderboard', 'Feed', 'Monetization', 'Music', 'TopGifters', 'VoiceRoom', 'Live'].includes(page) && (<div className="coming-soon">
 
               <span>🚀</span>
               <strong>শীঘ্রই আসছে</strong>
@@ -5511,7 +5531,13 @@ function LuckySpin({ onWalletUpdated })  {
     // Spin click e age full-screen ad + 10s countdown + Skip Ad,
     // tarpor wheel ghurbe (style 1, 2026-12-21).
     setMessage('বিজ্ঞাপন লোড হচ্ছে...');
-    await showAdCountdownOverlay(10);
+    const adLoaded = await showAdCountdownOverlay(10);
+    if (!adLoaded) {
+      // Ad render na hole spin hobe na, coin o na (Hasan rule 2026-12-30).
+      // Spin button active thakbe, user abar try korte parbe.
+      setMessage('বিজ্ঞাপন লোড হয়নি, তাই স্পিন হয়নি। আবার চেষ্টা করুন।');
+      return;
+    }
     setMessage('');
 
     setSpinning(true);
