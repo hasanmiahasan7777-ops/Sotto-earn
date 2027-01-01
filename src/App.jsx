@@ -2158,12 +2158,14 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     document.body.appendChild(overlay);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    // Monetag In-Page Push ad inside the overlay box
+    // Monetag Vignette zone 12615408 (created 2026-12-31 at Hasan's order):
+    // full-screen interstitial-style ad over the page, like other sites.
+    // In-Page Push only attaches banners at page top, never inside the box.
     try {
       const s = document.createElement('script');
-      s.dataset.zone = '12518714';
-      s.src = 'https://nap5k.com/tag.min.js';
-      adBox.appendChild(s);
+      s.dataset.zone = '12615408';
+      s.src = 'https://n6wxm.com/vignette.min.js';
+      document.body.appendChild(s);
     } catch (e) { /* ad load fail hole niche check e dhora porbe */ }
     // Hasan 2026-12-31: ad must appear INSIDE the box. Monetag In-Page
     // Push attaches at page top; watch for its new creative container and
@@ -2189,8 +2191,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       node.style.zIndex = '1000001'; node.style.transform = 'none'; node.style.animation = 'none'; node.style.bottom = 'auto'; node.style.right = 'auto';
       return true;
     };
-    const moveIv = setInterval(() => { if (moveAdIntoBox()) clearInterval(moveIv); }, 500);
-    setTimeout(() => clearInterval(moveIv), 12000);
+    // Pinning disabled 2026-12-31: vignette shows its own full-screen ad.
     let left = totalSecs;
     const paint = () => {
       timer.textContent = '0:' + String(left).padStart(2, '0');
@@ -2232,7 +2233,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // anywhere on the page. Pre-existing/empty elements do not count.
     // Hasan 2026-12-31: coin only if the ad is actually inside the box
     // where the user can see it. Top banners / hidden iframes do not count.
-    const adRendered = () => !!document.querySelector('[data-sotto-ad-box="1"]') && Array.from(document.querySelectorAll('[data-sotto-ad-box="1"] iframe, [data-sotto-ad-box="1"] img, [data-sotto-ad-box="1"] video, [data-sotto-ad-box="1"] canvas')).some(isVisibleAdEl);
+    const adRendered = () => Array.from(document.querySelectorAll('iframe, img, video, canvas')).some((el) => !beforeEls.has(el) && !overlay.contains(el) && isVisibleAdEl(el) && el.getBoundingClientRect().width >= 250 && el.getBoundingClientRect().height >= 150);
     skip.onclick = () => {
       if (left > 0) return;
       clearInterval(iv);
