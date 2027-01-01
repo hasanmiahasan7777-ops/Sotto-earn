@@ -477,6 +477,10 @@ const BN_EN = {
   'দৈনিক চ্যালেঞ্জ সম্পূর্ণ করুন': 'Complete the daily challenge',
   'দৈনিক চ্যালেঞ্জ': 'Daily Challenge',
   'এখন কোনো অর্ডার টাস্ক নাই': 'No order tasks right now',
+  'এখন আর কোনো টাস্ক নেই': 'No tasks available now',
+  'সব টাস্ক শেষ! নতুন টাস্ক এলে এখানে দেখাবে।': 'All tasks done! New tasks will appear here.',
+  'আজকে যারা Join করেছে': 'Joined today',
+  'আজকে কেউ Join করেনি': 'Nobody joined today',
   'লিংক খুলুন': 'Open Link',
   'কাজ করবো': 'I will do it',
   'জমা দিন': 'Submit',
@@ -3962,8 +3966,8 @@ const [tlFile, setTlFile] = useState(null);
 const [tlMsg, setTlMsg] = useState('');
 const [tlLoading, setTlLoading] = useState(false);
 const [tlDone, setTlDone] = useState(false);
-useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '9025b400-d394-4396-92e0-1574c94b1bdc').limit(1); if (data && data.length > 0) { setTlDone(true); setTlMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
-useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1); if (data && data.length > 0) { setTtDone(true); setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
+const [tasksChecked, setTasksChecked] = useState(false);
+useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) { setTasksChecked(true); return; } const { data } = await supabase.from('task_submissions').select('task_id,status').eq('user_id', user.id).in('task_id', ['930d9c52-60a6-4597-9c94-d3ee4c6dbd19','f561e7f1-c943-40fd-9463-92bd8ae4fbda','9025b400-d394-4396-92e0-1574c94b1bdc']).in('status', ['pending','approved']); (data || []).forEach((r) => { if (r.task_id === '930d9c52-60a6-4597-9c94-d3ee4c6dbd19') setTgDone(true); if (r.task_id === 'f561e7f1-c943-40fd-9463-92bd8ae4fbda') setTtDone(true); if (r.task_id === '9025b400-d394-4396-92e0-1574c94b1bdc') setTlDone(true); }); setTasksChecked(true); })(); }, []);
 useEffect(() => { (async () => { try {
   try {
     const qs = new URLSearchParams(window.location.search);
@@ -4001,7 +4005,6 @@ useEffect(() => { (async () => { try {
           }
         }
       } catch (e) {} } catch (e) {} })(); }, []);
-useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) return; const { data } = await supabase.from('task_submissions').select('id').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1); if (data && data.length > 0) { setTgDone(true); setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); } })(); }, []);
 const [workProof, setWorkProof] = useState('');
 const [workTaskId, setWorkTaskId] = useState(null);
 const [workMsg, setWorkMsg] = useState('');const [workFile, setWorkFile] = useState(null);const [profileName, setProfileName] = useState('');const [profileVerified, setProfileVerified] = useState(false);
@@ -4439,7 +4442,7 @@ async function submitWithdraw() {
   setTgMsg('স্ক্রিনশট আপলোড হচ্ছে...');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { setTgMsg('লগইন করো'); setTgLoading(false); return; }
-  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').limit(1);
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '930d9c52-60a6-4597-9c94-d3ee4c6dbd19').in('status', ['pending','approved']).limit(1);
   if (existing && existing.length > 0) { setTgMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTgDone(true); setTgLoading(false); return; }
   const tf = await compressImage(tgFile);
   const path = `${user.id}/${Date.now()}_${tf.name}`;
@@ -4459,7 +4462,7 @@ async function submitWithdraw() {
   setTtMsg('স্ক্রিনশট আপলোড হচ্ছে...');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { setTtMsg('লগইন করো'); setTtLoading(false); return; }
-  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').limit(1);
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', 'f561e7f1-c943-40fd-9463-92bd8ae4fbda').in('status', ['pending','approved']).limit(1);
   if (existing && existing.length > 0) { setTtMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTtDone(true); setTtLoading(false); return; }
   const tf2 = await compressImage(ttFile);
   const path = `${user.id}/${Date.now()}_${tf2.name}`;
@@ -4479,7 +4482,7 @@ async function submitWithdraw() {
   setTlMsg('স্ক্রিনশট আপলোড হচ্ছে...');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) { setTlMsg('লগইন করো'); setTlLoading(false); return; }
-  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '9025b400-d394-4396-92e0-1574c94b1bdc').limit(1);
+  const { data: existing } = await supabase.from('task_submissions').select('id,status').eq('user_id', user.id).eq('task_id', '9025b400-d394-4396-92e0-1574c94b1bdc').in('status', ['pending','approved']).limit(1);
   if (existing && existing.length > 0) { setTlMsg('তুমি আগেই এই টাস্ক জমা দিয়েছো ✅ একবারই করা যাবে।'); setTlDone(true); setTlLoading(false); return; }
   const tf3 = await compressImage(tlFile);
   const path = `${user.id}/${Date.now()}_${tf3.name}`;
@@ -4914,7 +4917,7 @@ async function submitWithdraw() {
   <h2>টাকা আয় করুন - টাস্ক</h2>
   <p>টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন!</p>
 
-  <div className="task-list">
+  {!(tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0) && (<div className="task-list">
 
     <div className="task-item">
       <div>
@@ -4925,7 +4928,7 @@ async function submitWithdraw() {
       <button onClick={handleVideoAd} disabled={videoAd.status !== 'idle'}>
   {videoAd.status === 'idle' ? '▶ ভিডিও দেখুন' : videoAd.status === 'waiting' ? `⏳ ${videoAd.secs} সেকেন্ড...` : videoAd.status === 'claiming' ? '⏳...' : '✅ ১ কয়েন পেলে!'}
 </button>
-</div><div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+</div>{tasksChecked && !tgDone && (<div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
     <h3><span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(180deg,#37aee2,#1e96c8)', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 4.6 18.8 19.3c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L18 6.9c.4-.3-.1-.5-.6-.2L6.6 13.5 2 12.1c-1-.3-1-1 .2-1.5L20.4 3.6c.8-.3 1.6.2 1.5 1z"/></svg></span>টেলিগ্রাম জয়েন</h3>
     <p>আমাদের টেলিগ্রাম চ্যানেলে জয়েন করো, জয়েনের স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ১ কয়েন পাবে।</p>
@@ -4944,9 +4947,9 @@ async function submitWithdraw() {
     </button>
     {tgMsg && <p>{tgMsg}</p>}
   </div>
-</div>
+</div>)}
 
-<div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+{tasksChecked && !ttDone && (<div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
     <h3><span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 7, background: '#000', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>টিকটক ফলো</h3>
     <p>আমাদের টিকটক @sottoearn ফলো করো, ফলো করার স্ক্রিনশট দাও — অ্যাডমিন অ্যাপ্রুভ করলে ২ কয়েন পাবে।</p>
@@ -4965,8 +4968,9 @@ async function submitWithdraw() {
     </button>
     {ttMsg && <p>{ttMsg}</p>}
   </div>
-</div>
+</div>)}
 
+{tasksChecked && !tlDone && (
 <div className="task-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
   <div>
     <h3><span style={{ display: 'inline-flex', width: 26, height: 26, borderRadius: 7, background: '#000', alignItems: 'center', justifyContent: 'center', verticalAlign: '-7px', marginRight: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg></span>টিকটক ভিডিও লাইক</h3>
@@ -4986,9 +4990,10 @@ async function submitWithdraw() {
     </button>
     {tlMsg && <p>{tlMsg}</p>}
   </div>
-</div>
+</div>)}
 
-    <div className="task-item">
+    {!(tgDone && ttDone && tlDone) && (<>
+<div className="task-item">
       <div>
         <h3>📱 অ্যাপ ইনস্টল</h3>
         <p>অ্যাপ ইনস্টল করুন এবং প্রয়োজনীয় টাস্ক সম্পূর্ণ করুন।</p>
@@ -5015,8 +5020,10 @@ async function submitWithdraw() {
       <button disabled>শীঘ্রই আসছে</button>
     </div>
 
-  </div>
-<div className="order-tasks">
+  </>)}
+  </div>)}
+{tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0 && (<div className="task-item" style={{ flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '28px 16px' }}><h3>🎉 এখন আর কোনো টাস্ক নেই</h3><p>সব টাস্ক শেষ! নতুন টাস্ক এলে এখানে দেখাবে।</p></div>)}
+{!(tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0) && (<div className="order-tasks">
   <h3 className="order-tasks-title">🛍️ অর্ডার টাস্ক — কাজ করে কয়েন আয় করুন</h3>
   {workMsg && <p>{workMsg}</p>}
   {orderTasks.length === 0 && <p>এখন কোনো অর্ডার টাস্ক নাই।</p>}
@@ -5040,7 +5047,7 @@ async function submitWithdraw() {
       )}
     </div>
   ))}
-</div>
+</div>)}
    </div>
             )} {page === 'Games' && (
 <MoreGames onExit={() => setPage('Home')} />
@@ -7534,6 +7541,7 @@ if (o?.user_email) { await supabase.rpc('notify_user_by_email', { p_email: o.use
 
 const [stats, setStats] = useState(null);const [sourceStats, setSourceStats] = useState(null);const [visibleCount, setVisibleCount] = useState(20);
 const [adminTab, setAdminTab] = useState('tasks');
+const [showTodayJoins, setShowTodayJoins] = useState(false);
 
 async function loadSourceStats() {
   const { data } = await supabase.rpc('get_source_stats');
@@ -7748,10 +7756,10 @@ const filteredUsers = adminUsers.filter((u) =>
     <strong>{items.length}</strong>
     <span>Pending Task</span>
   </div>
-  <div className="admin-stat admin-stat-ok">
+  <button type="button" className="admin-stat admin-stat-ok" onClick={() => { setShowTodayJoins(!showTodayJoins); loadAdminUsers(); }} style={{ border: showTodayJoins ? '3px solid #facc15' : 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
     <strong>{adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).length}</strong>
-    <span>আজকে Join</span>
-  </div>
+    <span>আজকে Join {showTodayJoins ? '▲' : '▼'}</span>
+  </button>
   <div className="admin-stat">
     <strong>{adminUsers.length}</strong>
     <span>মোট User</span>
@@ -7761,6 +7769,20 @@ const filteredUsers = adminUsers.filter((u) =>
     <span>এখন Active</span>
   </div>
 </div>
+{showTodayJoins && (
+  <div style={{ background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 16, padding: '14px 16px', margin: '10px 0' }}>
+    <p style={{ margin: '0 0 8px', color: '#4ade80', fontWeight: 900, fontSize: 15 }}>🆕 আজকে যারা Join করেছে ({adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).length} জন)</p>
+    {adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).length === 0
+      ? <p style={{ margin: 0, color: '#a7f3d0', fontWeight: 700, fontSize: 13.5 }}>আজকে কেউ Join করেনি</p>
+      : adminUsers.filter((u) => u.joined_at && new Date(u.joined_at).toDateString() === new Date().toDateString()).slice().sort((a, b) => new Date(b.joined_at) - new Date(a.joined_at)).map((u) => (
+        <button key={'join-' + u.id} onClick={() => openUserAnalysis(u.id)} style={{ display: 'block', width: '100%', textAlign: 'left', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(167,243,208,0.35)', borderRadius: 10, padding: '9px 11px', margin: '5px 0', color: '#fff', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
+          👤 {u.name || 'নাম নাই'} {u.is_verified ? '✔️' : ''}<br />
+          <span style={{ color: '#a7f3d0', fontWeight: 700, fontSize: 12.5 }}>📧 {u.email} · 🕒 {new Date(u.joined_at).toLocaleTimeString('bn-BD', { hour: 'numeric', minute: '2-digit' })} · {u.provider === 'google' ? '🔵 Google' : '✉️ Email'}{u.source && u.source !== 'unknown' ? ' · 🌍 ' + u.source : ''}</span>
+          <span style={{ float: 'right' }}>›</span>
+        </button>
+      ))}
+  </div>
+)}
 <button className="admin-refresh" onClick={() => { loadPending(); loadBadgeCounts(); if (userRole === 'admin') { loadAdminUsers(); loadDeposits(); loadStats(); loadCoinReport(); loadOrders(); loadPendingWds(); loadSourceStats(); loadUserIssues(); loadPendingWork(); } }} disabled={loading}>
         🔄 রিফ্রেশ করো
       </button>
