@@ -2162,6 +2162,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // Adsterra Banner 300x250 (code from Hasan 2026-12-31): sits INSIDE
     // the box where placed. Monetag formats never sit in the box.
     try {
+      adBox.textContent = '';
       window.atOptions = { key: '5b89781befb54da4d45167c2d978c1bd', format: 'iframe', height: 250, width: 300, params: {} };
       const s = document.createElement('script');
       s.dataset.cfasync = 'false';
