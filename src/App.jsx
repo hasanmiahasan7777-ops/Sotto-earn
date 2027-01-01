@@ -2170,7 +2170,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // move that container into the box (position static, full width).
     const moveAdIntoBox = () => {
       const els = Array.from(document.querySelectorAll('iframe, img, video, canvas'))
-        .filter((el) => !beforeEls.has(el) && !adBox.contains(el) && isVisibleAdEl(el));
+        .filter((el) => !adBox.contains(el) && !overlay.contains(el) && isVisibleAdEl(el) && el.getBoundingClientRect().top < 260);
       if (!els.length) return false;
       let node = els[0];
       while (node.parentElement && node.parentElement !== document.body && !overlay.contains(node.parentElement)) node = node.parentElement;
@@ -2186,7 +2186,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       node.style.width = br.width + 'px';
       node.style.maxWidth = br.width + 'px';
       node.style.margin = '0';
-      node.style.zIndex = '1000001';
+      node.style.zIndex = '1000001'; node.style.transform = 'none'; node.style.animation = 'none'; node.style.bottom = 'auto'; node.style.right = 'auto';
       return true;
     };
     const moveIv = setInterval(() => { if (moveAdIntoBox()) clearInterval(moveIv); }, 500);
