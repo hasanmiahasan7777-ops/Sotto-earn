@@ -2138,7 +2138,7 @@ function FeedAdCard() {
 // if no ad loaded, resolves false so no coin is paid for a blank ad.
 function showAdCountdownOverlay(totalSecs = 10, onTick) {
   return new Promise((resolve) => {
-    const beforeIframes = new Set(document.querySelectorAll('iframe'));
+    const beforeEls = new Set(document.querySelectorAll('iframe, img, video, canvas'));
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:999999;background:linear-gradient(180deg,#1e3a8a,#6d28d9 55%,#be123c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;';
     const timer = document.createElement('div');
@@ -2200,7 +2200,12 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       const cs = window.getComputedStyle(el);
       return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
     };
-    const adRendered = () => Array.from(adBox.querySelectorAll('iframe, img, video, canvas')).some(isVisibleAdEl);
+    // Monetag In-Page Push attaches its creative to the top of the page,
+    // not inside our box (Hasan screenshot 2026-12-31). Count a real,
+    // sized creative that NEWLY appeared after the overlay opened,
+    // anywhere on the page. Pre-existing/empty elements do not count.
+    const adRendered = () => Array.from(document.querySelectorAll('iframe, img, video, canvas'))
+      .some((el) => !beforeEls.has(el) && isVisibleAdEl(el));
     skip.onclick = () => {
       if (left > 0) return;
       clearInterval(iv);
