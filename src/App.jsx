@@ -2159,14 +2159,14 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     document.body.appendChild(overlay);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    // Monetag Vignette zone 12615408 (created 2026-12-31 at Hasan's order):
-    // full-screen interstitial-style ad over the page, like other sites.
-    // In-Page Push only attaches banners at page top, never inside the box.
+    // Adsterra Banner 300x250 (code from Hasan 2026-12-31): sits INSIDE
+    // the box where placed. Monetag formats never sit in the box.
     try {
+      window.atOptions = { key: '5b89781befb54da4d45167c2d978c1bd', format: 'iframe', height: 250, width: 300, params: {} };
       const s = document.createElement('script');
-      s.dataset.zone = '12615408';
-      s.src = 'https://n6wxm.com/vignette.min.js';
-      document.body.appendChild(s);
+      s.dataset.cfasync = 'false';
+      s.src = 'https://bicea.org/22/5b89781befb54da4d45167c2d978c1bd';
+      adBox.appendChild(s);
     } catch (e) { /* ad load fail hole niche check e dhora porbe */ }
     // Hasan 2026-12-31: ad must appear INSIDE the box. Monetag In-Page
     // Push attaches at page top; watch for its new creative container and
@@ -2234,7 +2234,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // anywhere on the page. Pre-existing/empty elements do not count.
     // Hasan 2026-12-31: coin only if the ad is actually inside the box
     // where the user can see it. Top banners / hidden iframes do not count.
-    const adRendered = () => Array.from(document.querySelectorAll('iframe, img, video, canvas')).some((el) => !beforeEls.has(el) && !overlay.contains(el) && isVisibleAdEl(el) && el.getBoundingClientRect().width >= 250 && el.getBoundingClientRect().height >= 150);
+    const adRendered = () => Array.from(adBox.querySelectorAll('iframe, img, video, canvas')).some((el) => isVisibleAdEl(el) && el.getBoundingClientRect().width >= 250 && el.getBoundingClientRect().height >= 150);
     skip.onclick = () => {
       if (left > 0) return;
       clearInterval(iv);
