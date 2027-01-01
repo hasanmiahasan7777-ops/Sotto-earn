@@ -2175,12 +2175,18 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       let node = els[0];
       while (node.parentElement && node.parentElement !== document.body && !overlay.contains(node.parentElement)) node = node.parentElement;
       if (overlay.contains(node)) return false;
+      // Moving the node reloads its iframe blank (Hasan screenshot
+      // 2026-12-31). Instead pin it over the box without reparenting.
+      const br = adBox.getBoundingClientRect();
       adBox.textContent = '';
-      node.style.position = 'static';
-      node.style.width = '100%';
-      node.style.maxWidth = '100%';
+      node.dataset.sottoAdBox = '1';
+      node.style.position = 'fixed';
+      node.style.top = br.top + 'px';
+      node.style.left = br.left + 'px';
+      node.style.width = br.width + 'px';
+      node.style.maxWidth = br.width + 'px';
       node.style.margin = '0';
-      adBox.appendChild(node);
+      node.style.zIndex = '1000001';
       return true;
     };
     const moveIv = setInterval(() => { if (moveAdIntoBox()) clearInterval(moveIv); }, 500);
@@ -2224,12 +2230,14 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // not inside our box (Hasan screenshot 2026-12-31). Count a real,
     // sized creative that NEWLY appeared after the overlay opened,
     // anywhere on the page. Pre-existing/empty elements do not count.
-    const adRendered = () => Array.from(document.querySelectorAll('iframe, img, video, canvas'))
-      .some((el) => !beforeEls.has(el) && isVisibleAdEl(el));
+    // Hasan 2026-12-31: coin only if the ad is actually inside the box
+    // where the user can see it. Top banners / hidden iframes do not count.
+    const adRendered = () => !!document.querySelector('[data-sotto-ad-box="1"]') && Array.from(document.querySelectorAll('[data-sotto-ad-box="1"] iframe, [data-sotto-ad-box="1"] img, [data-sotto-ad-box="1"] video, [data-sotto-ad-box="1"] canvas')).some(isVisibleAdEl);
     skip.onclick = () => {
       if (left > 0) return;
       clearInterval(iv);
       const rendered = adRendered();
+      document.querySelectorAll('[data-sotto-ad-box="1"]').forEach((n) => n.remove());
       overlay.remove();
       document.body.style.overflow = prevOverflow;
       resolve(rendered);
