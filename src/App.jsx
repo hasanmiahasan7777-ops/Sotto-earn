@@ -2159,6 +2159,19 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     document.body.appendChild(overlay);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // Telegram Mini App: Monetag Rewarded Interstitial (zone 12615508,
+    // tag from Hasan 2026-12-31). Full-screen video ad; coin only if the
+    // SDK promise resolves (ad actually shown). Web keeps Adsterra box.
+    const inTelegram = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData);
+    if (inTelegram && typeof window.show_12615508 === 'function') {
+      adBox.textContent = 'ভিডিও বিজ্ঞাপন লোড হচ্ছে...';
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; overlay.remove(); document.body.style.overflow = prevOverflow; resolve(!!ok); };
+      try { Promise.resolve(window.show_12615508()).then(() => finish(true)).catch(() => finish(false)); }
+      catch (e) { finish(false); }
+      setTimeout(() => finish(false), 120000);
+      return;
+    }
     // Adsterra Banner 300x250 (code from Hasan 2026-12-31): sits INSIDE
     // the box where placed. Monetag formats never sit in the box.
     try {
