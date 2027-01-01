@@ -2149,6 +2149,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     const adBox = document.createElement('div');
     adBox.style.cssText = 'width:min(96vw,560px);height:min(62vh,520px);min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid rgba(255,255,255,.7);border-radius:20px;background:rgba(0,0,0,.25);color:#fff;font-weight:800;';
     adBox.textContent = 'বিজ্ঞাপন লোড হচ্ছে...';
+    setTimeout(() => { if (adBox.isConnected && adBox.textContent.includes('লোড')) adBox.textContent = 'অ্যাড এলে পুরো স্ক্রিনে দেখাবে। না এলে স্কিপ করে পরে আবার চেষ্টা করো — অ্যাড না এলে কয়েন পাবে না।'; }, 4000);
     const skip = document.createElement('button');
     skip.style.cssText = 'position:absolute;right:0;bottom:90px;background:rgba(0,0,0,.85);color:#9ca3af;font-weight:900;font-size:20px;border:none;border-radius:10px 0 0 10px;padding:14px 26px;cursor:not-allowed;';
     overlay.appendChild(timer);
