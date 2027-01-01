@@ -2168,6 +2168,8 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       s.dataset.cfasync = 'false';
       s.src = 'https://bicea.org/22/5b89781befb54da4d45167c2d978c1bd';
       adBox.appendChild(s);
+      const scaleAd = () => { const f = adBox.querySelector('iframe'); if (f) { f.style.transform = 'scale(1.18)'; f.style.transformOrigin = 'center'; } };
+      setInterval(scaleAd, 500);
     } catch (e) { /* ad load fail hole niche check e dhora porbe */ }
     // Hasan 2026-12-31: ad must appear INSIDE the box. Monetag In-Page
     // Push attaches at page top; watch for its new creative container and
