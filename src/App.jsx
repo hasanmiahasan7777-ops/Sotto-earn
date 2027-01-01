@@ -2216,7 +2216,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       // elsewhere on the page do NOT count.
       if (!el || !['IFRAME', 'IMG', 'VIDEO', 'CANVAS'].includes(el.tagName)) return false;
       const r = el.getBoundingClientRect();
-      if (r.width < 150 || r.height < 80) return false;
+      if (r.width < 150 || r.height < 40) return false;
       const cs = window.getComputedStyle(el);
       return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
     };
