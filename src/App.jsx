@@ -481,6 +481,10 @@ const BN_EN = {
   'সব টাস্ক শেষ! নতুন টাস্ক এলে এখানে দেখাবে।': 'All tasks done! New tasks will appear here.',
   'আজকে যারা Join করেছে': 'Joined today',
   'আজকে কেউ Join করেনি': 'Nobody joined today',
+  'নতুন বছরের গিফট!': 'New Year Gift!',
+  'একটা বিজ্ঞাপন দেখলেই ২০ কয়েন ফ্রি — শুধু একবারই নেওয়া যাবে।': 'Watch one ad and get 20 free coins — one time only.',
+  'গিফট নাও': 'Claim Gift',
+  'অভিনন্দন! ২০ কয়েন পেয়েছো 🎉': 'Congratulations! You got 20 coins 🎉',
   'লিংক খুলুন': 'Open Link',
   'কাজ করবো': 'I will do it',
   'জমা দিন': 'Submit',
@@ -3967,6 +3971,8 @@ const [tlMsg, setTlMsg] = useState('');
 const [tlLoading, setTlLoading] = useState(false);
 const [tlDone, setTlDone] = useState(false);
 const [tasksChecked, setTasksChecked] = useState(false);
+const [giftStatus, setGiftStatus] = useState(null);
+const [giftClaiming, setGiftClaiming] = useState(false);
 useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) { setTasksChecked(true); return; } const { data } = await supabase.from('task_submissions').select('task_id,status').eq('user_id', user.id).in('task_id', ['930d9c52-60a6-4597-9c94-d3ee4c6dbd19','f561e7f1-c943-40fd-9463-92bd8ae4fbda','9025b400-d394-4396-92e0-1574c94b1bdc']).in('status', ['pending','approved']); (data || []).forEach((r) => { if (r.task_id === '930d9c52-60a6-4597-9c94-d3ee4c6dbd19') setTgDone(true); if (r.task_id === 'f561e7f1-c943-40fd-9463-92bd8ae4fbda') setTtDone(true); if (r.task_id === '9025b400-d394-4396-92e0-1574c94b1bdc') setTlDone(true); }); setTasksChecked(true); })(); }, []);
 useEffect(() => { (async () => { try {
   try {
@@ -4416,6 +4422,18 @@ async function submitWithdraw() {
     setWdMsg(data?.message || 'Request hoy nai');
   }
 }
+  async function loadGiftStatus() { const { data } = await supabase.rpc('get_new_year_gift_status'); if (data?.success) setGiftStatus(data); }
+  useEffect(() => { if (page === 'Home') loadGiftStatus(); }, [page]);
+  async function claimNewYearGift() {
+    if (giftClaiming) return;
+    setGiftClaiming(true);
+    const adLoaded = await showAdCountdownOverlay(10);
+    if (!adLoaded) { alert('⚠️ অ্যাড আসেনি, তাই গিফট দেওয়া হয়নি। একটু পরে আবার চেষ্টা করো।'); setGiftClaiming(false); return; }
+    const { data } = await supabase.rpc('claim_new_year_gift');
+    setGiftClaiming(false);
+    if (data?.success) { setGiftStatus({ success: true, claimed: true }); await refreshWallet(); alert('অভিনন্দন! ২০ কয়েন পেয়েছো 🎉'); }
+    else { alert(data?.message || 'আবার চেষ্টা করো'); loadGiftStatus(); }
+  }
   async function handleVideoAd() { if (videoAd.status !== 'idle') return;
   // Full-screen ad + 10s countdown + Skip Ad (style 1, 2026-12-21).
   // Ads load na hole coin dewa hobe na.
@@ -4651,6 +4669,16 @@ async function submitWithdraw() {
               </button>
             </section>
 
+            {giftStatus && !giftStatus.claimed && !giftStatus.expired && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, padding: '16px', borderRadius: 18, background: 'linear-gradient(135deg,#7c2d12,#b45309 55%,#d97706)', border: '2px solid #facc15', boxShadow: '0 12px 28px rgba(217,119,6,.45)', color: '#fff' }}>
+                <span style={{ fontSize: 36 }}>🎁</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <strong style={{ display: 'block', fontSize: 17 }}>নতুন বছরের গিফট!</strong>
+                  <small style={{ color: '#fef3c7', fontWeight: 700, fontSize: 13.5 }}>একটা বিজ্ঞাপন দেখলেই ২০ কয়েন ফ্রি — শুধু একবারই নেওয়া যাবে।</small>
+                </span>
+                <button onClick={claimNewYearGift} disabled={giftClaiming} style={{ padding: '12px 16px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#f59e0b,#fde68a,#facc15)', color: '#451a03', fontWeight: 900, fontSize: 15, cursor: 'pointer', whiteSpace: 'nowrap' }}>{giftClaiming ? '⏳...' : 'গিফট নাও'}</button>
+              </div>
+            )}
             {onlineUsers && (
               <button onClick={() => { setOpenOnline(null); setPage('Online'); window.scrollTo({ top: 0, behavior: 'smooth' }); loadOnlineUsers(); }} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', background: 'linear-gradient(135deg,#04231a,#065f46)', border: '1px solid #0aa15f', borderRadius: 14, padding: '14px 16px', marginBottom: 12, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}>
                 <span style={{ color: '#a7f3d0', fontSize: 16, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e', flexShrink: 0, display: 'inline-block' }}></span>{`এখন অনলাইন: ${onlineUsers.count} জন`}</span>
