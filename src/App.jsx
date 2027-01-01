@@ -2190,18 +2190,17 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // overlay box, or a new visible iframe anywhere (in-page push may attach
     // to body). Empty/hidden containers Monetag injects do not count.
     const isVisibleAdEl = (el) => {
-      if (!el || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return false;
+      // Strict (Hasan 2026-12-31: ad na ashle claim hobe na): only a real
+      // creative element inside the box counts — iframe/img/video/canvas
+      // with a real size. Empty Monetag containers or unrelated iframes
+      // elsewhere on the page do NOT count.
+      if (!el || !['IFRAME', 'IMG', 'VIDEO', 'CANVAS'].includes(el.tagName)) return false;
       const r = el.getBoundingClientRect();
-      if (r.width < 50 || r.height < 30) return false;
+      if (r.width < 150 || r.height < 80) return false;
       const cs = window.getComputedStyle(el);
       return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
     };
-    const adRendered = () => {
-      const inBox = Array.from(adBox.querySelectorAll('*')).some(isVisibleAdEl);
-      if (inBox) return true;
-      return Array.from(document.querySelectorAll('iframe'))
-        .some((f) => !beforeIframes.has(f) && !overlay.contains(f) && isVisibleAdEl(f));
-    };
+    const adRendered = () => Array.from(adBox.querySelectorAll('iframe, img, video, canvas')).some(isVisibleAdEl);
     skip.onclick = () => {
       if (left > 0) return;
       clearInterval(iv);
