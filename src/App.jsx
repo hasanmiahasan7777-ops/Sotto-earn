@@ -2165,6 +2165,26 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
       s.src = 'https://nap5k.com/tag.min.js';
       adBox.appendChild(s);
     } catch (e) { /* ad load fail hole niche check e dhora porbe */ }
+    // Hasan 2026-12-31: ad must appear INSIDE the box. Monetag In-Page
+    // Push attaches at page top; watch for its new creative container and
+    // move that container into the box (position static, full width).
+    const moveAdIntoBox = () => {
+      const els = Array.from(document.querySelectorAll('iframe, img, video, canvas'))
+        .filter((el) => !beforeEls.has(el) && !adBox.contains(el) && isVisibleAdEl(el));
+      if (!els.length) return false;
+      let node = els[0];
+      while (node.parentElement && node.parentElement !== document.body && !overlay.contains(node.parentElement)) node = node.parentElement;
+      if (overlay.contains(node)) return false;
+      adBox.textContent = '';
+      node.style.position = 'static';
+      node.style.width = '100%';
+      node.style.maxWidth = '100%';
+      node.style.margin = '0';
+      adBox.appendChild(node);
+      return true;
+    };
+    const moveIv = setInterval(() => { if (moveAdIntoBox()) clearInterval(moveIv); }, 500);
+    setTimeout(() => clearInterval(moveIv), 12000);
     let left = totalSecs;
     const paint = () => {
       timer.textContent = '0:' + String(left).padStart(2, '0');
