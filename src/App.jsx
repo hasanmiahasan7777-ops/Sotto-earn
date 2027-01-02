@@ -2097,18 +2097,76 @@ function FeedVideo({ src, big = false }) {
   );
 }
 
-// In-feed Monetag ad (In-Page Push zone 12518714), Facebook-style Sponsored card
+// ===== Ads (Hasan order 2027-01-01): web = Adsterra only, all old web
+// Monetag removed. Telegram Mini App = Monetag rewarded only, SDK loaded
+// dynamically only when Telegram initData exists, so web loads no Monetag.
+function isTelegramMiniApp() {
+  return !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData);
+}
+
+let telegramMonetagSdkPromise = null;
+function loadTelegramMonetagSdk() {
+  if (!isTelegramMiniApp()) return Promise.resolve(false);
+  if (typeof window.show_12615508 === 'function') return Promise.resolve(true);
+  if (telegramMonetagSdkPromise) return telegramMonetagSdkPromise;
+  telegramMonetagSdkPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = '//libtl.com/sdk.js';
+    s.dataset.zone = '12615508';
+    s.dataset.sdk = 'show_12615508';
+    let waited = 0;
+    const poll = () => {
+      if (typeof window.show_12615508 === 'function') { resolve(true); return; }
+      waited += 100;
+      if (waited >= 10000) { resolve(false); return; }
+      setTimeout(poll, 100);
+    };
+    s.onload = poll;
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+  return telegramMonetagSdkPromise;
+}
+
+// Web-only Adsterra Popunder (code from Hasan 2027-01-01), capped at
+// 3 per user per rolling 24h via localStorage timestamps. Never tied to
+// any coin/reward claim.
+let webPopunderInjected = false;
+function injectWebPopunderOnce() {
+  if (webPopunderInjected || isTelegramMiniApp()) return;
+  webPopunderInjected = true;
+  try {
+    const now = Date.now();
+    let times = [];
+    try { times = JSON.parse(localStorage.getItem('sottoearn-popunder-times') || '[]'); } catch (e) { times = []; }
+    if (!Array.isArray(times)) times = [];
+    times = times.filter((t) => typeof t === 'number' && now - t < 24 * 60 * 60 * 1000);
+    if (times.length >= 3) return;
+    times.push(now);
+    try { localStorage.setItem('sottoearn-popunder-times', JSON.stringify(times)); } catch (e) {}
+    const s = document.createElement('script');
+    s.dataset.cfasync = 'false';
+    s.src = 'https://abscloud.org/1/a0a895baf964b4c90178c1d170fd360c';
+    document.body.appendChild(s);
+  } catch (e) { /* popunder fail hole app cholbe */ }
+}
+
+// In-feed Adsterra Banner 300x250 (code from Hasan 2027-01-01),
+// Facebook-style Sponsored card. Web only; Telegram shows no Adsterra.
 function FeedAdCard() {
   const adRef = useRef(null);
   const [showFallback, setShowFallback] = useState(false);
+  const inTelegram = isTelegramMiniApp();
   useEffect(() => {
+    if (inTelegram) return undefined;
     const container = adRef.current;
     if (!container) return undefined;
     if (!container.dataset.feedAdLoaded) {
       container.dataset.feedAdLoaded = '1';
+      window.atOptions = { key: 'f3268ba2db9f0bda7e8c7658ab640cfd', format: 'iframe', height: 250, width: 300, params: {} };
       const s = document.createElement('script');
-      s.dataset.zone = '12518714';
-      s.src = 'https://nap5k.com/tag.min.js';
+      s.dataset.cfasync = 'false';
+      s.src = 'https://bauval.org/22/f3268ba2db9f0bda7e8c7658ab640cfd';
       container.appendChild(s);
     }
     const t = setTimeout(() => {
@@ -2116,17 +2174,45 @@ function FeedAdCard() {
       if (!hasAd) setShowFallback(true);
     }, 4000);
     return () => clearTimeout(t);
-  }, []);
+  }, [inTelegram]);
+  if (inTelegram) return null;
   return (
     <div style={{ background: '#fff', marginBottom: 12, padding: '12px 14px', borderTop: '1px solid #e4e6eb', borderBottom: '1px solid #e4e6eb' }}>
       <small style={{ color: '#65676b', fontWeight: 700, fontSize: 11, letterSpacing: 1 }}>Sponsored · বিজ্ঞাপন</small>
-      <div ref={adRef} style={{ minHeight: 90, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }} />
+      <div ref={adRef} style={{ minHeight: 250, width: 300, maxWidth: '100%', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }} />
       {showFallback && (
         <div style={{ textAlign: 'center', paddingBottom: 4 }}>
           <p style={{ margin: '4px 0 2px', color: '#050505', fontWeight: 800, fontSize: 15 }}>🎮 SottoEarn এ গেম খেলে কয়েন আয় করো!</p>
           <p style={{ margin: 0, color: '#65676b', fontSize: 13 }}>প্রতিদিন চেক-ইন, টাস্ক আর পোস্ট করে আয় করো।</p>
         </div>
       )}
+    </div>
+  );
+}
+
+// Web-only Adsterra Native Banner (code from Hasan 2027-01-01), once on
+// Home lower area, image-like. Reserved height avoids layout shift.
+function WebNativeAd() {
+  const wrapRef = useRef(null);
+  const inTelegram = isTelegramMiniApp();
+  useEffect(() => {
+    if (inTelegram) return undefined;
+    const wrap = wrapRef.current;
+    if (!wrap || wrap.dataset.nativeAdLoaded) return undefined;
+    wrap.dataset.nativeAdLoaded = '1';
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('fetchpriority', 'high');
+    s.dataset.cfasync = 'false';
+    s.src = 'https://bauval.org/21/5b7752866e6ac1f50f4f770173266048';
+    wrap.appendChild(s);
+    return undefined;
+  }, [inTelegram]);
+  if (inTelegram) return null;
+  return (
+    <div ref={wrapRef} style={{ background: '#fff', margin: '12px 0', padding: '12px 14px', borderRadius: 14, border: '1px solid #e4e6eb' }}>
+      <small style={{ color: '#65676b', fontWeight: 700, fontSize: 11, letterSpacing: 1 }}>Sponsored · বিজ্ঞাপন</small>
+      <div id="container-5b7752866e6ac1f50f4f770173266048" style={{ minHeight: 250 }} />
     </div>
   );
 }
@@ -2162,13 +2248,19 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
     // Telegram Mini App: Monetag Rewarded Interstitial (zone 12615508,
     // tag from Hasan 2026-12-31). Full-screen video ad; coin only if the
     // SDK promise resolves (ad actually shown). Web keeps Adsterra box.
-    const inTelegram = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData);
-    if (inTelegram && typeof window.show_12615508 === 'function') {
+    const inTelegram = isTelegramMiniApp();
+    if (inTelegram) {
+      // Telegram: Monetag rewarded only. SDK loads dynamically here;
+      // coin only if its promise resolves. Load error/timeout = no coin,
+      // and no Adsterra fallthrough inside Telegram.
       adBox.textContent = 'ভিডিও বিজ্ঞাপন লোড হচ্ছে...';
       let done = false;
       const finish = (ok) => { if (done) return; done = true; overlay.remove(); document.body.style.overflow = prevOverflow; resolve(!!ok); };
-      try { Promise.resolve(window.show_12615508()).then(() => finish(true)).catch(() => finish(false)); }
-      catch (e) { finish(false); }
+      loadTelegramMonetagSdk().then((ready) => {
+        if (!ready || typeof window.show_12615508 !== 'function') { finish(false); return; }
+        try { Promise.resolve(window.show_12615508()).then(() => finish(true)).catch(() => finish(false)); }
+        catch (e) { finish(false); }
+      }).catch(() => finish(false));
       setTimeout(() => finish(false), 120000);
       return;
     }
@@ -3927,6 +4019,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 const [installPrompt, setInstallPrompt] = useState(null);
 const [installDismissed, setInstallDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-install-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
+useEffect(() => { injectWebPopunderOnce(); }, []);
 useEffect(() => {
   const onPrompt = (e) => { e.preventDefault(); setInstallPrompt(e); };
   const onInstalled = () => setInstallPrompt(null);
@@ -4786,6 +4879,7 @@ async function submitWithdraw() {
               <h3>📢 ঘোষণা</h3>
               <p>SottoEarn-এ স্বাগতম! আরও আয়ের সুযোগ শীঘ্রই আসছে।</p>
             </section>
+            <WebNativeAd />
           </>
         ) : page === 'Feed' ? (
           <FeedPage session={session} userRole={userRole} profileAvatar={profileAvatar} profileName={profileName} profileVerified={profileVerified} myLevel={myLevel} />
@@ -5565,44 +5659,17 @@ p_social_name: socialName.trim()
     </div>
   );
 }
-// Spin sesh e ad: Monetag website MultiTag (index.html, zone 321491) auto ad
-// dekhay, manual trigger nai. show_XXXXX() function sudhu Rewarded
-// Interstitial (Telegram Mini App SDK) zone e thake. Alada Vignette/Rewarded
-// zone banale ekhane zone id + script src bosalei spin sesh e ad asbe.
-const MONETAG_SPIN_AD_ZONE = '12513468';
-const MONETAG_SPIN_AD_SRC = 'https://n6wxm.com/vignette.min.js';
-
+// Spin sesh e ad: web e kono Monetag nai (Hasan order 2027-01-01,
+// purono sob web ad remove, sudhu Adsterra). Telegram Mini App e Monetag
+// rewarded SDK dynamically load hoye show hobe; web e kichu hobe na.
 function showSpinEndAd() {
   try {
-    // 1) Rewarded SDK function thakle setai call koro
-    const fnName = Object.keys(window).find(
-      (k) => /^show_\d+$/.test(k) && typeof window[k] === 'function'
-    );
-    if (fnName) {
-      const p = window[fnName]();
+    if (!isTelegramMiniApp()) return;
+    loadTelegramMonetagSdk().then((ready) => {
+      if (!ready || typeof window.show_12615508 !== 'function') return;
+      const p = window.show_12615508();
       if (p && typeof p.catch === 'function') p.catch(() => {});
-      return;
-    }
-    // 2) Alada vignette/rewarded zone configure kora thakle script load koro;
-    //    vignette load holei dekhay, rewarded hole show_ function asbe
-    if (MONETAG_SPIN_AD_ZONE && MONETAG_SPIN_AD_SRC) {
-      const s = document.createElement('script');
-      // Official vignette tag order: zone age, tarpor src, tarpor DOM e add
-      s.dataset.zone = MONETAG_SPIN_AD_ZONE;
-      s.src = MONETAG_SPIN_AD_SRC;
-      s.async = true;
-      s.onload = () => {
-        try {
-          const fn = window['show_' + MONETAG_SPIN_AD_ZONE];
-          if (typeof fn === 'function') {
-            const p = fn();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          }
-        } catch (e) { /* ad na asleo coin/result thik thakbe */ }
-      };
-      document.body.appendChild(s);
-    }
-    // 3) Kichu na thakle chupchap — MultiTag er auto ad emnitei ashe
+    }).catch(() => {});
   } catch (e) { /* safe fallback, error hobe na */ }
 }
 
