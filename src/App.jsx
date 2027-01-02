@@ -5108,7 +5108,7 @@ async function submitWithdraw() {
   <h2>টাকা আয় করুন - টাস্ক</h2>
   <p>টাস্ক সম্পূর্ণ করুন এবং কয়েন আয় করুন!</p>
 
-  {!(tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0) && (<div className="task-list">
+  <div className="task-list">
 
     <div className="task-item">
       <div>
@@ -5212,8 +5212,8 @@ async function submitWithdraw() {
     </div>
 
   </>)}
-  </div>)}
-{tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0 && (<div className="task-item" style={{ flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '28px 16px' }}><h3>🎉 এখন আর কোনো টাস্ক নেই</h3><p>সব টাস্ক শেষ! নতুন টাস্ক এলে এখানে দেখাবে।</p></div>)}
+  </div>
+{tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0 && (<div className="task-item" style={{ flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '28px 16px' }}><h3>🎉 অন্য টাস্ক শেষ</h3><p>ভিডিও বিজ্ঞাপন দেখে কয়েন আয় উপরে সবসময় থাকবে। নতুন টাস্ক এলে এখানে দেখাবে।</p></div>)}
 {!(tasksChecked && tgDone && ttDone && tlDone && orderTasks.length === 0) && (<div className="order-tasks">
   <h3 className="order-tasks-title">🛍️ অর্ডার টাস্ক — কাজ করে কয়েন আয় করুন</h3>
   {workMsg && <p>{workMsg}</p>}
