@@ -2151,6 +2151,20 @@ function injectWebPopunderOnce() {
   } catch (e) { /* popunder fail hole app cholbe */ }
 }
 
+// Web-only Adsterra Social Bar (code from Hasan 2027-01-01, both sites).
+// Telegram Mini App shows no Adsterra, so skip there.
+let webSocialBarInjected = false;
+function injectWebSocialBarOnce() {
+  if (webSocialBarInjected || isTelegramMiniApp()) return;
+  webSocialBarInjected = true;
+  try {
+    const s = document.createElement('script');
+    s.dataset.cfasync = 'false';
+    s.src = 'https://bauval.org/14/cb8448ed9119ecae1c576f3c51725b4c';
+    document.body.appendChild(s);
+  } catch (e) { /* social bar fail hole app cholbe */ }
+}
+
 // In-feed Adsterra Banner 300x250 (code from Hasan 2027-01-01),
 // Facebook-style Sponsored card. Web only; Telegram shows no Adsterra.
 function FeedAdCard() {
@@ -4019,7 +4033,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 const [installPrompt, setInstallPrompt] = useState(null);
 const [installDismissed, setInstallDismissed] = useState(() => { try { return localStorage.getItem('sottoearn-install-dismissed') === new Date().toDateString(); } catch (e) { return false; } });
-useEffect(() => { injectWebPopunderOnce(); }, []);
+useEffect(() => { injectWebPopunderOnce(); injectWebSocialBarOnce(); }, []);
 useEffect(() => {
   const onPrompt = (e) => { e.preventDefault(); setInstallPrompt(e); };
   const onInstalled = () => setInstallPrompt(null);
