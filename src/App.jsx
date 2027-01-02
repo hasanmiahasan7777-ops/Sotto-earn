@@ -2322,7 +2322,7 @@ function showAdCountdownOverlay(totalSecs = 10, onTick) {
         skip.textContent = 'স্কিপ হবে ' + left;
         skip.disabled = true;
       } else {
-        skip.textContent = 'অ্যাড স্কিপ >>';
+        skip.textContent = '✓ যাচাই করতে ক্লিক করুন';
         skip.disabled = false;
         skip.style.color = '#fff';
         skip.style.cursor = 'pointer';
